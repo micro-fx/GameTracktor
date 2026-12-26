@@ -3,6 +3,7 @@ import {onRequest as auth} from './auth.js';
 import * as games from './api/games.js';
 import * as game from './api/game.js';
 import * as search from './api/search.js';
+import * as details from './api/details.js';
 
 export default {
   async fetch(request, env) {
@@ -13,6 +14,7 @@ export default {
       const id = pathname.match(/^\/api\/games\/([\w-]+)$/);
       if (pathname === '/api/games') handlers = games;
       else if (pathname === '/api/search') handlers = search;
+      else if (pathname === '/api/details') handlers = details;
       else if (id) { handlers = game; params.id = id[1]; }
       const name = 'onRequest' + request.method[0] + request.method.slice(1).toLowerCase();
       if (!handlers?.[name]) return Response.json({error: 'Not found'}, {status: 404});

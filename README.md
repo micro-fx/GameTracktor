@@ -3,19 +3,22 @@
 A game collection tracker for PC, PS5, Xbox and Switch, installable on Android and usable in any browser.
 Each person signs in with an email code and has their own library, synced across devices.
 
-| Library | Rows | Add a game | Stats |
+| Grid | Library | Add a game | Stats |
 |---|---|---|---|
 | ![Library grid](docs/library.png) | ![Library rows](docs/rows.png) | ![Add game form](docs/add.png) | ![Stats](docs/stats.png) |
 
 *Screenshots use made-up games.*
 
 ## Features
-- Library and wishlist, with a **Bought it** button to move games across
+- Separate Library and Wishlist pages, with a **Bought it** button to move games across
+- Status: playing, backlog or completed
 - Physical or digital
 - PC store: Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other
 - Switch 1 or Switch 2
+- Game details with description and genre, from RAWG
 - Pictures matched by title, from RAWG
-- Search, platform and format filters, grid or rows view, stats
+- Search and filters by status, platform, store and format; grid or rows view
+- Stats with physical vs digital, filtered by platform, store or genre
 - Backup and restore
 - Offline browsing of your last loaded list
 
