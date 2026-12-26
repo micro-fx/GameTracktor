@@ -4,72 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Games</title>
-<meta name="theme-color" content="#2b1a45">
+<meta name="theme-color" content="#0c1220">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1a022b;--card:#2d2a4c;--plum:#361c46;--line:#ffffff2b;--cream:#fdf6d0;--pink:#f4a9bd;--text:#f7efe6;--muted:#cabfd8}
+:root{color-scheme:dark;--bg:#0c1220;--card:#161c2e;--chip:#222a42;--line:#46557f;--accent:#a9b8f8;--text:#f2f3f8;--muted:#9aa1b5;--orange:#ee7440}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:400 16px 'Hanken Grotesk',system-ui,sans-serif;padding-bottom:120px;max-width:640px;margin:auto}
+body{background:var(--bg);color:var(--text);font:400 16px Jost,Futura,system-ui,sans-serif;padding-bottom:120px;max-width:640px;margin:auto}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-h1,h2,.cond{font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase}
-.round{border:1px solid var(--line);border-radius:16px;padding:9px 14px;color:var(--cream);font-weight:600}
+h1,h2{text-transform:uppercase}
+.cond{font-weight:600}
+.round{border:1px solid var(--line);border-radius:16px;padding:9px 14px;color:var(--accent);font-weight:600}
 .credit{display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{position:relative;height:290px;overflow:hidden;background:linear-gradient(#85709c,#b584ad 35%,#4a3566 72%,#2b1a45)}
-header>svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
-.bar{position:relative;margin:14px;display:flex;align-items:center;gap:10px;background:#361c46e6;border:1px solid var(--line);border-radius:40px;padding:8px}
-.bar img{width:44px;height:44px;border-radius:50%}
-#search{flex:1;min-width:0;background:#ffffff12;border:1px solid var(--line);border-radius:30px;padding:12px 18px;outline:none}
-#search:focus,.field input:focus{border-color:var(--pink)}
-.hero{position:absolute;left:22px;bottom:34px}
-h1{font-size:72px;line-height:1;color:var(--cream);text-shadow:0 3px 14px #0007}
+header{padding:18px 16px 0}
+h1{font-size:30px;font-weight:400;letter-spacing:.14em;line-height:1.2}
 #count{color:var(--muted);margin-top:2px}
+#search{width:100%;margin-top:14px;background:var(--card);border:1.5px solid #27304a;border-radius:18px;padding:13px 18px;outline:none}
+#search:focus,.field input:focus{border-color:var(--accent)}
 </style>
 <header>
-  <svg viewBox="0 0 390 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f2778f"/></linearGradient></defs>
-    <circle cx="285" cy="165" r="70" fill="url(#sun)"/>
-    <path d="M205 168h160M205 184h160M205 198h160M205 210h160" stroke="#8a5c93" stroke-width="5" fill="none"/>
-    <g fill="#2b1a45"><g transform="translate(345 290) scale(1.5)"><path d="M0 0q8-45 2-95l6-1q10 50 4 96z"/><path d="M5-95q-30-22-52 2q28-8 52-2q-18-30-42-24q28 2 42 24q2-34 30-36q-24 10-30 36q22-24 46-10q-28-2-46 10q34-8 46 18q-22-20-46-18z"/></g><g transform="translate(285 292) scale(0.9)"><path d="M0 0q8-45 2-95l6-1q10 50 4 96z"/><path d="M5-95q-30-22-52 2q28-8 52-2q-18-30-42-24q28 2 42 24q2-34 30-36q-24 10-30 36q22-24 46-10q-28-2-46 10q34-8 46 18q-22-20-46-18z"/></g><path d="M0 262q100-22 200 4t190-10v34H0z"/></g>
-  </svg>
-  <div class="bar"><img src="icon-192.png" alt=""><input id="search" type="search" placeholder="Search your games" aria-label="Search games" autocomplete="off"></div>
-  <div class="hero"><h1 id="title">Library</h1><p id="count"></p></div>
+  <h1 id="title">Library</h1><p id="count"></p>
+  <input id="search" type="search" placeholder="Search your games" aria-label="Search games" autocomplete="off">
 </header>
 
 <style>
-.sheet-top{position:relative;margin-top:-22px;background:var(--bg);border-radius:32px 32px 0 0;padding:18px 16px}
+.sheet-top{padding:12px 16px}
 #note{color:var(--muted);font-size:14px;margin-bottom:10px}
 .chips{display:flex;gap:4px;background:var(--card);border-radius:24px;padding:5px;margin-bottom:10px}
 .chips button{flex:1;padding:8px 2px;border-radius:20px;font-weight:600;font-size:14px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--cream);color:var(--bg)}
-h2{font-size:32px;margin:14px 0 12px}
+.chips button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+h2{font-size:20px;font-weight:500;letter-spacing:.1em;margin:14px 0 12px}
+.listhead{display:flex;justify-content:space-between;align-items:center}
+#layout{width:42px;height:42px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);color:var(--accent);display:grid;place-items:center}
+#layout svg{width:20px;height:20px}
 </style>
 <div class="sheet-top">
 <p id="note" role="status" hidden></p>
 <div id="browse">
   <div class="chips" id="fPlat" role="group" aria-label="Platform"></div>
   <div class="chips" id="fForm" role="group" aria-label="Format"></div>
-  <h2 id="heading"></h2>
+  <div class="listhead"><h2 id="heading"></h2><button id="layout"></button></div>
   <style>
   #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .game{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden}
   .open{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:1;text-align:left;width:100%}
-  .cover{display:grid;place-items:center;aspect-ratio:16/10;background:linear-gradient(135deg,#6b4a86,#c97f9d);font-size:30px;color:var(--cream)}
+  .cover{display:grid;place-items:center;aspect-ratio:16/10;background:var(--chip);font-size:24px;color:var(--accent)}
   .cover img{width:100%;height:100%;object-fit:cover}
   .info{display:block;padding:12px 14px 14px}
-  .game strong{display:block;font-size:22px;line-height:1.05;overflow-wrap:anywhere}
+  .game strong{display:block;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
   .game small{display:block;margin-top:5px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
-  .bought{margin:0 10px 10px;border:1px solid var(--line);border-radius:16px;padding:8px;color:var(--cream);font-weight:600}
+  .bought{margin:0 10px 10px;border:1px solid var(--line);border-radius:16px;padding:8px;color:var(--accent);font-weight:600}
   #note .bought{margin:0 0 0 8px}
+  #list.rows{grid-template-columns:minmax(0,1fr);gap:10px}
+  .rows .game{flex-direction:row;align-items:center;border-radius:22px}
+  .rows .open{flex-direction:row;align-items:center;min-width:0}
+  .rows .cover{width:84px;height:64px;aspect-ratio:auto;flex:none;margin:10px 0 10px 10px;border-radius:14px;overflow:hidden;font-size:15px}
+  .rows .info{min-width:0;padding:10px 14px}
+  .rows .bought{margin:0 10px 0 0;padding:8px 10px;flex:none}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:26px}
   </style>
   <main id="list"></main>
@@ -79,7 +79,7 @@ h2{font-size:32px;margin:14px 0 12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px}
 .stats span{color:var(--muted)}
-.stats b{display:block;font-size:52px;line-height:1.1;color:var(--cream)}
+.stats b{display:block;font-size:52px;line-height:1.1;color:var(--accent)}
 </style>
 <section id="statsView" hidden><h2>Your collection</h2><div class="stats" id="stats"></div></section>
 </div>
@@ -88,9 +88,8 @@ h2{font-size:32px;margin:14px 0 12px}
 nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:var(--card);padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:2}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500}
 nav i{display:grid;place-items:center;width:58px;height:34px;border-radius:20px}
-nav [aria-current=page]{color:var(--pink)}
-nav [aria-current=page] i{background:#ffffff1a}
-#add i{width:62px;height:62px;border-radius:50%;margin-top:-34px;background:var(--cream);color:var(--bg);border:5px solid var(--bg)}
+nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
+#add i{width:62px;height:62px;border-radius:50%;margin-top:-34px;background:var(--accent);color:var(--bg);border:5px solid var(--bg)}
 #add svg{width:30px;height:30px;stroke-width:2.6}
 </style>
 <nav>
@@ -103,17 +102,17 @@ nav [aria-current=page] i{background:#ffffff1a}
 
 <style>
 #sheet,.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#form,.panel{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:var(--plum);border:1px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;padding:20px 18px 24px}
-#form h2,.panel h2{margin:0;color:var(--cream)}
+#form,.panel{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;padding:20px 18px 24px}
+#form h2,.panel h2{margin:0;color:var(--accent)}
 .field{margin-top:16px}
 .field>label,.field>span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
-.field input{width:100%;background:#ffffff12;border:1px solid var(--line);border-radius:18px;padding:13px 16px;outline:none}
+.field input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 16px;outline:none}
 .field .chips{margin:0}
-#err{color:var(--pink);margin-top:10px}
+#err{color:var(--orange);margin-top:10px}
 .actions{display:flex;gap:10px;margin-top:20px}
 .actions button{flex:1;padding:13px;border-radius:30px;border:1px solid var(--line);font-weight:600}
-.actions #save,.actions #done{background:var(--cream);color:var(--bg)}
-#del{width:100%;margin-top:14px;padding:8px;color:var(--pink)}
+.actions #save,.actions #done{background:var(--accent);color:var(--bg)}
+#del{width:100%;margin-top:14px;padding:8px;color:var(--orange)}
 </style>
 <div id="sheet" hidden>
   <form id="form" role="dialog" aria-modal="true" aria-labelledby="formTitle" novalidate>
@@ -156,6 +155,17 @@ let games = [], store = null;
 let view = 'owned', fPlat = 'All', fForm = 'All';
 let draft = null; // open sheet: {id,name,list,platform,format}
 let sure = false;
+let layout = 'grid';
+try { layout = localStorage.getItem('layout') === 'rows' ? 'rows' : 'grid'; } catch (e) {}
+const ICONS = {rows:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};
+function drawLayout(){
+  const other = layout === 'grid' ? 'rows' : 'grid';
+  $('list').className = layout;
+  $('layout').innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[other] + '"/></svg>';
+  $('layout').setAttribute('aria-label', 'Show as ' + other);
+}
+$('layout').onclick = () => { layout = layout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('layout', layout); } catch (e) {} drawLayout(); };
+drawLayout();
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
