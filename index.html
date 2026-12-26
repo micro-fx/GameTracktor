@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Games</title>
 <meta name="theme-color" content="#0c1220">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
@@ -118,8 +118,8 @@ nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
 <div id="settings" class="overlay" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Settings">
     <h2>Settings</h2>
-    <div class="field"><label for="key">RAWG API key (for pictures)</label><input id="key" autocomplete="off" spellcheck="false"></div>
-    <a class="credit" href="https://rawg.io/apidocs" target="_blank" rel="noopener">Get a free key</a>
+    <p id="who" class="field"></p>
+    <a class="credit" href="/cdn-cgi/access/logout">Sign out</a>
     <div class="actions"><button type="button" id="export">Save backup</button><button type="button" id="import">Restore backup</button></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <p id="msg" role="status"></p>
@@ -158,12 +158,18 @@ function picture(url, fail){
 
 // ---- cover matching ----
 let results = [], timer, seq = 0;
-const key = () => { try { return localStorage.getItem('rawg-key') || ''; } catch (e) { return ''; } };
+// Calls our own server. An expired sign-in shows up as a redirect or 401.
+async function api(path, method = 'GET', body){
+  const r = await fetch('/api/' + path, {method, redirect:'manual', signal: AbortSignal.timeout(15000),
+    headers: body ? {'Content-Type':'application/json'} : {}, body: body && JSON.stringify(body)});
+  if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) throw Object.assign(new Error('auth'), {auth:true});
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(data?.error || r.status);
+  return data;
+}
 const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 async function search(q){
-  const r = await fetch('https://api.rawg.io/api/games?page_size=6&search=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(key()), {signal: AbortSignal.timeout(8000)});
-  if (!r.ok) throw new Error(r.status);
-  return (await r.json()).results.map(x => ({name: x.name, image: isUrl(x.background_image) ? x.background_image : ''}));
+  return (await api('search?q=' + encodeURIComponent(q))).map(x => ({name: x.name, image: isUrl(x.image) ? x.image : ''}));
 }
 function drawMatches(){
   $('matches').replaceChildren(...results.map(m => {
@@ -177,15 +183,15 @@ function drawMatches(){
 function lookup(){
   clearTimeout(timer); const mine = ++seq; results = []; drawMatches();
   const q = $('name').value.trim();
-  $('hint').textContent = key() ? '' : 'Add a RAWG key in Settings to get pictures.';
-  if (!key() || q.length < 3) return;
+  $('hint').textContent = '';
+  if (q.length < 3) return;
   timer = setTimeout(async () => {
     try {
       const found = await search(q);
       if (mine !== seq || !draft) return;
       results = found; drawMatches();
       $('hint').textContent = found.length ? 'Tap the matching game.' : 'No matches found.';
-    } catch (e) { if (mine === seq) $('hint').textContent = 'Couldn’t search for pictures. Check your key and connection.'; }
+    } catch (e) { if (mine === seq) $('hint').textContent = (e.message === 'no-key' ? 'Pictures aren’t set up yet.' : 'Couldn’t search for pictures. Check your connection.'); }
   }, 500);
 }
 
@@ -220,7 +226,7 @@ function render(){
     return row;
   }));
   document.querySelector('main + .credit').hidden = !games.some(g => g.image);
-  if (!shown.length) $('list').append(el('p','empty', pool.length ? 'No games match these filters.' : view === 'owned' ? 'No games yet. Tap + to add your first one.' : 'Your wishlist is empty. Tap + to add a game you want.'));
+  if (!shown.length && loaded) $('list').append(el('p','empty', pool.length ? 'No games match these filters.' : view === 'owned' ? 'No games yet. Tap + to add your first one.' : 'Your wishlist is empty. Tap + to add a game you want.'));
 }
 
 function drawSheet(){
@@ -235,9 +241,10 @@ function drawSheet(){
   $('del').textContent = sure ? 'Tap again to delete' : 'Delete game';
 }
 function openSheet(g){
+  if (!store) return;
   draft = g ? {...g} : {id:'', name:'', list:view, platform: fPlat === 'All' ? 'PC' : fPlat, format: fForm === 'All' ? 'Digital' : fForm};
   sure = false; $('err').textContent = ''; $('name').value = draft.name; drawSheet();
-  clearTimeout(timer); seq++; results = []; drawMatches(); $('hint').textContent = key() ? '' : 'Add a RAWG key in Settings to get pictures.';
+  clearTimeout(timer); seq++; results = []; drawMatches(); $('hint').textContent = '';
   if (!g) $('name').focus();
 }
 function closeSheet(){ draft = null; drawSheet(); }
@@ -269,7 +276,7 @@ $('form').onsubmit = async e => {
   $('save').disabled = true;
   const item = {...draft, name}; delete item.picked;
   // no pick made: use a picture only when the title matches exactly
-  if (!item.image && key()) {
+  if (!item.image) {
     try { const hit = (await search(name)).find(m => norm(m.name) === norm(name)); if (hit) item.image = hit.image; } catch (e) {}
   }
   const ok = await write(id, item);
@@ -288,22 +295,45 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => { view = 
 const h = new Date().getHours();
 $('hello').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 
-const KEY = 'my-games';
+const CACHE_KEY = 'games-cache';
+let loaded = false, busy = false, generation = 0;
 const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish'].includes(g.list);
 const clean = g => ({id:g.id, name:g.name, list:g.list, platform:g.platform, format:g.format, image: isUrl(g.image) ? g.image : ''});
-function save(next){ localStorage.setItem(KEY, JSON.stringify(next)); games = next; render(); }
-function load(){
-  try { games = (JSON.parse(localStorage.getItem(KEY)) || []).filter(valid); render(); }
-  catch (e) { store = null; $('note').hidden = false; $('note').textContent = 'Couldn’t read your saved games. Restore a backup in Settings.'; render(); return; }
-  store = {
-    put: async (id,d) => save([...games.filter(g => g.id !== id), clean({...d, id})]),
-    remove: async id => save(games.filter(g => g.id !== id))
-  };
+const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
+const forget = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };
+function note(text, retry){
+  $('note').hidden = !text; $('note').textContent = text || '';
+  if (retry) { const b = el('button', 'bought', retry); b.style.marginLeft = '8px'; b.onclick = () => location.reload(); $('note').append(b); }
+}
+let email = '';
+function changed(next){ generation++; games = next; cache(email); render(); }
+const online = {
+  put: async (id, d) => { const g = clean({...d, id}); await api('games/' + id, 'PUT', g); changed([...games.filter(x => x.id !== id), g]); },
+  remove: async id => { await api('games/' + id, 'DELETE'); changed(games.filter(x => x.id !== id)); }
+};
+async function load(){
+  if (busy) return; busy = true;
+  const started = generation;
+  try {
+    const data = await api('games');
+    if (started === generation) {
+      email = data.email; games = data.games.filter(valid); loaded = true; store = online; cache(email);
+      $('who').textContent = 'Signed in as ' + email; note(''); render();
+    }
+  } catch (e) {
+    store = null;
+    if (e.auth) { forget(); games = []; loaded = false; render(); note('Please sign in.', 'Sign in'); }
+    else {
+      try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && !loaded) { games = c.games.filter(valid); loaded = true; render(); } } catch (x) {}
+      note(loaded ? 'Offline: you can browse, but not change.' : 'Couldn’t load your games.', 'Retry');
+    }
+  }
+  busy = false;
 }
 
-$('gear').onclick = () => { $('key').value = key(); $('msg').textContent = ''; $('settings').hidden = false; };
+$('gear').onclick = () => { $('msg').textContent = ''; $('settings').hidden = false; };
 $('done').onclick = () => { $('settings').hidden = true; };
-$('key').oninput = () => { try { localStorage.setItem('rawg-key', $('key').value.trim()); } catch (e) {} };
+document.querySelector('a[href="/cdn-cgi/access/logout"]').onclick = forget;
 $('export').onclick = () => {
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(games)], {type:'application/json'}));
@@ -317,16 +347,18 @@ $('file').onchange = async () => {
   try {
     const items = JSON.parse(await f.text()).filter(valid).map(clean);
     if (!items.length) throw 0;
-    const ids = new Set(items.map(g => g.id));
-    save([...games.filter(g => !ids.has(g.id)), ...items]);
-    load(); $('note').hidden = true;
+    await api('games', 'POST', items);
+    generation++; await load();
     $('msg').textContent = 'Restored ' + items.length + ' games.';
-  } catch (e) { $('msg').textContent = 'That file isn’t a games backup.'; }
+  } catch (e) { $('msg').textContent = 'Couldn’t restore that file.'; }
   $('file').value = '';
 };
+// Pick up changes made on your other devices.
+addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+addEventListener('online', load);
 
+render();
 load();
-navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
