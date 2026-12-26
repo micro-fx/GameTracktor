@@ -1,6 +1,6 @@
 # GameTracktor
 
-A game collection tracker for PC, PS5, Xbox and Switch, installable on Android and usable in any browser.
+A game collection tracker for PC, PS5, PS4, Xbox and Switch, installable on Android and usable in any browser.
 Each person signs in with an email code and has their own library, synced across devices.
 
 | Grid | Library | Add a game | Stats |

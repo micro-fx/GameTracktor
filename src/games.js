@@ -1,4 +1,4 @@
-const PLATS = ['PC', 'PS5', 'Xbox', 'Switch'], FORMS = ['Physical', 'Digital'];
+const PLATS = ['PC', 'PS5', 'PS4', 'Xbox', 'Switch'], FORMS = ['Physical', 'Digital'];
 // Optional detail: the store for PC, the console generation for Switch.
 const EXTRAS = {PC: ['Steam', 'Xbox', 'GOG', 'Epic', 'Ubisoft', 'EA', 'Battle.net', 'Cracked', 'Other'], Switch: ['Switch 1', 'Switch 2']};
 
