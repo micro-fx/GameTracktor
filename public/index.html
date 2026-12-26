@@ -25,13 +25,20 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .btn.main{background:var(--accent);color:var(--on);font-weight:700}
 .btn.line{background:none;border:1px solid var(--accent);color:var(--soft)}
 .input{width:100%;height:48px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:0 16px;outline:none}
-.input:focus,select:focus-visible{border-color:var(--accent)}
+.input:focus,.filter:focus-visible{border-color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{flex:1 0 auto;min-width:74px;height:44px;padding:0 12px;border-radius:12px;background:var(--field);font-size:14px;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .row{display:flex;gap:8px;margin-top:12px}
-select{width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:13px;font-weight:500;padding:0 4px;outline:none;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;text-overflow:ellipsis}
-select.on{border-color:var(--accent);color:var(--soft)}
+.filter{flex:1;width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:13px;font-weight:500;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter.on{border-color:var(--accent);color:var(--soft)}
+#picker{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#picker>div{width:100%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#picker h2{font-size:18px;margin-bottom:6px}
+#pickList{overflow-y:auto}
+#pickList label{display:flex;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line);font-size:16px}
+#pickList input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+#picker .actions button{height:46px}
 .art{display:flex;align-items:flex-end;position:relative;overflow:hidden;flex:none;padding:6px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .credit a{color:inherit}
@@ -92,7 +99,7 @@ select.on{border-color:var(--accent);color:var(--soft)}
 #matches img{height:138px}
 #matches i{height:138px}
 /* stats */
-.filters label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.filters>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px}
 .split{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
 .split b{font-size:32px;color:var(--text);margin-right:5px}
@@ -136,14 +143,14 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 <section id="library">
   <div class="head"><h1>Library</h1><span class="pill" id="libCount"></span></div>
   <div class="row"><input id="search" class="input" type="search" placeholder="Search games..." aria-label="Search games" autocomplete="off"><button id="viewToggle"></button></div>
-  <div class="row"><select id="fStatus" aria-label="Status"></select><select id="fPlatform" aria-label="Platform"></select><select id="fSource" aria-label="Source"></select><select id="fFormat" aria-label="Format"></select></div>
+  <div class="row"><button type="button" class="filter" id="fStatus" aria-haspopup="dialog"></button><button type="button" class="filter" id="fPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="fSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="fFormat" aria-haspopup="dialog"></button></div>
   <div id="sections"></div>
 </section>
 
 <section id="wishlist" hidden>
   <div class="head"><h1>Wishlist</h1><span class="pill" id="wishCount"></span></div>
   <div class="row"><input id="wSearch" class="input" type="search" placeholder="Search wishlist..." aria-label="Search wishlist" autocomplete="off"><button id="wishViewToggle"></button></div>
-  <div class="row"><select id="wPlatform" aria-label="Platform"></select><select id="wSource" aria-label="Source"></select><select id="wFormat" aria-label="Format"></select><select id="wRelease" aria-label="Release"></select></div>
+  <div class="row"><button type="button" class="filter" id="wPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="wSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="wFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="wRelease" aria-haspopup="dialog"></button></div>
   <div id="wishes"></div>
 </section>
 
@@ -159,7 +166,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 
 <section id="stats" hidden>
   <h1>Stats</h1>
-  <div class="row filters"><label>Platform<select id="sPlatform"></select></label><label>Store<select id="sStore"></select></label><label>Genre<select id="sGenre"></select></label></div>
+  <div class="row filters"><div>Platform<button type="button" class="filter" id="sPlatform" aria-haspopup="dialog"></button></div><div>Store<button type="button" class="filter" id="sStore" aria-haspopup="dialog"></button></div><div>Genre<button type="button" class="filter" id="sGenre" aria-haspopup="dialog"></button></div></div>
   <div class="card"><div class="label" style="margin:0">Physical vs digital</div>
     <div class="split"><span><b class="a" id="nPhys"></b><span id="pPhys"></span></span><span><b id="nDig"></b><span id="pDig"></span></span></div>
     <div class="meter"><i id="mPhys"></i><i id="mDig"></i></div></div>
@@ -190,6 +197,11 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 
 <p class="credit" id="credit" hidden>Game data and images from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a> and <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a></p>
 
+<div id="picker" hidden><div role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <h2 id="pickTitle"></h2><div id="pickList"></div>
+  <div class="actions"><button type="button" class="btn" id="pickClear">Clear</button><button type="button" class="btn main" id="pickDone">Done</button></div>
+</div></div>
+
 <nav>
   <button data-tab="library"><i><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/></svg></i>Library</button>
   <button data-tab="wishlist"><i><svg viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.800C21 14.500 12 20 12 20z"/></svg></i>Wishlist</button>
@@ -217,7 +229,8 @@ let tab = 'library', stack = [];          // stack: screens opened on top of a t
 let cur = '', draft = null, sure = false;
 let layout = 'rows';
 try { layout = localStorage.getItem('layout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
-const filters = {fStatus: 'All', fPlatform: 'All', fSource: 'All', fFormat: 'All', sPlatform: 'All', sStore: 'All', sGenre: 'All', wPlatform: 'All', wSource: 'All', wFormat: 'All', wRelease: 'All'};
+const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','sPlatform','sStore','sGenre','wPlatform','wSource','wFormat','wRelease'].map(id => [id, []]));
+const choices = {};
 let wishLayout = 'rows';
 try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
 
@@ -265,12 +278,15 @@ const betterImage = (old, next) => next && (!old || old.startsWith('https://medi
 const details = rid => api('details?id=' + rid);
 
 // ---- lists ----
-function options(id, all, values){
-  const s = $(id);
-  if (filters[id] !== 'All' && !values.some(v => v[0] === filters[id])) filters[id] = 'All';
-  s.replaceChildren(...[['All', all], ...values].map(([v, label]) => { const o = el('option', '', label); o.value = v; return o; }));
-  s.value = filters[id];
-  s.classList.toggle('on', filters[id] !== 'All');
+function options(id, name, values){
+  const b = $(id), stats = id[0] === 's';
+  // drop ticks for values that no longer exist
+  filters[id] = filters[id].filter(v => values.some(x => x[0] === v));
+  choices[id] = {name, values};
+  const picked = filters[id];
+  b.textContent = !picked.length ? (stats ? 'All' : name) : picked.length === 1 ? values.find(x => x[0] === picked[0])[1] : picked.length + ' picked';
+  b.setAttribute('aria-label', name + ': ' + (picked.length ? picked.join(', ') : 'all'));
+  b.classList.toggle('on', picked.length > 0);
 }
 const same = a => a.map(x => [x, x]);
 
@@ -315,7 +331,7 @@ function tile(x){
 }
 const byName = (a, b) => a.name.localeCompare(b.name);
 const count = n => n + (n === 1 ? ' game' : ' games');
-const is = (id, v) => filters[id] === 'All' || filters[id] === v;
+const is = (id, v) => !filters[id].length || filters[id].includes(v);
 const sources = rows => same(EXTRAS.PC.filter(s => rows.some(g => g.platform === 'PC' && g.extra === s)));
 function toggle(id, now){
   const other = now === 'grid' ? 'rows' : 'grid';
@@ -378,12 +394,11 @@ function drawStats(){
   const owned = games.filter(g => g.list === 'owned');
   const stores = sources(owned).map(s => s[0]);
   const genres = [...new Set(owned.flatMap(genresOf))].sort();
-  options('sPlatform', 'All', same(PLATS));
-  options('sStore', 'All', same(stores));
-  options('sGenre', 'All', same(genres));
-  const pool = owned.filter(g => (filters.sPlatform === 'All' || g.platform === filters.sPlatform)
-    && (filters.sStore === 'All' || (g.platform === 'PC' && g.extra === filters.sStore))
-    && (filters.sGenre === 'All' || genresOf(g).includes(filters.sGenre)));
+  options('sPlatform', 'Platform', same(PLATS));
+  options('sStore', 'Store', same(stores));
+  options('sGenre', 'Genre', same(genres));
+  const pool = owned.filter(g => is('sPlatform', g.platform) && is('sStore', g.platform === 'PC' ? g.extra : '')
+    && (!filters.sGenre.length || genresOf(g).some(x => filters.sGenre.includes(x))));
   const phys = pool.filter(g => g.format === 'Physical').length;
   const pct = pool.length ? Math.round(phys / pool.length * 100) : 0, rest = pool.length ? 100 - pct : 0;
   $('nPhys').textContent = phys; $('pPhys').textContent = 'Physical · ' + pct + '%';
@@ -519,6 +534,7 @@ function home(next){
   if (n) history.go(-n);
 }
 addEventListener('popstate', e => {
+  $('picker').hidden = true;
   stack = stack.slice(0, e.state?.d || 0);
   if (current() !== 'form') draft = null;
   if (current() === 'detail' && !games.some(g => g.id === cur)) stack.pop();
@@ -616,10 +632,26 @@ $('dEdit').onclick = () => openForm(games.find(g => g.id === cur));
 $('dAdd').onclick = addCopy;
 $('wSearch').oninput = drawWishlist;
 $('wishViewToggle').onclick = () => { wishLayout = wishLayout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('wishLayout', wishLayout); } catch (e) {} drawWishlist(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) history.back(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && (stack.length || !$('picker').hidden)) history.back(); });
 document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; home(b.dataset.tab); });
 $('search').oninput = drawLibrary;
-for (const id in filters) $(id).onchange = () => { filters[id] = $(id).value; render(); };
+function openPicker(id){
+  const {name, values} = choices[id];
+  $('pickTitle').textContent = name;
+  $('pickList').replaceChildren(...values.map(([v, label]) => {
+    const row = el('label'), box = el('input'); box.type = 'checkbox'; box.checked = filters[id].includes(v);
+    box.onchange = () => { filters[id] = box.checked ? [...filters[id], v] : filters[id].filter(x => x !== v); render(); };
+    row.append(box, label);
+    return row;
+  }));
+  if (!values.length) $('pickList').append(el('p', 'empty', 'Nothing to filter yet.'));
+  $('pickClear').onclick = () => { filters[id] = []; $('pickList').querySelectorAll('input').forEach(b => b.checked = false); render(); };
+  $('picker').hidden = false;
+  history.pushState({d: stack.length, picker: true}, '');       // so the phone's Back button closes it
+}
+for (const id in filters) $(id).onclick = () => openPicker(id);
+$('pickDone').onclick = () => history.back();
+$('picker').onclick = e => { if (e.target === $('picker')) history.back(); };
 $('viewToggle').onclick = () => { layout = layout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('layout', layout); } catch (e) {} drawLibrary(); };
 $('name').oninput = () => { if (!draft) return; Object.assign(draft, {name: $('name').value, image: '', genre: '', about: '', info: null, rid: null}); lookup(); };
 $('form').onsubmit = async e => {
