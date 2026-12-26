@@ -419,8 +419,8 @@ function drawStats(){
       return [line, track];
     })];
   };
-  $('charts').replaceChildren(...chart('Top genres', genres, genresOf, unique.map(x => x.face)), ...chart('By platform', PLATS, g => g.platform),
-    ...chart('By PC store', stores, g => g.platform === 'PC' ? g.extra : ''));
+  $('charts').replaceChildren(...chart('By platform', PLATS, g => g.platform), ...chart('By PC store', stores, g => g.platform === 'PC' ? g.extra : ''),
+    ...chart('Top genres', genres, genresOf, unique.map(x => x.face)));
 }
 
 // ---- details ----
