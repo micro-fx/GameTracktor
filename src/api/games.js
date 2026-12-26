@@ -2,8 +2,9 @@ import {table, valid, upsert} from '../games.js';
 
 export async function onRequestGet({env, data}) {
   await table(env.DB);
-  const {results} = await env.DB.prepare('SELECT id, name, list, platform, format, image, extra, status, genre, about FROM games WHERE user = ?').bind(data.email).all();
-  return Response.json({email: data.email, games: results});
+  const {results} = await env.DB.prepare('SELECT id, name, list, platform, format, image, extra, status, genre, about, info FROM games WHERE user = ?').bind(data.email).all();
+  const parse = v => { try { return JSON.parse(v); } catch (e) { return null; } };
+  return Response.json({email: data.email, games: results.map(g => ({...g, info: parse(g.info)}))});
 }
 
 // Restore a backup.

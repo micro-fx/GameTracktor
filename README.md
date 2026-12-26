@@ -15,8 +15,9 @@ Each person signs in with an email code and has their own library, synced across
 - Physical or digital
 - PC store: Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other
 - Switch 1 or Switch 2
-- Game details with description and genre, from RAWG
-- Pictures matched by title, from RAWG
+- Game details: description, genres, themes and game modes
+- Metacritic, critic and player scores; trailer and gameplay links
+- Box art matched by title, from IGDB (RAWG as fallback)
 - Search and filters by status, platform, store and format; grid or rows view
 - Stats with physical vs digital, filtered by platform, store or genre
 - Backup and restore
@@ -49,7 +50,9 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    |---|---|
    | `TEAM_DOMAIN` | `https://<your-team>.cloudflareaccess.com` |
    | `POLICY_AUD` | The Access application's AUD tag |
-   | `RAWG_KEY` (secret) | Free key from [RAWG](https://rawg.io/apidocs) |
+   | `RAWG_KEY` (secret) | Free key from [RAWG](https://rawg.io/apidocs), for Metacritic scores |
+   | `IGDB_CLIENT_ID` | Client ID of an app registered at [dev.twitch.tv](https://dev.twitch.tv/console) |
+   | `IGDB_CLIENT_SECRET` (secret) | That app's client secret |
 
 Merging to `main` redeploys the app.
 
@@ -57,6 +60,6 @@ Merging to `main` redeploys the app.
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to RAWG.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG.
 
-Game data and images from [RAWG](https://rawg.io).
+Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io).
