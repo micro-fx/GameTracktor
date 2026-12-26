@@ -100,10 +100,9 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .watch a.main{color:var(--on)}
 .watch svg{width:18px;height:18px}
 #matches small{display:block;color:var(--muted);font-size:11px}
-#matches img{height:138px}
-#matches i{height:138px}
 /* stats */
 .filters>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.filters .filter{flex:none}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px}
 .split{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
 .split b{font-size:32px;color:var(--text);margin-right:5px}
@@ -122,7 +121,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 #matches{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 #matches button{flex:0 0 104px;font-size:13px;line-height:1.2;text-align:left;border:2px solid transparent;border-radius:12px;padding:3px}
 #matches button[aria-pressed=true]{border-color:var(--accent)}
-#matches img,#matches i{display:block;width:100%;height:66px;object-fit:cover;border-radius:8px;background:var(--field);margin-bottom:4px}
+#matches img,#matches i{display:block;width:100%;height:138px;object-fit:cover;border-radius:8px;background:var(--field);margin-bottom:4px}
 #hint{color:var(--muted);font-size:14px;margin-top:6px}
 #err{color:var(--soft);margin-top:10px}
 #save{width:100%;height:50px;margin-top:22px}
@@ -481,8 +480,8 @@ function drawDetail(){
   $('dAbout').textContent = g.about || '';
   const i = g.info || {};
   $('dTags').replaceChildren(...[...genresOf(g).filter(x => x !== 'Unknown'), ...(i.tags || [])].map(t => el('span', '', t)));
-  $('dScore').hidden = !i.critics;
-  $('dScore').firstChild.textContent = i.critics || '';
+  $('dScore').hidden = !scoreOf(g);
+  $('dScore').firstChild.textContent = scoreOf(g) || '';
   $('dTrailer').hidden = !i.trailer;
   if (i.trailer) $('dTrailer').href = 'https://www.youtube.com/watch?v=' + i.trailer;
   $('dPlay').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(g.name + ' ' + g.platform + ' gameplay');
@@ -610,6 +609,8 @@ async function write(id, g){
 
 // Fill in picture, genre and description from RAWG where a game is missing them.
 const tried = new Set();
+// IGDB's critics score, or Metacritic's when IGDB has none.
+const scoreOf = g => g.info?.critics || g.info?.metacritic || 0;
 const complete = g => g.info?.source === 'igdb' && g.info.igdb;
 async function enrich(g){
   if (!store || complete(g) || tried.has(g.id)) return;
@@ -627,17 +628,30 @@ async function enrich(g){
       about: more.about || now.about, info: {...more.info, group: now.info?.group || '', solo: !!now.info?.solo}});
   } catch (e) {}
 }
-// Release dates move, so unreleased wishlist games are checked once a day.
-async function refreshDates(){
-  const today = new Date().toDateString();
-  try { if (localStorage.getItem('datesChecked') === today) return; localStorage.setItem('datesChecked', today); } catch (e) {}
-  for (const g of games.filter(g => g.list === 'wish' && complete(g) && !released(g)).slice(0, 50)) {
+// Once a day: release dates of unreleased wishlist games, which move, and critics scores of
+// games that have none yet. A game still without a score is tried again a week later.
+async function refreshDetails(){
+  const today = new Date().toDateString(), week = 7 * 864e5;
+  let checks = {};
+  try {
+    if (localStorage.getItem('detailsChecked') === today) return;
+    localStorage.setItem('detailsChecked', today);
+    checks = JSON.parse(localStorage.getItem('scoreChecks')) || {};
+  } catch (e) {}
+  const coming = g => g.list === 'wish' && !released(g);
+  const noScore = g => !coming(g) && !scoreOf(g) && !(Date.now() - checks[g.info.igdb] < week);
+  const ids = [...new Set(games.filter(g => complete(g) && (coming(g) || noScore(g))).map(g => g.info.igdb))];
+  for (const id of ids.slice(0, 100)) {
     if (!store) return;
     try {
-      const {info} = await details('i' + g.info.igdb);
-      const now = games.find(x => x.id === g.id);
-      if (now && info && (info.released !== now.info.released || info.date !== now.info.date))
-        await write(now.id, {...now, info: {...now.info, released: info.released, date: info.date}});
+      const {info} = await details('i' + id);
+      for (const now of games.filter(g => complete(g) && g.info.igdb === id)) {
+        const next = {...now.info, critics: info.critics || now.info.critics, metacritic: info.metacritic || now.info.metacritic,
+          ...(coming(now) ? {released: info.released, date: info.date} : {})};
+        if (['released', 'date', 'critics', 'metacritic'].some(k => next[k] !== now.info[k])) await write(now.id, {...now, info: next});
+      }
+      checks[id] = Date.now();
+      try { localStorage.setItem('scoreChecks', JSON.stringify(checks)); } catch (e) {}
     } catch (e) {}
     await new Promise(done => setTimeout(done, 700));
   }
@@ -651,7 +665,7 @@ async function fillIn(){
     await enrich(g);
     await new Promise(done => setTimeout(done, 700));       // IGDB allows 4 requests a second
   }
-  await refreshDates();
+  await refreshDetails();
   filling = false;
 }
 

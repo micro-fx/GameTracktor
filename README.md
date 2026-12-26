@@ -3,14 +3,18 @@
 A game collection tracker for PC, PS5, PS4, Xbox and Switch, installable on Android and usable in any browser.
 Each person signs in with an email code and has their own library, synced across devices.
 
-| Grid | Library | Add a game | Stats |
-|---|---|---|---|
-| ![Library grid](docs/library.png) | ![Library rows](docs/rows.png) | ![Add game form](docs/add.png) | ![Stats](docs/stats.png) |
+| Library, grid view | Library, rows view | Game page |
+|---|---|---|
+| ![Library as a grid](docs/library.png) | ![Library as rows](docs/rows.png) | ![Game page with two copies](docs/game.png) |
+
+| Wishlist | Add a game | Stats |
+|---|---|---|
+| ![Wishlist sorted by release date](docs/wishlist.png) | ![Add game form](docs/add.png) | ![Stats](docs/stats.png) |
 
 *Screenshots use made-up games.*
 
 ## Features
-- Separate Library and Wishlist pages, with a **Bought it** button to move games across
+- Separate Library and Wishlist pages, with a **Bought it** button to move games across; buying another copy of a game you own keeps its status
 - One game, several copies (for example PC on Epic and Xbox), with a shared status
 - Release dates on the wishlist, or TBD
 - Status: playing, backlog or completed
@@ -18,11 +22,11 @@ Each person signs in with an email code and has their own library, synced across
 - PC store: Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other
 - Switch 1 or Switch 2
 - Game details: description, genres, themes and game modes
-- Critics score; trailer and gameplay links
+- Critics score from IGDB, or Metacritic when IGDB has none; trailer and gameplay links
 - Box art matched by title, from IGDB (RAWG as fallback)
 - Search, tick-box filters, and grid or rows view on both Library and Wishlist
 - Sort either list A to Z or by release date; games without a date go last
-- Stats with physical vs digital, filtered by platform, store or genre
+- Stats: physical vs digital, status, platforms, PC stores and top genres, with filters
 - Backup and restore
 - Offline browsing of your last loaded list
 
