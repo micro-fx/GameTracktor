@@ -108,6 +108,8 @@ nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
 .field>label,.field>span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
 .field input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 16px;outline:none}
 .field .chips{margin:0}
+.field .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.field #pExtra.two{grid-template-columns:repeat(2,1fr)}
 #err{color:var(--orange);margin-top:10px}
 .actions{display:flex;gap:10px;margin-top:20px}
 .actions button{flex:1;padding:13px;border-radius:30px;border:1px solid var(--line);font-weight:600}
@@ -129,6 +131,7 @@ nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
     <a class="credit" href="https://rawg.io" target="_blank" rel="noopener">Pictures from RAWG</a>
     <div class="field"><span>List</span><div class="chips" id="pList"></div></div>
     <div class="field"><span>Platform</span><div class="chips" id="pPlat"></div></div>
+    <div class="field" id="extraField" hidden><span id="extraLabel"></span><div class="chips wrap" id="pExtra"></div></div>
     <div class="field"><span>Format</span><div class="chips" id="pForm"></div></div>
     <p id="err" role="alert"></p>
     <div class="actions"><button type="button" id="cancel">Cancel</button><button id="save">Save</button></div>
@@ -151,6 +154,9 @@ nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
 <script>
 const $ = id => document.getElementById(id);
 const PLATS = ['PC','PS5','Xbox','Switch'], FORMS = ['Physical','Digital'];
+const EXTRAS = {PC: ['Steam','Xbox','GOG','Epic','Ubisoft','EA','Battle.net','Cracked','Other'], Switch: ['Switch 1','Switch 2']};
+const extraOf = g => EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '';
+const detail = g => [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), g.format].filter(Boolean).join(' · ');
 let games = [], store = null;
 let view = 'owned', fPlat = 'All', fForm = 'All';
 let draft = null; // open sheet: {id,name,list,platform,format}
@@ -245,7 +251,7 @@ function render(){
     .sort((a,b) => a.name.localeCompare(b.name));
   $('list').replaceChildren(...shown.map(g => {
     const row = el('article','game'), open = el('button','open'), info = el('span','info');
-    info.append(el('strong','cond',g.name), el('small','',g.platform + ' · ' + g.format));
+    info.append(el('strong','cond',g.name), el('small','',detail(g)));
     const cover = el('span','cover cond', g.image ? null : g.platform);
     if (g.image) cover.append(picture(g.image, () => cover.replaceChildren(g.platform)));
     open.append(cover, info);
@@ -269,6 +275,13 @@ function drawSheet(){
   const set = (k,v) => { draft[k] = v; drawSheet(); };
   chips($('pList'), [['owned','I own it'],['wish','Wishlist']], draft.list, v => set('list',v));
   chips($('pPlat'), same(PLATS), draft.platform, v => set('platform',v));
+  const options = EXTRAS[draft.platform];
+  $('extraField').hidden = !options;
+  if (options) {
+    $('extraLabel').textContent = draft.platform === 'PC' ? 'Store (optional)' : 'Console (optional)';
+    $('pExtra').classList.toggle('two', options.length === 2);
+    chips($('pExtra'), same(options), draft.extra, v => set('extra', draft.extra === v ? '' : v));
+  }
   chips($('pForm'), same(FORMS), draft.format, v => set('format',v));
   $('del').hidden = !draft.id;
   $('del').textContent = sure ? 'Tap again to delete' : 'Delete game';
@@ -307,7 +320,7 @@ $('form').onsubmit = async e => {
   if (!name) { $('err').textContent = 'Enter a title first.'; return; }
   const id = draft.id || Date.now().toString(36) + Math.random().toString(36).slice(2,7);
   $('save').disabled = true;
-  const item = {...draft, name}; delete item.picked;
+  const item = {...draft, name, extra: extraOf(draft)}; delete item.picked;
   // no pick made: use a picture only when the title matches exactly
   if (!item.image) {
     try { const hit = (await search(name)).find(m => norm(m.name) === norm(name)); if (hit) item.image = hit.image; } catch (e) {}
@@ -329,7 +342,7 @@ document.querySelectorAll('nav [data-view]').forEach(b => b.onclick = () => { vi
 const CACHE_KEY = 'games-cache';
 let loaded = false, busy = false, generation = 0;
 const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish'].includes(g.list);
-const clean = g => ({id:g.id, name:g.name, list:g.list, platform:g.platform, format:g.format, image: isUrl(g.image) ? g.image : ''});
+const clean = g => ({id:g.id, name:g.name, list:g.list, platform:g.platform, format:g.format, image: isUrl(g.image) ? g.image : '', extra: extraOf(g)});
 const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
 const forget = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };
 function note(text, retry){
