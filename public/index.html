@@ -32,6 +32,9 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .row{display:flex;gap:8px;margin-top:12px}
 .filter{flex:1;width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:13px;font-weight:500;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .filter.on{border-color:var(--accent);color:var(--soft)}
+.sort{display:flex;align-items:center;gap:7px;height:44px;margin:4px 0 -12px auto;padding:0 4px;font-size:13px;font-weight:500;color:var(--muted)}
+.sort svg{width:16px;height:16px}
+.sort b{font-weight:600;color:var(--soft)}
 #picker{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 #picker>div{width:100%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 #picker h2{font-size:18px;margin-bottom:6px}
@@ -144,6 +147,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
   <div class="head"><h1>Library</h1><span class="pill" id="libCount"></span></div>
   <div class="row"><input id="search" class="input" type="search" placeholder="Search games..." aria-label="Search games" autocomplete="off"><button id="viewToggle"></button></div>
   <div class="row"><button type="button" class="filter" id="fStatus" aria-haspopup="dialog"></button><button type="button" class="filter" id="fPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="fSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="fFormat" aria-haspopup="dialog"></button></div>
+  <button type="button" class="sort" id="libSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button>
   <div id="sections"></div>
 </section>
 
@@ -151,6 +155,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
   <div class="head"><h1>Wishlist</h1><span class="pill" id="wishCount"></span></div>
   <div class="row"><input id="wSearch" class="input" type="search" placeholder="Search wishlist..." aria-label="Search wishlist" autocomplete="off"><button id="wishViewToggle"></button></div>
   <div class="row"><button type="button" class="filter" id="wPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="wSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="wFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="wRelease" aria-haspopup="dialog"></button></div>
+  <button type="button" class="sort" id="wishSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button>
   <div id="wishes"></div>
 </section>
 
@@ -233,6 +238,13 @@ const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','s
 const choices = {};
 let wishLayout = 'rows';
 try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
+// Sort order of each list, remembered on this device.
+const SORTS = {
+  libSort: [['name', 'A to Z'], ['newest', 'Release date, newest first'], ['oldest', 'Release date, oldest first']],
+  wishSort: [['name', 'A to Z'], ['soonest', 'Release date, soonest first']]
+};
+const sorts = {libSort: 'name', wishSort: 'name'};
+for (const id in sorts) try { const v = localStorage.getItem(id); if (SORTS[id].some(x => x[0] === v)) sorts[id] = v; } catch (e) {}
 
 // ---- pictures ----
 function picture(url, fail){
@@ -330,6 +342,20 @@ function tile(x){
   return b;
 }
 const byName = (a, b) => a.name.localeCompare(b.name);
+// Release time, or 0 when the game is shown as TBD.
+const dateOf = g => g.info?.date === 'TBD' ? 0 : g.info?.released || 0;
+// Games without a date go last; games on the same date stay alphabetical.
+const ORDER = {
+  newest: (a, b) => dateOf(b) - dateOf(a),
+  oldest: (a, b) => dateOf(a) - dateOf(b),
+  // Upcoming games by how soon they arrive, then games already out, latest first.
+  soonest: (a, b) => released(a) - released(b) || (released(a) ? dateOf(b) - dateOf(a) : dateOf(a) - dateOf(b))
+};
+function sorted(id, list){
+  $(id).querySelector('b').textContent = SORTS[id].find(x => x[0] === sorts[id])[1];
+  const order = ORDER[sorts[id]];
+  return order ? list.sort((x, y) => !dateOf(x.face) - !dateOf(y.face) || order(x.face, y.face) || byName(x.face, y.face)) : list;
+}
 const count = n => n + (n === 1 ? ' game' : ' games');
 const is = (id, v) => !filters[id].length || filters[id].includes(v);
 const sources = rows => same(EXTRAS.PC.filter(s => rows.some(g => g.platform === 'PC' && g.extra === s)));
@@ -348,8 +374,8 @@ function drawLibrary(){
   options('fFormat', 'Format', same(FORMS));
   toggle('viewToggle', layout);
   const q = $('search').value.trim().toLowerCase();
-  const shown = grouped(owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && is('fFormat', g.format) && g.name.toLowerCase().includes(q)))
-    .filter(x => is('fStatus', x.status));
+  const shown = sorted('libSort', grouped(owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && is('fFormat', g.format) && g.name.toLowerCase().includes(q)))
+    .filter(x => is('fStatus', x.status)));
   $('sections').replaceChildren(...GROUPS.flatMap(([key, name, sub]) => {
     const list = shown.filter(x => x.status === key);
     if (!list.length) return [];
@@ -372,8 +398,8 @@ function drawWishlist(){
   options('wRelease', 'Release', [['out', 'Out now'], ['soon', 'Upcoming']]);
   toggle('wishViewToggle', wishLayout);
   const q = $('wSearch').value.trim().toLowerCase();
-  const shown = grouped(wish.filter(g => is('wPlatform', g.platform) && is('wSource', g.platform === 'PC' ? g.extra : '') && is('wFormat', g.format)
-    && is('wRelease', released(g) ? 'out' : 'soon') && g.name.toLowerCase().includes(q)));
+  const shown = sorted('wishSort', grouped(wish.filter(g => is('wPlatform', g.platform) && is('wSource', g.platform === 'PC' ? g.extra : '') && is('wFormat', g.format)
+    && is('wRelease', released(g) ? 'out' : 'soon') && g.name.toLowerCase().includes(q))));
   const buy = x => {
     const b = el('button', 'btn line', 'Bought it'); b.style.flex = 'none';
     b.onclick = () => openForm(x.face, true);
@@ -646,9 +672,24 @@ function openPicker(id){
   }));
   if (!values.length) $('pickList').append(el('p', 'empty', 'Nothing to filter yet.'));
   $('pickClear').onclick = () => { filters[id] = []; $('pickList').querySelectorAll('input').forEach(b => b.checked = false); render(); };
+  showPicker(true);
+}
+function openSort(id){
+  $('pickTitle').textContent = 'Sort by';
+  $('pickList').replaceChildren(...SORTS[id].map(([v, label]) => {
+    const row = el('label'), dot = el('input'); dot.type = 'radio'; dot.name = 'sort'; dot.checked = sorts[id] === v;
+    dot.onchange = () => { sorts[id] = v; try { localStorage.setItem(id, v); } catch (e) {} render(); };
+    row.append(dot, label);
+    return row;
+  }));
+  showPicker(false);
+}
+function showPicker(clear){
+  $('pickClear').hidden = !clear;
   $('picker').hidden = false;
   history.pushState({d: stack.length, picker: true}, '');       // so the phone's Back button closes it
 }
+for (const id in SORTS) $(id).onclick = () => openSort(id);
 for (const id in filters) $(id).onclick = () => openPicker(id);
 $('pickDone').onclick = () => history.back();
 $('picker').onclick = e => { if (e.target === $('picker')) history.back(); };
