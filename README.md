@@ -22,7 +22,7 @@ Each person signs in with an email code and has their own library, synced across
 - PC store: Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other
 - Switch 1 or Switch 2
 - Game details: description, genres, themes and game modes
-- Critics score; trailer and gameplay links
+- Critics score from IGDB, or Metacritic when IGDB has none; trailer and gameplay links
 - Box art matched by title, from IGDB (RAWG as fallback)
 - Search, tick-box filters, and grid or rows view on both Library and Wishlist
 - Sort either list A to Z or by release date; games without a date go last
