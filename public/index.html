@@ -4,94 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Games</title>
-<meta name="theme-color" content="#0c1220">
+<meta name="theme-color" content="#2b1a45">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c1220;--card:#161c2e;--chip:#222a42;--line:#46557f;--accent:#a9b8f8;--text:#f2f3f8;--muted:#9aa1b5;--orange:#ee7440}
+:root{color-scheme:dark;--bg:#1a022b;--card:#2d2a4c;--plum:#361c46;--line:#ffffff2b;--cream:#fdf6d0;--pink:#f4a9bd;--text:#f7efe6;--muted:#cabfd8}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:400 16px Jost,Futura,system-ui,sans-serif;padding:16px 14px 112px;max-width:640px;margin:auto}
+body{background:var(--bg);color:var(--text);font:400 16px 'Hanken Grotesk',system-ui,sans-serif;padding-bottom:120px;max-width:640px;margin:auto}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,.cond{font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase}
+.round{border:1px solid var(--line);border-radius:16px;padding:9px 14px;color:var(--cream);font-weight:600}
+.credit{display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 6px}
-#hello{color:var(--muted)}
-h1{font-weight:400;font-size:30px;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
-#add{width:58px;height:58px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);color:var(--accent);display:grid;place-items:center}
-#add svg{width:30px;height:30px}
-#note{color:var(--muted);font-size:14px;margin:10px 6px 0}
+header{position:relative;height:290px;overflow:hidden;background:linear-gradient(#85709c,#b584ad 35%,#4a3566 72%,#2b1a45)}
+header>svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.bar{position:relative;margin:14px;display:flex;align-items:center;gap:10px;background:#361c46e6;border:1px solid var(--line);border-radius:40px;padding:8px}
+.bar img{width:44px;height:44px;border-radius:50%}
+#search{flex:1;min-width:0;background:#ffffff12;border:1px solid var(--line);border-radius:30px;padding:12px 18px;outline:none}
+#search:focus,.field input:focus{border-color:var(--pink)}
+.hero{position:absolute;left:22px;bottom:34px}
+h1{font-size:72px;line-height:1;color:var(--cream);text-shadow:0 3px 14px #0007}
+#count{color:var(--muted);margin-top:2px}
 </style>
 <header>
-  <div><p id="hello">Welcome back</p><h1 id="title">Library</h1></div>
-  <div style="display:flex;gap:10px"><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
-  <button id="add" aria-label="Add a game"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <svg viewBox="0 0 390 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f2778f"/></linearGradient></defs>
+    <circle cx="285" cy="165" r="70" fill="url(#sun)"/>
+    <path d="M205 168h160M205 184h160M205 198h160M205 210h160" stroke="#8a5c93" stroke-width="5" fill="none"/>
+    <g fill="#2b1a45"><g transform="translate(345 290) scale(1.5)"><path d="M0 0q8-45 2-95l6-1q10 50 4 96z"/><path d="M5-95q-30-22-52 2q28-8 52-2q-18-30-42-24q28 2 42 24q2-34 30-36q-24 10-30 36q22-24 46-10q-28-2-46 10q34-8 46 18q-22-20-46-18z"/></g><g transform="translate(285 292) scale(0.9)"><path d="M0 0q8-45 2-95l6-1q10 50 4 96z"/><path d="M5-95q-30-22-52 2q28-8 52-2q-18-30-42-24q28 2 42 24q2-34 30-36q-24 10-30 36q22-24 46-10q-28-2-46 10q34-8 46 18q-22-20-46-18z"/></g><path d="M0 262q100-22 200 4t190-10v34H0z"/></g>
+  </svg>
+  <div class="bar"><img src="icon-192.png" alt=""><input id="search" type="search" placeholder="Search your games" aria-label="Search games" autocomplete="off"></div>
+  <div class="hero"><h1 id="title">Library</h1><p id="count"></p></div>
 </header>
+
+<style>
+.sheet-top{position:relative;margin-top:-22px;background:var(--bg);border-radius:32px 32px 0 0;padding:18px 16px}
+#note{color:var(--muted);font-size:14px;margin-bottom:10px}
+.chips{display:flex;gap:4px;background:var(--card);border-radius:24px;padding:5px;margin-bottom:10px}
+.chips button{flex:1;padding:8px 2px;border-radius:20px;font-weight:600;font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--cream);color:var(--bg)}
+h2{font-size:32px;margin:14px 0 12px}
+</style>
+<div class="sheet-top">
 <p id="note" role="status" hidden></p>
-
+<div id="browse">
+  <div class="chips" id="fPlat" role="group" aria-label="Platform"></div>
+  <div class="chips" id="fForm" role="group" aria-label="Format"></div>
+  <h2 id="heading"></h2>
+  <style>
+  #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .game{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+  .open{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:1;text-align:left;width:100%}
+  .cover{display:grid;place-items:center;aspect-ratio:16/10;background:linear-gradient(135deg,#6b4a86,#c97f9d);font-size:30px;color:var(--cream)}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .info{display:block;padding:12px 14px 14px}
+  .game strong{display:block;font-size:22px;line-height:1.05;overflow-wrap:anywhere}
+  .game small{display:block;margin-top:5px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .bought{margin:0 10px 10px;border:1px solid var(--line);border-radius:16px;padding:8px;color:var(--cream);font-weight:600}
+  #note .bought{margin:0 0 0 8px}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:26px}
+  </style>
+  <main id="list"></main>
+  <a class="credit" id="credit" href="https://rawg.io" target="_blank" rel="noopener">Game data and images from RAWG</a>
+</div>
 <style>
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-radius:22px;margin-top:16px}
-.stats div{padding:14px 16px}
-.stats div+div{border-left:1px solid #27304a}
-.stats span{color:var(--muted);font-size:14px}
-.stats b{display:block;font-size:28px;font-weight:600}
-#search{width:100%;margin-top:14px;background:var(--card);border:1.5px solid #27304a;border-radius:18px;padding:13px 18px;outline:none}
-#search:focus,.field input:focus{border-color:var(--accent)}
-.chips{display:flex;gap:4px;background:var(--card);border-radius:22px;padding:5px;margin-top:10px}
-.chips button{flex:1;padding:9px 2px;border-radius:18px;font-weight:500;font-size:15px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px}
+.stats span{color:var(--muted)}
+.stats b{display:block;font-size:52px;line-height:1.1;color:var(--cream)}
 </style>
-<section class="stats" id="stats"></section>
-<input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
-<div class="chips" id="fPlat" role="group" aria-label="Platform"></div>
-<div class="chips" id="fForm" role="group" aria-label="Format"></div>
+<section id="statsView" hidden><h2>Your collection</h2><div class="stats" id="stats"></div></section>
+</div>
 
 <style>
-#list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.game{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:12px}
-.game .open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left}
-.badge{width:52px;height:52px;border-radius:50%;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
-.game strong{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}
-.game small{color:var(--muted);font-size:14px}
-.bought{border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;color:var(--accent);font-weight:500;flex:none}
-.badge{overflow:hidden}.badge img{width:100%;height:100%;object-fit:cover}
-.credit{display:block;text-align:center;color:var(--muted);font-size:14px;margin-top:18px}
-.round{width:58px;height:58px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);color:var(--accent);display:grid;place-items:center}
-.empty{text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:22px}
-</style>
-<main id="list"></main>
-<a class="credit" href="https://rawg.io" target="_blank" rel="noopener">Game data and images from RAWG</a>
-
-<style>
-nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:612px;margin:auto;display:flex;justify-content:space-around;background:var(--card);border-radius:28px;padding:10px;box-shadow:0 -6px 24px #0008}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500;min-width:110px}
-nav i{display:grid;place-items:center;width:64px;height:38px;border-radius:20px}
-nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:var(--card);padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:2}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500}
+nav i{display:grid;place-items:center;width:58px;height:34px;border-radius:20px}
+nav [aria-current=page]{color:var(--pink)}
+nav [aria-current=page] i{background:#ffffff1a}
+#add i{width:62px;height:62px;border-radius:50%;margin-top:-34px;background:var(--cream);color:var(--bg);border:5px solid var(--bg)}
+#add svg{width:30px;height:30px;stroke-width:2.6}
 </style>
 <nav>
-  <button data-view="owned" aria-current="page"><i><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5l-.5 4.500a2 2 0 0 1-3.500 1L16 15H8l-2 2.500a2 2 0 0 1-3.500-1L2 12a5 5 0 0 1 5-5zM7 10v3M5.5 11.500h3M16 11h.01M18 12.500h.01"/></svg></i>Library</button>
+  <button data-view="owned" aria-current="page"><i><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg></i>Library</button>
   <button data-view="wish"><i><svg viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.800C21 14.500 12 20 12 20z"/></svg></i>Wishlist</button>
+  <button id="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add</button>
+  <button data-view="stats"><i><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></i>Stats</button>
+  <button id="gear"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></i>Settings</button>
 </nav>
 
 <style>
-#sheet,.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#form,.panel{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:20px 18px 24px}
-#form h2,.panel h2{font-weight:500;font-size:22px;letter-spacing:.08em;text-transform:uppercase}
+#sheet,.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#form,.panel{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:var(--plum);border:1px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;padding:20px 18px 24px}
+#form h2,.panel h2{margin:0;color:var(--cream)}
 .field{margin-top:16px}
 .field>label,.field>span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
-.field input{width:100%;background:var(--card);border:1.5px solid #27304a;border-radius:16px;padding:13px 16px;outline:none}
+.field input{width:100%;background:#ffffff12;border:1px solid var(--line);border-radius:18px;padding:13px 16px;outline:none}
 .field .chips{margin:0}
-#err{color:var(--orange);margin-top:10px}
+#err{color:var(--pink);margin-top:10px}
 .actions{display:flex;gap:10px;margin-top:20px}
-.actions button{flex:1;padding:13px;border-radius:18px;border:1.5px solid var(--line);font-weight:600}
-.actions #save{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-#del{width:100%;margin-top:14px;padding:8px;color:var(--orange)}
+.actions button{flex:1;padding:13px;border-radius:30px;border:1px solid var(--line);font-weight:600}
+.actions #save,.actions #done{background:var(--cream);color:var(--bg)}
+#del{width:100%;margin-top:14px;padding:8px;color:var(--pink)}
 </style>
 <div id="sheet" hidden>
   <form id="form" role="dialog" aria-modal="true" aria-labelledby="formTitle" novalidate>
@@ -197,11 +219,13 @@ function lookup(){
 
 function render(){
   const owned = games.filter(g => g.list === 'owned'), wish = games.filter(g => g.list === 'wish');
-  $('title').textContent = view === 'owned' ? 'Library' : 'Wishlist';
-  const pool = view === 'owned' ? owned : wish;
-  const count = f => pool.filter(g => g.format === f).length;
-  $('stats').replaceChildren(...[[view === 'owned' ? 'Owned' : 'Wanted', pool.length], ['Physical', count('Physical')], ['Digital', count('Digital')]].map(([k,v]) => {
-    const d = el('div'); d.append(el('span','',k), el('b','',v)); return d;
+  const pool = view === 'wish' ? wish : owned;
+  $('title').textContent = view === 'wish' ? 'Wishlist' : view === 'stats' ? 'Stats' : 'Library';
+  $('count').textContent = view === 'wish' ? wish.length + (wish.length === 1 ? ' game you want' : ' games you want') : owned.length + (owned.length === 1 ? ' game you own' : ' games you own');
+  $('heading').textContent = view === 'wish' ? 'Want to play' : 'Your games';
+  $('browse').hidden = view === 'stats'; $('statsView').hidden = view !== 'stats';
+  $('stats').replaceChildren(...[['Owned', owned.length], ['Wishlist', wish.length], ...[...FORMS, ...PLATS].map(k => [k, owned.filter(g => g.format === k || g.platform === k).length])].map(([k,v]) => {
+    const d = el('div'); d.append(el('span','',k), el('b','cond',v)); return d;
   }));
   chips($('fPlat'), same(['All',...PLATS]), fPlat, v => { fPlat = v; render(); });
   chips($('fForm'), [['All','Any format'], ...same(FORMS)], fForm, v => { fForm = v; render(); });
@@ -210,12 +234,11 @@ function render(){
   const shown = pool.filter(g => (fPlat === 'All' || g.platform === fPlat) && (fForm === 'All' || g.format === fForm) && g.name.toLowerCase().includes(q))
     .sort((a,b) => a.name.localeCompare(b.name));
   $('list').replaceChildren(...shown.map(g => {
-    const row = el('article','game'), open = el('button','open'), info = el('span');
-    info.append(el('strong','',g.name), el('small','',g.platform + ' · ' + g.format));
-    const short = g.platform === 'Switch' ? 'NSW' : g.platform === 'Xbox' ? 'XB' : g.platform;
-    const badge = el('span','badge', g.image ? null : short);
-    if (g.image) badge.append(picture(g.image, () => badge.replaceChildren(short)));
-    open.append(badge, info);
+    const row = el('article','game'), open = el('button','open'), info = el('span','info');
+    info.append(el('strong','cond',g.name), el('small','',g.platform + ' · ' + g.format));
+    const cover = el('span','cover cond', g.image ? null : g.platform);
+    if (g.image) cover.append(picture(g.image, () => cover.replaceChildren(g.platform)));
+    open.append(cover, info);
     open.onclick = () => openSheet(g);
     row.append(open);
     if (g.list === 'wish') {
@@ -225,7 +248,7 @@ function render(){
     }
     return row;
   }));
-  document.querySelector('main + .credit').hidden = !games.some(g => g.image);
+  $('credit').hidden = !games.some(g => g.image);
   if (!shown.length && loaded) $('list').append(el('p','empty', pool.length ? 'No games match these filters.' : view === 'owned' ? 'No games yet. Tap + to add your first one.' : 'Your wishlist is empty. Tap + to add a game you want.'));
 }
 
@@ -242,7 +265,7 @@ function drawSheet(){
 }
 function openSheet(g){
   if (!store) return;
-  draft = g ? {...g} : {id:'', name:'', list:view, platform: fPlat === 'All' ? 'PC' : fPlat, format: fForm === 'All' ? 'Digital' : fForm};
+  draft = g ? {...g} : {id:'', name:'', list: view === 'wish' ? 'wish' : 'owned', platform: fPlat === 'All' ? 'PC' : fPlat, format: fForm === 'All' ? 'Digital' : fForm};
   sure = false; $('err').textContent = ''; $('name').value = draft.name; drawSheet();
   clearTimeout(timer); seq++; results = []; drawMatches(); $('hint').textContent = '';
   if (!g) $('name').focus();
@@ -288,12 +311,10 @@ $('del').onclick = async () => {
   if (await write(draft.id, null)) closeSheet();
 };
 function setNav(){
-  document.querySelectorAll('nav button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  document.querySelectorAll('nav [data-view]').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { view = b.dataset.view; setNav(); render(); scrollTo(0,0); });
+document.querySelectorAll('nav [data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; setNav(); render(); scrollTo(0,0); });
 
-const h = new Date().getHours();
-$('hello').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 
 const CACHE_KEY = 'games-cache';
 let loaded = false, busy = false, generation = 0;
