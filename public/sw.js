@@ -1,5 +1,5 @@
 // Network first, so updates arrive; cached copy when offline.
-const CACHE = 'gametracktor-v7';
+const CACHE = 'gametracktor-v8';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));

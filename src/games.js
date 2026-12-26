@@ -22,7 +22,9 @@ const facts = i => {
   if (!i || typeof i !== 'object') return '';
   const list = v => Array.isArray(v) ? v.slice(0, 12).map(x => text(x, 40)).filter(Boolean) : [];
   const score = v => Number.isInteger(v) && v > 0 && v <= 100 ? v : 0;
-  return JSON.stringify({source: text(i.source, 8), genres: list(i.genres), tags: list(i.tags), critics: score(i.critics),
+  const int = v => Number.isInteger(v) && Math.abs(v) < 1e11 ? v : 0;
+  return JSON.stringify({igdb: int(i.igdb), released: int(i.released), date: text(i.date, 20), group: text(i.group, 40), solo: i.solo === true,
+    source: text(i.source, 8), genres: list(i.genres), tags: list(i.tags), critics: score(i.critics),
     players: score(i.players), metacritic: score(i.metacritic), trailer: /^[\w-]{11}$/.test(i.trailer) ? i.trailer : ''});
 };
 

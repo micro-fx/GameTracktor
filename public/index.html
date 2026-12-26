@@ -58,7 +58,7 @@ select.on{border-color:var(--accent);color:var(--soft)}
 .tile .art{width:100%;height:auto;aspect-ratio:3/4;padding:9px;border-radius:10px;font-size:14px}
 .tile strong{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .tile small{font-size:11px;color:var(--muted)}
-#viewToggle{width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center;flex:none}
+#wishViewToggle,#viewToggle{width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center;flex:none}
 /* details */
 .back{width:44px;height:44px;border-radius:12px;background:var(--field);display:grid;place-items:center}
 .hero{display:flex;gap:18px;align-items:center;margin-top:16px}
@@ -69,6 +69,17 @@ select.on{border-color:var(--accent);color:var(--soft)}
 .hero b{font-size:14px;font-weight:600;color:var(--soft);text-transform:uppercase}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dAbout{font-size:15px;line-height:1.5;color:#d6d2ce}
+.words u{font-size:12px;text-decoration:none;color:var(--soft)}
+.words small,.tile small{white-space:pre-line}
+.tile u{font-size:11px;text-decoration:none;color:var(--soft)}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell .tile{flex:1}
+.cell>.btn{height:36px;padding:0 4px;font-size:13px}
+.copy{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.copy span{flex:1;min-width:0;font-size:14px}
+.copy .btn{height:36px;padding:0 12px;font-size:13px}
+#dAdd{width:100%}
+#dRelease{color:var(--muted);text-transform:none;font-weight:500}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tags span{background:var(--field);border-radius:10px;padding:8px 12px;font-size:13px}
 #dScores{display:flex;gap:8px;margin-top:18px}
@@ -132,15 +143,18 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 
 <section id="wishlist" hidden>
   <div class="head"><h1>Wishlist</h1><span class="pill" id="wishCount"></span></div>
+  <div class="row"><input id="wSearch" class="input" type="search" placeholder="Search wishlist..." aria-label="Search wishlist" autocomplete="off"><button id="wishViewToggle"></button></div>
+  <div class="row"><select id="wPlatform" aria-label="Platform"></select><select id="wSource" aria-label="Source"></select><select id="wFormat" aria-label="Format"></select><select id="wRelease" aria-label="Release"></select></div>
   <div id="wishes"></div>
 </section>
 
 <section id="detail" hidden>
   <div class="head"><button class="back" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="btn main" id="dEdit">Edit</button></div>
-  <div class="hero"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><b id="dStatus"></b></div></div>
+  <div class="hero"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><b id="dStatus"></b><b id="dRelease"></b></div></div>
   <div id="dScores"></div>
   <div class="watch"><a class="btn main" id="dTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a><a class="btn" id="dPlay" target="_blank" rel="noopener">Gameplay</a></div>
   <h2 class="label">Status</h2><div class="chips two" id="dChips"></div>
+  <h2 class="label">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
   <h2 class="label" id="dAboutLabel">About</h2><p id="dAbout"></p>
   <div class="tags" id="dTags"></div>
 </section>
@@ -170,7 +184,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
   <h2 class="label">Platform</h2><div class="chips" id="pPlat"></div>
   <div id="extraField"><h2 class="label" id="extraLabel"></h2><div class="chips" id="pExtra"></div></div>
   <h2 class="label">Format</h2><div class="chips" id="pForm"></div>
-  <h2 class="label">Status</h2><div class="chips" id="pStatus"></div>
+  <div id="statusField"><h2 class="label">Status</h2><div class="chips" id="pStatus"></div></div>
   <p id="err" role="alert"></p>
   <button class="btn main" id="save"></button>
   <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button type="button" class="btn" id="del">Delete</button></div>
@@ -205,7 +219,9 @@ let tab = 'library', stack = [];          // stack: screens opened on top of a t
 let cur = '', draft = null, sure = false;
 let layout = 'rows';
 try { layout = localStorage.getItem('layout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
-const filters = {fStatus: 'All', fPlatform: 'All', fSource: 'All', fFormat: 'All', sPlatform: 'All', sStore: 'All', sGenre: 'All'};
+const filters = {fStatus: 'All', fPlatform: 'All', fSource: 'All', fFormat: 'All', sPlatform: 'All', sStore: 'All', sGenre: 'All', wPlatform: 'All', wSource: 'All', wFormat: 'All', wRelease: 'All'};
+let wishLayout = 'rows';
+try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
 
 // ---- pictures ----
 function picture(url, fail){
@@ -242,7 +258,8 @@ function cleanInfo(i){
   if (!i || typeof i !== 'object') return null;
   const list = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 12) : [];
   const score = v => Number.isInteger(v) && v > 0 && v <= 100 ? v : 0;
-  return {source: str(i.source, 8), genres: list(i.genres), tags: list(i.tags), critics: score(i.critics), players: score(i.players),
+  const int = v => Number.isInteger(v) ? v : 0;
+  return {igdb: int(i.igdb), released: int(i.released), date: str(i.date, 20), group: str(i.group, 40), solo: i.solo === true, source: str(i.source, 8), genres: list(i.genres), tags: list(i.tags), critics: score(i.critics), players: score(i.players),
     metacritic: score(i.metacritic), trailer: /^[\w-]{11}$/.test(i.trailer) ? i.trailer : ''};
 }
 // Old RAWG screenshots are swapped for real box art; other pictures are left alone.
@@ -259,67 +276,109 @@ function options(id, all, values){
 }
 const same = a => a.map(x => [x, x]);
 
-function item(g, bar){
-  const [label, color] = STATUS[statusOf(g)];
+// ---- one game, several copies ----
+// Each saved row is a copy. Rows for the same IGDB game on the same list are shown as one game.
+const keyOf = g => g.list + ':' + (g.info?.solo ? 'id' + g.id : g.info?.group ? 'g' + g.info.group : g.info?.igdb ? 'i' + g.info.igdb : 'id' + g.id);
+const copiesOf = g => games.filter(x => keyOf(x) === keyOf(g)).sort((a, b) => a.id.localeCompare(b.id));
+function grouped(rows){
+  const map = new Map();
+  for (const g of rows) { const k = keyOf(g); if (!map.has(k)) map.set(k, copiesOf(g)); }
+  return [...map.values()].map(copies => {
+    const face = copies.find(c => c.image) || copies[0];
+    const status = face.list === 'wish' ? 'wish' : ['playing','completed','backlog'].find(s => copies.some(c => statusOf(c) === s));
+    return {face, copies, status};
+  }).sort((a, b) => byName(a.face, b.face));
+}
+const metas = x => x.copies.map(meta).join('\n');
+const released = g => !!g.info?.released && g.info.released * 1000 <= Date.now();
+function releaseText(g){
+  const t = g.info?.released;
+  const when = g.info?.date || (t ? new Date(t * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}) : '');
+  return !when || when === 'TBD' ? 'Release date: TBD' : (released(g) ? 'Released ' : 'Releases ') + when;
+}
+
+function item(x, bar){
+  const [label, color] = STATUS[x.status];
   const b = el('button', 'open'), words = el('span', 'words');
   b.style.setProperty('--c', color);
-  words.append(el('strong', '', g.name), el('small', '', meta(g)));
+  words.append(el('strong', '', x.face.name), el('small', '', metas(x)));
+  if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)));
   if (bar) { words.append(el('em', '', label)); b.append(el('span', 'bar')); }
-  b.append(art(g), words);
-  b.onclick = () => openDetail(g.id);
+  b.append(art(x.face), words);
+  b.onclick = () => openDetail(x.face.id);
   return b;
 }
-function tile(g){
+function tile(x){
   const b = el('button', 'tile');
-  b.append(art(g), el('strong', '', g.name), el('small', '', meta(g)));
-  b.onclick = () => openDetail(g.id);
+  b.append(art(x.face), el('strong', '', x.face.name), el('small', '', metas(x)));
+  if (x.status === 'wish') b.append(el('u', '', releaseText(x.face)));
+  b.onclick = () => openDetail(x.face.id);
   return b;
 }
 const byName = (a, b) => a.name.localeCompare(b.name);
 const count = n => n + (n === 1 ? ' game' : ' games');
+const is = (id, v) => filters[id] === 'All' || filters[id] === v;
+const sources = rows => same(EXTRAS.PC.filter(s => rows.some(g => g.platform === 'PC' && g.extra === s)));
+function toggle(id, now){
+  const other = now === 'grid' ? 'rows' : 'grid';
+  $(id).innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[other] + '"/></svg>';
+  $(id).setAttribute('aria-label', 'Show as ' + other);
+}
 
 function drawLibrary(){
   const owned = games.filter(g => g.list === 'owned');
-  $('libCount').textContent = count(owned.length);
+  $('libCount').textContent = count(grouped(owned).length);
   options('fStatus', 'Status', GROUPS.map(x => [x[0], STATUS[x[0]][0]]));
   options('fPlatform', 'Platform', same(PLATS));
-  options('fSource', 'Source', same(EXTRAS.PC.filter(s => owned.some(g => g.platform === 'PC' && g.extra === s))));
+  options('fSource', 'Source', sources(owned));
   options('fFormat', 'Format', same(FORMS));
-  const other = layout === 'grid' ? 'rows' : 'grid';
-  $('viewToggle').innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[other] + '"/></svg>';
-  $('viewToggle').setAttribute('aria-label', 'Show as ' + other);
+  toggle('viewToggle', layout);
   const q = $('search').value.trim().toLowerCase();
-  const is = (id, v) => filters[id] === 'All' || filters[id] === v;
-  const shown = owned.filter(g => is('fStatus', statusOf(g)) && is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && is('fFormat', g.format) && g.name.toLowerCase().includes(q)).sort(byName);
+  const shown = grouped(owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && is('fFormat', g.format) && g.name.toLowerCase().includes(q)))
+    .filter(x => is('fStatus', x.status));
   $('sections').replaceChildren(...GROUPS.flatMap(([key, name, sub]) => {
-    const list = shown.filter(g => statusOf(g) === key);
+    const list = shown.filter(x => x.status === key);
     if (!list.length) return [];
     const head = el('div', 'group'), words = el('div');
     head.style.setProperty('--c', STATUS[key][1]);
     words.append(el('h2', '', name), el('small', '', sub));
     head.append(el('i'), words);
     if (layout === 'grid') { const grid = el('div', 'grid'); grid.append(...list.map(tile)); return [head, grid]; }
-    return [head, ...list.map(g => { const row = el('div', 'line-item'); row.append(item(g, true)); return row; })];
+    return [head, ...list.map(x => { const row = el('div', 'line-item'); row.append(item(x, true)); return row; })];
   }));
   if (!shown.length && loaded) $('sections').append(el('p', 'empty', owned.length ? 'No games match these filters.' : 'No games yet. Tap + to add your first one.'));
 }
 
 function drawWishlist(){
-  const wish = games.filter(g => g.list === 'wish').sort(byName);
-  $('wishCount').textContent = count(wish.length);
-  $('wishes').replaceChildren(...wish.map(g => {
-    const row = el('div', 'line-item'), b = el('button', 'btn line', 'Bought it');
-    b.style.flex = 'none';
-    b.onclick = () => openForm(g, true);
-    row.append(item(g), b);
-    return row;
-  }));
-  if (!wish.length && loaded) $('wishes').append(el('p', 'empty', 'Your wishlist is empty. Tap + to add a game you want.'));
+  const wish = games.filter(g => g.list === 'wish');
+  $('wishCount').textContent = count(grouped(wish).length);
+  options('wPlatform', 'Platform', same(PLATS));
+  options('wSource', 'Source', sources(wish));
+  options('wFormat', 'Format', same(FORMS));
+  options('wRelease', 'Release', [['out', 'Out now'], ['soon', 'Upcoming']]);
+  toggle('wishViewToggle', wishLayout);
+  const q = $('wSearch').value.trim().toLowerCase();
+  const shown = grouped(wish.filter(g => is('wPlatform', g.platform) && is('wSource', g.platform === 'PC' ? g.extra : '') && is('wFormat', g.format)
+    && is('wRelease', released(g) ? 'out' : 'soon') && g.name.toLowerCase().includes(q)));
+  const buy = x => {
+    const b = el('button', 'btn line', 'Bought it'); b.style.flex = 'none';
+    b.onclick = () => openForm(x.face, true);
+    return b;
+  };
+  const wrap = wishLayout === 'grid' ? el('div', 'grid') : null;
+  const cells = shown.map(x => {
+    const box = el('div', wrap ? 'cell' : 'line-item');
+    box.append(wrap ? tile(x) : item(x), buy(x));
+    return box;
+  });
+  if (wrap) wrap.append(...cells);
+  $('wishes').replaceChildren(...(wrap ? [wrap] : cells));
+  if (!shown.length && loaded) $('wishes').append(el('p', 'empty', wish.length ? 'No games match these filters.' : 'Your wishlist is empty. Tap + to add a game you want.'));
 }
 
 function drawStats(){
   const owned = games.filter(g => g.list === 'owned');
-  const stores = EXTRAS.PC.filter(s => owned.some(g => g.platform === 'PC' && g.extra === s));
+  const stores = sources(owned).map(s => s[0]);
   const genres = [...new Set(owned.flatMap(genresOf))].sort();
   options('sPlatform', 'All', same(PLATS));
   options('sStore', 'All', same(stores));
@@ -332,11 +391,12 @@ function drawStats(){
   $('nPhys').textContent = phys; $('pPhys').textContent = 'Physical · ' + pct + '%';
   $('nDig').textContent = pool.length - phys; $('pDig').textContent = 'Digital · ' + rest + '%';
   $('mPhys').style.width = pct + '%'; $('mDig').style.width = rest + '%';
-  $('tiles').replaceChildren(...[['Games', pool.length], ...['completed','playing','backlog'].map(k => [STATUS[k][0], pool.filter(g => statusOf(g) === k).length])].map(([k, v]) => {
+  const unique = grouped(pool);      // a game counts once, however many copies
+  $('tiles').replaceChildren(...[['Games', unique.length], ...['completed','playing','backlog'].map(k => [STATUS[k][0], unique.filter(x => x.status === k).length])].map(([k, v]) => {
     const d = el('div', 'card'); d.append(el('b', '', v), k); return d;
   }));
-  const chart = (name, keys, of) => {
-    const rows = keys.map(k => [k, pool.filter(g => [of(g)].flat().includes(k)).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+  const chart = (name, keys, of, list = pool) => {
+    const rows = keys.map(k => [k, list.filter(g => [of(g)].flat().includes(k)).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
     if (!rows.length) return [];
     return [el('h2', 'label', name), ...rows.flatMap(([k, n]) => {
       const line = el('div', 'stat'), track = el('div', 'track'), fill = el('i');
@@ -345,7 +405,7 @@ function drawStats(){
       return [line, track];
     })];
   };
-  $('charts').replaceChildren(...chart('Top genres', genres, genresOf), ...chart('By platform', PLATS, g => g.platform),
+  $('charts').replaceChildren(...chart('Top genres', genres, genresOf, unique.map(x => x.face)), ...chart('By platform', PLATS, g => g.platform),
     ...chart('By PC store', stores, g => g.platform === 'PC' ? g.extra : ''));
 }
 
@@ -354,12 +414,27 @@ function drawDetail(){
   const g = games.find(x => x.id === cur);
   if (!g) return;
   const a = art(g); a.id = 'dArt'; $('dArt').replaceWith(a);
-  $('dName').textContent = g.name; $('dMeta').textContent = meta(g); $('dStatus').textContent = STATUS[statusOf(g)][0];
-  chips($('dChips'), ['playing','completed','backlog','wish'].map(k => [k, STATUS[k][0]]), statusOf(g), v => {
-    if (v !== statusOf(g)) write(g.id, {...g, list: v === 'wish' ? 'wish' : 'owned', status: v === 'wish' ? 'backlog' : v});
+  const x = grouped([g])[0], many = x.copies.length > 1, wished = g.list === 'wish';
+  $('dName').textContent = g.name; $('dMeta').textContent = many ? x.copies.length + ' copies' : meta(g); $('dStatus').textContent = STATUS[x.status][0];
+  $('dRelease').hidden = !wished; $('dRelease').textContent = releaseText(g);
+  chips($('dChips'), ['playing','completed','backlog','wish'].map(k => [k, STATUS[k][0]]), x.status, async v => {
+    if (v === x.status) return;
+    for (const c of x.copies) if (!await write(c.id, {...c, list: v === 'wish' ? 'wish' : 'owned', status: v === 'wish' ? 'backlog' : v})) break;
   });
+  const action = (label, run) => { const b = el('button', 'btn', label); b.disabled = !store; b.onclick = run; return b; };
+  $('dCopies').replaceChildren(...x.copies.map(c => {
+    const row = el('div', 'copy');
+    row.append(el('span', '', meta(c)));
+    if (wished && many) row.append(action('Bought it', () => { cur = c.id; openForm(c, true); }));
+    row.append(action('Edit', () => { cur = c.id; openForm(c); }));
+    if (many) row.append(action('Separate', () => write(c.id, {...c, info: {...c.info, group: '', solo: true}})));
+    else if (c.info?.solo && c.info.igdb && games.some(o => o.id !== c.id && keyOf(o) === c.list + ':i' + c.info.igdb))
+      row.append(action('Combine', () => write(c.id, {...c, info: {...c.info, solo: false}})));
+    return row;
+  }));
   $('dChips').querySelectorAll('button').forEach(b => b.disabled = !store);
-  $('dEdit').disabled = !store;
+  $('dEdit').disabled = $('dAdd').disabled = !store;
+  $('dEdit').hidden = many;
   $('dAboutLabel').hidden = $('dAbout').hidden = !g.about;
   $('dAbout').textContent = g.about || '';
   const i = g.info || {};
@@ -385,8 +460,10 @@ function chips(box, list, current, pick){
 }
 function drawForm(){
   if (!draft) return;
-  $('formTitle').textContent = draft.buying ? 'Bought it' : draft.id ? 'Edit game' : 'Add game';
-  $('save').textContent = draft.buying ? 'Add to library' : draft.id ? 'Save changes' : 'Save game';
+  $('formTitle').textContent = draft.buying ? 'Bought it' : draft.id ? 'Edit game' : draft.copyOf ? 'Add another copy' : 'Add game';
+  $('name').readOnly = !!draft.copyOf;
+  $('statusField').hidden = !!draft.copyOf;
+  $('save').textContent = draft.buying ? 'Add to library' : draft.id ? 'Save changes' : draft.copyOf ? 'Add copy' : 'Save game';
   $('del').hidden = !draft.id || draft.buying;
   $('del').textContent = sure ? 'Tap again to delete' : 'Delete';
   const set = (k, v) => { draft[k] = v; drawForm(); };
@@ -452,14 +529,28 @@ addEventListener('popstate', e => {
   render();
 });
 function openDetail(id){ cur = id; open('detail'); const g = games.find(x => x.id === id); if (g) enrich(g); }
-function openForm(g, buying){
+// A new copy of a game that is already saved: same details, its own platform and format.
+async function addCopy(){
+  let g = games.find(x => x.id === cur);
+  if (!g || !store) return;
+  const status = grouped([g])[0].status;
+  // Games IGDB doesn't know, or that were separated, need their own group id.
+  if (!g.info?.igdb || g.info.solo) {
+    const group = g.info?.group || g.id;
+    for (const c of copiesOf(g)) if (!await write(c.id, {...c, info: {...c.info, group, solo: false}})) return;
+    g = games.find(x => x.id === cur);
+  }
+  openForm(null, false, {id: '', copyOf: g.id, name: g.name, image: g.image, genre: g.genre, about: g.about, info: {...g.info, solo: false},
+    platform: g.platform, format: 'Digital', extra: '', status});
+}
+function openForm(g, buying, preset){
   if (!store) return;
-  draft = g ? {...g, status: buying ? 'backlog' : statusOf(g), buying: !!buying}
+  draft = preset ? preset : g ? {...g, status: buying ? 'backlog' : grouped([g])[0].status, buying: !!buying}
     : {id: '', name: '', platform: 'PC', format: 'Digital', extra: '', status: tab === 'wishlist' ? 'wish' : 'backlog'};
   sure = false; $('err').textContent = ''; $('name').value = draft.name;
   clearTimeout(timer); seq++; results = []; $('hint').textContent = ''; drawMatches(); drawForm();
   open('form');
-  if (!g) $('name').focus();
+  if (!g && !preset) $('name').focus();
 }
 
 // g = null deletes. Returns true on success.
@@ -478,35 +569,57 @@ async function write(id, g){
 
 // Fill in picture, genre and description from RAWG where a game is missing them.
 const tried = new Set();
+const complete = g => g.info?.source === 'igdb' && g.info.igdb;
 async function enrich(g){
-  if (!store || g.info?.source === 'igdb' || tried.has(g.id)) return;
+  if (!store || complete(g) || tried.has(g.id)) return;
   tried.add(g.id);
   try {
-    const hit = (await search(g.name)).find(m => norm(m.name) === norm(g.name));
+    const found = (await search(g.name)).filter(m => norm(m.name) === norm(g.name));
+    // Box art tells apart games that share a title, such as a remake and its original.
+    const hit = found.find(m => m.image && m.image === g.image) || found[0];
     if (!hit) return;
     const more = await details(hit.rid);
     const now = games.find(x => x.id === g.id);      // it may have changed while we waited
     if (!now || now.name !== g.name) return;
-    if (now.info && more.info?.source !== 'igdb') return;
+    if (now.info?.source && more.info?.source !== 'igdb') return;
     await write(now.id, {...now, image: betterImage(now.image, more.image || hit.image), genre: more.genre || now.genre,
-      about: more.about || now.about, info: more.info});
+      about: more.about || now.about, info: {...more.info, group: now.info?.group || '', solo: !!now.info?.solo}});
   } catch (e) {}
+}
+// Release dates move, so unreleased wishlist games are checked once a day.
+async function refreshDates(){
+  const today = new Date().toDateString();
+  try { if (localStorage.getItem('datesChecked') === today) return; localStorage.setItem('datesChecked', today); } catch (e) {}
+  for (const g of games.filter(g => g.list === 'wish' && complete(g) && !released(g)).slice(0, 50)) {
+    if (!store) return;
+    try {
+      const {info} = await details('i' + g.info.igdb);
+      const now = games.find(x => x.id === g.id);
+      if (now && info && (info.released !== now.info.released || info.date !== now.info.date))
+        await write(now.id, {...now, info: {...now.info, released: info.released, date: info.date}});
+    } catch (e) {}
+    await new Promise(done => setTimeout(done, 700));
+  }
 }
 // Games added earlier get the new details filled in, one at a time.
 let filling = false;
 async function fillIn(){
   if (filling) return; filling = true;
-  for (const g of games.filter(g => g.info?.source !== 'igdb').slice(0, 100)) {
+  for (const g of games.filter(g => !complete(g)).slice(0, 100)) {
     if (!store) break;
     await enrich(g);
     await new Promise(done => setTimeout(done, 700));       // IGDB allows 4 requests a second
   }
+  await refreshDates();
   filling = false;
 }
 
 $('add').onclick = () => { if (current() !== 'form') openForm(); };
 $('cancel').onclick = $('dBack').onclick = () => history.back();
 $('dEdit').onclick = () => openForm(games.find(g => g.id === cur));
+$('dAdd').onclick = addCopy;
+$('wSearch').oninput = drawWishlist;
+$('wishViewToggle').onclick = () => { wishLayout = wishLayout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('wishLayout', wishLayout); } catch (e) {} drawWishlist(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) history.back(); });
 document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; home(b.dataset.tab); });
 $('search').oninput = drawLibrary;
@@ -525,7 +638,7 @@ $('form').onsubmit = async e => {
   try {
     let rid = mine.rid;
     // no pick made: use a match only when the title is exactly the same
-    if (!rid && !g.image) {
+    if (!rid && !g.image && !mine.copyOf) {
       const hit = (await search(name)).find(m => norm(m.name) === norm(name));
       if (hit) { rid = hit.rid; g.image = hit.image; g.genre = hit.genre; }
     }
@@ -534,15 +647,22 @@ $('form').onsubmit = async e => {
       Object.assign(g, {about: more.about || g.about, genre: more.genre || g.genre, info: more.info, image: betterImage(g.image, more.image)});
     }
   } catch (x) {}
+  const before = mine.id ? grouped([games.find(x => x.id === mine.id) || g])[0] : null;
   const ok = await write(id, g);
+  // Status belongs to the game, so a change made here applies to every copy.
+  const changedStatus = before ? mine.status !== before.status : !mine.copyOf && g.status !== 'backlog';
+  if (ok && list === 'owned' && changedStatus)
+    for (const c of copiesOf(g)) if (c.id !== id && c.status !== g.status) await write(c.id, {...c, status: g.status});
   $('save').disabled = false;
   if (!ok || draft !== mine) return;
-  if (mine.id && !mine.buying) history.back();                 // edit: back to the game
+  if (mine.copyOf || (mine.id && !mine.buying)) history.back();     // back to the game
   else home(list === 'wish' ? 'wishlist' : 'library');
 };
 $('del').onclick = async () => {
   if (!sure) { sure = true; drawForm(); return; }
-  if (await write(draft.id, null)) home();
+  const other = copiesOf(games.find(x => x.id === draft.id) || draft).find(c => c.id !== draft.id);
+  if (!await write(draft.id, null)) return;
+  if (other) { cur = other.id; history.back(); } else home();
 };
 
 // ---- loading and saving ----
