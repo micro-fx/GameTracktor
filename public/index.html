@@ -303,6 +303,8 @@ function grouped(rows){
     return {face, copies, status};
   }).sort((a, b) => byName(a.face, b.face));
 }
+// The status shared by the copies already in the library, or backlog when there are none.
+const ownedStatus = g => grouped(copiesOf({...g, list: 'owned'}))[0]?.status || 'backlog';
 const metas = x => x.copies.map(meta).join('\n');
 const released = g => !!g.info?.released && g.info.released * 1000 <= Date.now();
 function releaseText(g){
@@ -487,7 +489,7 @@ function drawForm(){
   }
   chips($('pForm'), same(FORMS), draft.format, v => set('format', v));
   const keys = draft.buying ? ['playing','backlog','completed'] : ['playing','backlog','completed','wish'];
-  chips($('pStatus'), keys.map(k => [k, STATUS[k][0]]), draft.status, v => set('status', v));
+  chips($('pStatus'), keys.map(k => [k, STATUS[k][0]]), draft.status, v => { draft.picked = true; set('status', v); });
 }
 function drawMatches(){
   $('matches').replaceChildren(...results.map(m => {
@@ -557,7 +559,7 @@ async function addCopy(){
 }
 function openForm(g, buying, preset){
   if (!store) return;
-  draft = preset ? preset : g ? {...g, status: buying ? 'backlog' : grouped([g])[0].status, buying: !!buying}
+  draft = preset ? preset : g ? {...g, status: buying ? ownedStatus(g) : grouped([g])[0].status, buying: !!buying}
     : {id: '', name: '', platform: 'PC', format: 'Digital', extra: '', status: tab === 'wishlist' ? 'wish' : 'backlog'};
   sure = false; $('err').textContent = ''; $('name').value = draft.name;
   clearTimeout(timer); seq++; results = []; $('hint').textContent = ''; drawMatches(); drawForm();
@@ -676,9 +678,11 @@ $('form').onsubmit = async e => {
     }
   } catch (x) {}
   const before = mine.id ? grouped([games.find(x => x.id === mine.id) || g])[0] : null;
+  // Buying another copy keeps the game's status unless a new one was picked on the form.
+  if (mine.buying && !mine.picked) g.status = ownedStatus(g);
   const ok = await write(id, g);
   // Status belongs to the game, so a change made here applies to every copy.
-  const changedStatus = before ? mine.status !== before.status : !mine.copyOf && g.status !== 'backlog';
+  const changedStatus = mine.buying ? mine.picked : before ? mine.status !== before.status : !mine.copyOf && g.status !== 'backlog';
   if (ok && list === 'owned' && changedStatus)
     for (const c of copiesOf(g)) if (c.id !== id && c.status !== g.status) await write(c.id, {...c, status: g.status});
   $('save').disabled = false;
