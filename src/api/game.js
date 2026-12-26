@@ -1,4 +1,4 @@
-import {table, valid, upsert} from '../../_games.js';
+import {table, valid, upsert} from '../games.js';
 
 export async function onRequestPut({request, env, data, params}) {
   const g = {...await request.json().catch(() => null), id: params.id};

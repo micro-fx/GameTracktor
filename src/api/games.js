@@ -1,4 +1,4 @@
-import {table, valid, upsert} from '../../_games.js';
+import {table, valid, upsert} from '../games.js';
 
 export async function onRequestGet({env, data}) {
   await table(env.DB);

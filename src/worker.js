@@ -1,0 +1,23 @@
+// Serves the API. Files in public/ are served by Cloudflare directly.
+import {onRequest as auth} from './auth.js';
+import * as games from './api/games.js';
+import * as game from './api/game.js';
+import * as search from './api/search.js';
+
+export default {
+  async fetch(request, env) {
+    const {pathname} = new URL(request.url);
+    const data = {}, params = {};
+    const next = async () => {
+      let handlers;
+      const id = pathname.match(/^\/api\/games\/([\w-]+)$/);
+      if (pathname === '/api/games') handlers = games;
+      else if (pathname === '/api/search') handlers = search;
+      else if (id) { handlers = game; params.id = id[1]; }
+      const name = 'onRequest' + request.method[0] + request.method.slice(1).toLowerCase();
+      if (!handlers?.[name]) return Response.json({error: 'Not found'}, {status: 404});
+      return handlers[name]({request, env, data, params});
+    };
+    return auth({request, env, data, next});
+  }
+};
