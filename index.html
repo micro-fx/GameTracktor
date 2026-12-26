@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Games</title>
+<meta name="theme-color" content="#0c1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--card:#161c2e;--chip:#222a42;--line:#46557f;--accent:#a9b8f8;--text:#f2f3f8;--muted:#9aa1b5;--orange:#ee7440}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 16px Jost,Futura,system-ui,sans-serif;padding:16px 14px 112px;max-width:640px;margin:auto}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 6px}
+#hello{color:var(--muted)}
+h1{font-weight:400;font-size:30px;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+#add{width:58px;height:58px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);color:var(--accent);display:grid;place-items:center}
+#add svg{width:30px;height:30px}
+#note{color:var(--muted);font-size:14px;margin:10px 6px 0}
+</style>
+<header>
+  <div><p id="hello">Welcome back</p><h1 id="title">Library</h1></div>
+  <div style="display:flex;gap:10px"><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <button id="add" aria-label="Add a game"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+</header>
+<p id="note" role="status" hidden></p>
+
+<style>
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-radius:22px;margin-top:16px}
+.stats div{padding:14px 16px}
+.stats div+div{border-left:1px solid #27304a}
+.stats span{color:var(--muted);font-size:14px}
+.stats b{display:block;font-size:28px;font-weight:600}
+#search{width:100%;margin-top:14px;background:var(--card);border:1.5px solid #27304a;border-radius:18px;padding:13px 18px;outline:none}
+#search:focus,.field input:focus{border-color:var(--accent)}
+.chips{display:flex;gap:4px;background:var(--card);border-radius:22px;padding:5px;margin-top:10px}
+.chips button{flex:1;padding:9px 2px;border-radius:18px;font-weight:500;font-size:15px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+</style>
+<section class="stats" id="stats"></section>
+<input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+<div class="chips" id="fPlat" role="group" aria-label="Platform"></div>
+<div class="chips" id="fForm" role="group" aria-label="Format"></div>
+
+<style>
+#list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.game{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:12px}
+.game .open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left}
+.badge{width:52px;height:52px;border-radius:50%;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.game strong{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.game small{color:var(--muted);font-size:14px}
+.bought{border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;color:var(--accent);font-weight:500;flex:none}
+.badge{overflow:hidden}.badge img{width:100%;height:100%;object-fit:cover}
+.credit{display:block;text-align:center;color:var(--muted);font-size:14px;margin-top:18px}
+.round{width:58px;height:58px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);color:var(--accent);display:grid;place-items:center}
+.empty{text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:22px}
+</style>
+<main id="list"></main>
+<a class="credit" href="https://rawg.io" target="_blank" rel="noopener">Game data and images from RAWG</a>
+
+<style>
+nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:612px;margin:auto;display:flex;justify-content:space-around;background:var(--card);border-radius:28px;padding:10px;box-shadow:0 -6px 24px #0008}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500;min-width:110px}
+nav i{display:grid;place-items:center;width:64px;height:38px;border-radius:20px}
+nav [aria-current=page] i{background:var(--orange);color:var(--bg)}
+</style>
+<nav>
+  <button data-view="owned" aria-current="page"><i><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5l-.5 4.500a2 2 0 0 1-3.500 1L16 15H8l-2 2.500a2 2 0 0 1-3.500-1L2 12a5 5 0 0 1 5-5zM7 10v3M5.5 11.500h3M16 11h.01M18 12.500h.01"/></svg></i>Library</button>
+  <button data-view="wish"><i><svg viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.800C21 14.500 12 20 12 20z"/></svg></i>Wishlist</button>
+</nav>
+
+<style>
+#sheet,.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#form,.panel{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:20px 18px 24px}
+#form h2,.panel h2{font-weight:500;font-size:22px;letter-spacing:.08em;text-transform:uppercase}
+.field{margin-top:16px}
+.field>label,.field>span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
+.field input{width:100%;background:var(--card);border:1.5px solid #27304a;border-radius:16px;padding:13px 16px;outline:none}
+.field .chips{margin:0}
+#err{color:var(--orange);margin-top:10px}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1;padding:13px;border-radius:18px;border:1.5px solid var(--line);font-weight:600}
+.actions #save{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#del{width:100%;margin-top:14px;padding:8px;color:var(--orange)}
+</style>
+<div id="sheet" hidden>
+  <form id="form" role="dialog" aria-modal="true" aria-labelledby="formTitle" novalidate>
+    <h2 id="formTitle">Add game</h2>
+    <div class="field"><label for="name">Title</label><input id="name" maxlength="120" autocomplete="off"></div>
+    <style>
+    #matches{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+    #matches button{flex:0 0 104px;font-size:13px;line-height:1.2;text-align:left;border:2px solid transparent;border-radius:14px;padding:3px}
+    #matches button[aria-pressed=true]{border-color:var(--accent)}
+    #matches img,#matches i{display:block;width:100%;height:66px;object-fit:cover;border-radius:10px;background:var(--chip);margin-bottom:4px}
+    #hint{color:var(--muted);font-size:14px;margin-top:6px}
+    </style>
+    <div id="matches"></div><p id="hint"></p>
+    <a class="credit" href="https://rawg.io" target="_blank" rel="noopener">Pictures from RAWG</a>
+    <div class="field"><span>List</span><div class="chips" id="pList"></div></div>
+    <div class="field"><span>Platform</span><div class="chips" id="pPlat"></div></div>
+    <div class="field"><span>Format</span><div class="chips" id="pForm"></div></div>
+    <p id="err" role="alert"></p>
+    <div class="actions"><button type="button" id="cancel">Cancel</button><button id="save">Save</button></div>
+    <button type="button" id="del" hidden>Delete game</button>
+  </form>
+</div>
+
+<div id="settings" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="field"><label for="key">RAWG API key (for pictures)</label><input id="key" autocomplete="off" spellcheck="false"></div>
+    <a class="credit" href="https://rawg.io/apidocs" target="_blank" rel="noopener">Get a free key</a>
+    <div class="actions"><button type="button" id="export">Save backup</button><button type="button" id="import">Restore backup</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p id="msg" role="status"></p>
+    <div class="actions"><button type="button" id="done">Done</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PLATS = ['PC','PS5','Xbox','Switch'], FORMS = ['Physical','Digital'];
+let games = [], store = null;
+let view = 'owned', fPlat = 'All', fForm = 'All';
+let draft = null; // open sheet: {id,name,list,platform,format}
+let sure = false;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function chips(box, options, current, pick){
+  box.replaceChildren(...options.map(([value,label]) => {
+    const b = el('button', '', label); b.type = 'button';
+    b.setAttribute('aria-pressed', value === current);
+    b.onclick = () => pick(value);
+    return b;
+  }));
+}
+const same = a => a.map(x => [x,x]);
+
+const isUrl = u => typeof u === 'string' && u.startsWith('https://');
+function picture(url, fail){
+  const img = el('img'); img.alt = ''; img.loading = 'lazy';
+  const small = url.replace('/media/games/', '/media/crop/600/400/games/');
+  img.onerror = () => { if (img.src !== url) img.src = url; else fail && fail(); };
+  img.src = small;
+  return img;
+}
+
+// ---- cover matching ----
+let results = [], timer, seq = 0;
+const key = () => { try { return localStorage.getItem('rawg-key') || ''; } catch (e) { return ''; } };
+const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+async function search(q){
+  const r = await fetch('https://api.rawg.io/api/games?page_size=6&search=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(key()), {signal: AbortSignal.timeout(8000)});
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).results.map(x => ({name: x.name, image: isUrl(x.background_image) ? x.background_image : ''}));
+}
+function drawMatches(){
+  $('matches').replaceChildren(...results.map(m => {
+    const b = el('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', !!m.image && draft.image === m.image);
+    b.append(m.image ? picture(m.image) : el('i'), m.name);
+    b.onclick = () => { draft.name = $('name').value = m.name; draft.image = m.image; draft.picked = true; drawMatches(); };
+    return b;
+  }));
+}
+function lookup(){
+  clearTimeout(timer); const mine = ++seq; results = []; drawMatches();
+  const q = $('name').value.trim();
+  $('hint').textContent = key() ? '' : 'Add a RAWG key in Settings to get pictures.';
+  if (!key() || q.length < 3) return;
+  timer = setTimeout(async () => {
+    try {
+      const found = await search(q);
+      if (mine !== seq || !draft) return;
+      results = found; drawMatches();
+      $('hint').textContent = found.length ? 'Tap the matching game.' : 'No matches found.';
+    } catch (e) { if (mine === seq) $('hint').textContent = 'Couldn’t search for pictures. Check your key and connection.'; }
+  }, 500);
+}
+
+function render(){
+  const owned = games.filter(g => g.list === 'owned'), wish = games.filter(g => g.list === 'wish');
+  $('title').textContent = view === 'owned' ? 'Library' : 'Wishlist';
+  const pool = view === 'owned' ? owned : wish;
+  const count = f => pool.filter(g => g.format === f).length;
+  $('stats').replaceChildren(...[[view === 'owned' ? 'Owned' : 'Wanted', pool.length], ['Physical', count('Physical')], ['Digital', count('Digital')]].map(([k,v]) => {
+    const d = el('div'); d.append(el('span','',k), el('b','',v)); return d;
+  }));
+  chips($('fPlat'), same(['All',...PLATS]), fPlat, v => { fPlat = v; render(); });
+  chips($('fForm'), [['All','Any format'], ...same(FORMS)], fForm, v => { fForm = v; render(); });
+
+  const q = $('search').value.trim().toLowerCase();
+  const shown = pool.filter(g => (fPlat === 'All' || g.platform === fPlat) && (fForm === 'All' || g.format === fForm) && g.name.toLowerCase().includes(q))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  $('list').replaceChildren(...shown.map(g => {
+    const row = el('article','game'), open = el('button','open'), info = el('span');
+    info.append(el('strong','',g.name), el('small','',g.platform + ' · ' + g.format));
+    const short = g.platform === 'Switch' ? 'NSW' : g.platform === 'Xbox' ? 'XB' : g.platform;
+    const badge = el('span','badge', g.image ? null : short);
+    if (g.image) badge.append(picture(g.image, () => badge.replaceChildren(short)));
+    open.append(badge, info);
+    open.onclick = () => openSheet(g);
+    row.append(open);
+    if (g.list === 'wish') {
+      const b = el('button','bought','Bought it');
+      b.onclick = () => write(g.id, {...g, list:'owned'});
+      row.append(b);
+    }
+    return row;
+  }));
+  document.querySelector('main + .credit').hidden = !games.some(g => g.image);
+  if (!shown.length) $('list').append(el('p','empty', pool.length ? 'No games match these filters.' : view === 'owned' ? 'No games yet. Tap + to add your first one.' : 'Your wishlist is empty. Tap + to add a game you want.'));
+}
+
+function drawSheet(){
+  $('sheet').hidden = !draft;
+  if (!draft) return;
+  $('formTitle').textContent = draft.id ? 'Edit game' : 'Add game';
+  const set = (k,v) => { draft[k] = v; drawSheet(); };
+  chips($('pList'), [['owned','I own it'],['wish','Wishlist']], draft.list, v => set('list',v));
+  chips($('pPlat'), same(PLATS), draft.platform, v => set('platform',v));
+  chips($('pForm'), same(FORMS), draft.format, v => set('format',v));
+  $('del').hidden = !draft.id;
+  $('del').textContent = sure ? 'Tap again to delete' : 'Delete game';
+}
+function openSheet(g){
+  draft = g ? {...g} : {id:'', name:'', list:view, platform: fPlat === 'All' ? 'PC' : fPlat, format: fForm === 'All' ? 'Digital' : fForm};
+  sure = false; $('err').textContent = ''; $('name').value = draft.name; drawSheet();
+  clearTimeout(timer); seq++; results = []; drawMatches(); $('hint').textContent = key() ? '' : 'Add a RAWG key in Settings to get pictures.';
+  if (!g) $('name').focus();
+}
+function closeSheet(){ draft = null; drawSheet(); }
+
+// g = null deletes. Returns true on success.
+async function write(id, g){
+  try {
+    if (g) { const {id:_, ...data} = g; await store.put(id, data); }
+    else await store.remove(id);
+    return true;
+  } catch (e) {
+    $('note').hidden = false;
+    $('note').textContent = $('err').textContent = 'Couldn’t save that change. Please try again.';
+    return false;
+  }
+}
+
+$('add').onclick = () => openSheet();
+$('cancel').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('search').oninput = render;
+$('name').oninput = () => { if (!draft) return; draft.name = $('name').value; draft.image = ''; draft.picked = false; lookup(); };
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) { $('err').textContent = 'Enter a title first.'; return; }
+  const id = draft.id || Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  $('save').disabled = true;
+  const item = {...draft, name}; delete item.picked;
+  // no pick made: use a picture only when the title matches exactly
+  if (!item.image && key()) {
+    try { const hit = (await search(name)).find(m => norm(m.name) === norm(name)); if (hit) item.image = hit.image; } catch (e) {}
+  }
+  const ok = await write(id, item);
+  $('save').disabled = false;
+  if (ok) { view = draft.list; setNav(); closeSheet(); render(); }
+};
+$('del').onclick = async () => {
+  if (!sure) { sure = true; drawSheet(); return; }
+  if (await write(draft.id, null)) closeSheet();
+};
+function setNav(){
+  document.querySelectorAll('nav button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { view = b.dataset.view; setNav(); render(); scrollTo(0,0); });
+
+const h = new Date().getHours();
+$('hello').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+
+const KEY = 'my-games';
+const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish'].includes(g.list);
+const clean = g => ({id:g.id, name:g.name, list:g.list, platform:g.platform, format:g.format, image: isUrl(g.image) ? g.image : ''});
+function save(next){ localStorage.setItem(KEY, JSON.stringify(next)); games = next; render(); }
+function load(){
+  try { games = (JSON.parse(localStorage.getItem(KEY)) || []).filter(valid); render(); }
+  catch (e) { store = null; $('note').hidden = false; $('note').textContent = 'Couldn’t read your saved games. Restore a backup in Settings.'; render(); return; }
+  store = {
+    put: async (id,d) => save([...games.filter(g => g.id !== id), clean({...d, id})]),
+    remove: async id => save(games.filter(g => g.id !== id))
+  };
+}
+
+$('gear').onclick = () => { $('key').value = key(); $('msg').textContent = ''; $('settings').hidden = false; };
+$('done').onclick = () => { $('settings').hidden = true; };
+$('key').oninput = () => { try { localStorage.setItem('rawg-key', $('key').value.trim()); } catch (e) {} };
+$('export').onclick = () => {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(games)], {type:'application/json'}));
+  a.download = 'my-games-backup.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('msg').textContent = 'Backup saved to your downloads.';
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  try {
+    const items = JSON.parse(await f.text()).filter(valid).map(clean);
+    if (!items.length) throw 0;
+    const ids = new Set(items.map(g => g.id));
+    save([...games.filter(g => !ids.has(g.id)), ...items]);
+    load(); $('note').hidden = true;
+    $('msg').textContent = 'Restored ' + items.length + ' games.';
+  } catch (e) { $('msg').textContent = 'That file isn’t a games backup.'; }
+  $('file').value = '';
+};
+
+load();
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
