@@ -21,6 +21,7 @@ Each person signs in with an email code and has their own library, synced across
 - Critics score; trailer and gameplay links
 - Box art matched by title, from IGDB (RAWG as fallback)
 - Search, tick-box filters, and grid or rows view on both Library and Wishlist
+- Sort either list A to Z or by release date; games without a date go last
 - Stats with physical vs digital, filtered by platform, store or genre
 - Backup and restore
 - Offline browsing of your last loaded list
