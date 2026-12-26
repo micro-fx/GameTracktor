@@ -29,6 +29,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{flex:1 0 auto;min-width:74px;height:44px;padding:0 12px;border-radius:12px;background:var(--field);font-size:14px;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#pPlat button{flex:1 1 0;min-width:0;padding:0 4px}
 .row{display:flex;gap:8px;margin-top:12px}
 .filter{flex:1;width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:13px;font-weight:500;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .filter.on{border-color:var(--accent);color:var(--soft)}
@@ -212,7 +213,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 
 <script>
 const $ = id => document.getElementById(id);
-const PLATS = ['PC','PS5','Xbox','Switch'], FORMS = ['Physical','Digital'];
+const PLATS = ['PC','PS5','PS4','Xbox','Switch'], FORMS = ['Physical','Digital'];
 const EXTRAS = {PC: ['Steam','Xbox','GOG','Epic','Ubisoft','EA','Battle.net','Cracked','Other'], Switch: ['Switch 1','Switch 2']};
 const STATUS = {playing: ['Playing','#ec6a35'], backlog: ['Backlog','#e6c34a'], completed: ['Completed','#3fbf8f'], wish: ['Wishlist','#7aa7ff']};
 const GROUPS = [['playing','Currently playing','Pick up where you left off.'], ['backlog','Backlog','Waiting for their turn.'], ['completed','Completed','Finished and done.']];
