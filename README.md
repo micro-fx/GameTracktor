@@ -26,7 +26,9 @@ Each person signs in with an email code and has their own library, synced across
 - Box art matched by title, from IGDB (RAWG as fallback)
 - Search, tick-box filters, and grid or rows view on both Library and Wishlist
 - Sort either list A to Z or by release date; games without a date go last
-- Stats: physical vs digital, status, platforms, PC stores and top genres, with filters
+- Prices from GG.deals in PLN: the cheapest on each Wishlist game, and every platform, DLC and edition on the game page
+- Sort the Wishlist by price or biggest price drop since you added the game
+- Stats: library value, physical vs digital, status, platforms, PC stores and top genres, with filters
 - Backup and restore
 - Offline browsing of your last loaded list
 
@@ -60,6 +62,7 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    | `RAWG_KEY` (secret) | Free key from [RAWG](https://rawg.io/apidocs), as a fallback |
    | `IGDB_CLIENT_ID` | Client ID of an app registered at [dev.twitch.tv](https://dev.twitch.tv/console) |
    | `IGDB_CLIENT_SECRET` (secret) | That app's client secret |
+   | `GGDEALS_KEY` (secret) | Optional, for prices: your API key from [GG.deals](https://gg.deals/api/) |
 
 Merging to `main` redeploys the app.
 
@@ -67,6 +70,6 @@ Merging to `main` redeploys the app.
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices.
 
-Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io).
+Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io). Prices from [GG.deals](https://gg.deals).

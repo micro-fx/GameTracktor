@@ -100,6 +100,31 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .watch a.main{color:var(--on)}
 .watch svg{width:18px;height:18px}
 #matches small{display:block;color:var(--muted);font-size:11px}
+/* prices */
+.badge{align-self:flex-start;display:inline-block;background:#12382b;color:#6fe3b6;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.price{display:grid;grid-template-columns:62px repeat(2,minmax(0,1fr));gap:8px;align-items:start;padding:9px 0;min-height:44px;color:inherit;text-decoration:none}
+.price>span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);min-width:0}
+.price b{font-size:16px;font-weight:600;color:var(--text);white-space:nowrap}
+.price b.good{color:#4fd3a0}
+.price>span:first-child{color:var(--text);font-weight:600;font-size:14px;line-height:20px}
+.price>span:first-child small{font-size:12px;font-weight:400;color:var(--muted)}
+.price .none{font-size:14px;line-height:20px;color:var(--dim)}
+.cost{font-size:13px;font-weight:500;color:var(--text)}
+.tile .cost{font-size:12px}
+.cost.good{color:#4fd3a0}
+.total{font-size:13px;color:var(--muted)}
+.total b{display:block;font-size:32px;line-height:1.25;color:var(--soft)}
+.offer{background:var(--card);border-radius:14px;padding:4px 14px 6px;margin-bottom:8px}
+.offer h3{font-size:15px;font-weight:600;padding-top:9px}
+.offer .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid #24242a}
+.offer .foot button{min-height:44px;color:var(--soft);font-weight:500}
+#dPrices .offer .sub{margin:0 0 9px}
+.sub{font-size:13px;color:var(--muted);margin:-3px 0 10px}
+#link p{color:var(--muted);font-size:14px;margin-bottom:12px}
+#link{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#link>form{width:100%;max-width:640px;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#link h2{font-size:18px;margin-bottom:6px}
+#linkErr{color:var(--soft)!important;margin:8px 0 0!important}
 /* stats */
 .filters>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .filters .filter{flex:none}
@@ -165,6 +190,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
   <div class="watch"><a class="btn main" id="dTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a><a class="btn" id="dPlay" target="_blank" rel="noopener">Gameplay</a></div>
   <h2 class="label">Status</h2><div class="chips two" id="dChips"></div>
   <h2 class="label">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
+  <div id="dPrices"></div>
   <h2 class="label" id="dAboutLabel">About</h2><p id="dAbout"></p>
   <div class="tags" id="dTags"></div>
 </section>
@@ -175,6 +201,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
   <div class="card"><div class="label" style="margin:0">Physical vs digital</div>
     <div class="split"><span><b class="a" id="nPhys"></b><span id="pPhys"></span></span><span><b id="nDig"></b><span id="pDig"></span></span></div>
     <div class="meter"><i id="mPhys"></i><i id="mDig"></i></div></div>
+  <div class="card total" id="libValue" hidden></div>
   <div id="tiles"></div>
   <div id="charts"></div>
 </section>
@@ -201,6 +228,15 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 </form>
 
 <p class="credit" id="credit" hidden>Game data and images from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a> and <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a></p>
+
+<p class="credit" id="priceCredit" hidden></p>
+
+<div id="link" hidden><form role="dialog" aria-modal="true" aria-labelledby="linkTitle" novalidate>
+  <h2 id="linkTitle"></h2><p id="linkHelp"></p>
+  <input id="linkUrl" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://gg.deals/game/..." aria-label="GG.deals link">
+  <p id="linkErr" role="alert"></p>
+  <div class="actions"><button type="button" class="btn" id="linkCancel">Cancel</button><button class="btn main">Save link</button></div>
+</form></div>
 
 <div id="picker" hidden><div role="dialog" aria-modal="true" aria-labelledby="pickTitle">
   <h2 id="pickTitle"></h2><div id="pickList"></div>
@@ -241,7 +277,7 @@ try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'row
 // Sort order of each list, remembered on this device.
 const SORTS = {
   libSort: [['name', 'A to Z'], ['newest', 'Release date, newest first'], ['oldest', 'Release date, oldest first']],
-  wishSort: [['name', 'A to Z'], ['soonest', 'Release date, soonest first']]
+  wishSort: [['name', 'A to Z'], ['soonest', 'Release date, soonest first'], ['cheapest', 'Price, lowest first'], ['drop', 'Biggest price drop']]
 };
 const sorts = {libSort: 'name', wishSort: 'name'};
 for (const id in sorts) try { const v = localStorage.getItem(id); if (SORTS[id].some(x => x[0] === v)) sorts[id] = v; } catch (e) {}
@@ -289,6 +325,117 @@ function cleanInfo(i){
 const betterImage = (old, next) => next && (!old || old.startsWith('https://media.rawg.io/')) ? next : old;
 const details = rid => api('details?id=' + rid);
 
+// ---- prices ----
+// From GG.deals, by game title: {platforms: [offer], extras: [offer]}. An offer is one GG.deals page:
+// {platform, name, url, retail, keys, low, start}. retail and keys are today's prices in official stores and
+// keyshops, low is the lowest official price ever, start is the cheapest price when the game was added to the wishlist.
+let prices = {}, priceTime = 0, pricesOn = false;
+const zl = n => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' zł';
+const offersOf = g => prices[norm(g.name)] || {platforms: [], extras: []};
+const spotOf = g => g.platform === 'Switch' ? extraOf(g) || 'Switch 1' : g.platform;
+const offerOf = g => offersOf(g).platforms.find(o => o.platform === spotOf(g));
+const costs = o => [o?.retail, o?.keys].filter(n => n > 0);
+const best = o => costs(o).length ? Math.min(...costs(o)) : 0;
+const isLow = o => !!o && o.retail > 0 && o.retail <= o.low;
+const dropOf = o => o?.start > 0 && best(o) && best(o) < o.start ? Math.round((1 - best(o) / o.start) * 100) : 0;
+const spotsOf = x => [...new Map(x.copies.map(c => [spotOf(c), c])).values()];
+const lowest = list => { const l = list.filter(n => n > 0); return l.length ? Math.min(...l) : 0; };
+const gameBest = x => lowest(x.copies.map(c => best(offerOf(c))));
+// The one price shown in lists: the cheapest on any platform you want, marked when it is an official lowest ever.
+function costText(x){
+  const n = gameBest(x), low = x.copies.some(c => { const o = offerOf(c); return isLow(o) && o.retail === n; });
+  return n ? [el('span', low ? 'cost good' : 'cost', (new Set(spotsOf(x).map(offerOf).filter(best)).size > 1 ? 'from ' : '') + zl(n) + (low ? ' · Lowest ever' : ''))] : [];
+}
+const gameDrop = x => Math.max(0, ...x.copies.map(c => dropOf(offerOf(c))));
+// One platform's prices. The whole line opens its GG.deals page.
+function priceLine(o, name){
+  const line = el(o?.url ? 'a' : 'div', 'price'), first = el('span', '', name);
+  line.append(first);
+  if (o?.url) { line.href = o.url; line.target = '_blank'; line.rel = 'noopener'; }
+  if (!costs(o).length) { const none = el('span', 'none', o?.pending ? 'Checking…' : o ? 'No price yet' : 'Price not found'); none.style.gridColumn = '2/-1'; line.append(none); return line; }
+  for (const [n, label] of [[o.retail, 'Official stores'], [o.keys, 'Keyshops']]) {
+    const box = el('span');
+    if (n > 0) box.append(el('b', label[0] === 'O' && isLow(o) ? 'good' : '', zl(n)), label); else box.append(el('b', '', '–'), label);
+    if (label[0] === 'O' && isLow(o)) box.append(el('span', 'badge', 'Lowest ever'));
+    line.append(box);
+  }
+  return line;
+}
+// The official price, or the keyshop price when no official store sells it.
+const official = o => o?.retail || o?.keys || 0;
+function drawPrices(g, x){
+  if (!pricesOn) { $('dPrices').replaceChildren(); return; }
+  const all = offersOf(g), wanted = spotsOf(x);
+  const mine = wanted.map(offerOf);
+  const label = (text, sub) => { const out = [el('h2', 'label', text)]; if (sub) out.push(el('p', 'sub', sub)); return out; };
+  const card = (o, name, title) => {
+    const box = el('div', 'offer'), foot = el('div', 'foot'), fix = el('button', '', o?.url ? 'Wrong game? Fix link' : 'Add GG.deals link');
+    if (title) box.append(el('h3', '', title));
+    fix.type = 'button'; fix.disabled = !store;
+    fix.onclick = () => openLink(g, o || {platform: name}, title || g.name + ' on ' + name);
+    foot.append(el('span', '', o?.low ? 'Lowest ever ' + zl(o.low) : ''), fix);
+    box.append(priceLine(o, name));
+    if (dropOf(o)) box.append(el('p', 'sub', '↓ ' + dropOf(o) + '% since you added it'));
+    box.append(foot);
+    return box;
+  };
+  const others = all.platforms.filter(o => !mine.includes(o));
+  $('dPrices').replaceChildren(
+    ...label('Prices', wanted.some(c => c.format === 'Physical') ? 'Digital prices, so only a guide for a physical copy.' : ''),
+    ...wanted.map(c => card(offerOf(c), spotOf(c))),
+    ...(others.length ? [...label('Other platforms'), ...others.map(o => card(o, o.platform))] : []),
+    ...(all.extras.length ? [...label('DLC and editions'), ...all.extras.map(o => card(o, o.platform, extraName(g, o)))] : []));
+}
+// "Elden Ring: Shadow of the Erdtree" is shown as "Shadow of the Erdtree" on the Elden Ring page.
+const extraName = (g, o) => (o.name.toLowerCase().startsWith(g.name.toLowerCase()) && o.name.slice(g.name.length).replace(/^[\s:–-]+/, '')) || o.name;
+let linking = null;
+function openLink(g, o, title){
+  linking = {game: g.name, offer: o};
+  $('linkTitle').textContent = title;
+  $('linkHelp').textContent = 'Find the right page on gg.deals, then paste its link here.';
+  $('linkUrl').value = o.url || ''; $('linkErr').textContent = '';
+  $('link').hidden = false;
+  history.pushState({d: stack.length, picker: true}, '');
+  $('linkUrl').focus(); $('linkUrl').select();
+}
+$('link').firstElementChild.onsubmit = async e => {
+  e.preventDefault();
+  if (!/^https:\/\/(www\.)?gg\.deals\/([a-z]{2}\/)?(game|dlc|pack)\/[\w-]+\/?$/.test($('linkUrl').value.trim())) { $('linkErr').textContent = 'That isn’t a gg.deals game page link.'; return; }
+  const {game, offer} = linking;
+  try { takePrices(await api('prices', 'PUT', {game, platform: offer.platform, name: offer.name || '', url: $('linkUrl').value.trim()})); history.back(); }
+  catch (x) { $('linkErr').textContent = x.message === 'Not found' ? 'GG.deals has no prices for that page.' : 'Couldn’t get a price from that link. Please try again.'; }
+};
+$('linkCancel').onclick = () => history.back();
+$('link').onclick = e => { if (e.target === $('link')) history.back(); };
+function takePrices(data){ prices = data.prices || {}; priceTime = data.time || 0; pricesOn = data.ready === true; if (current() !== 'form') render(); }
+// Saved prices first, then old or missing ones a batch at a time: GG.deals allows 100 lookups a minute.
+let priceTimer, pricing = false;
+async function loadPrices(){
+  if (pricing || !store) return;
+  pricing = true; clearTimeout(priceTimer);
+  try {
+    let data = await api('prices');
+    takePrices(data);
+    if (data.due) {
+      data = await api('prices', 'POST', {});
+      takePrices(data);
+      if (data.left) priceTimer = setTimeout(loadPrices, data.ok ? 65e3 : 120e3);
+    }
+  } catch (e) {}
+  pricing = false;
+}
+// Other platforms, DLC and editions are looked up when a game's page is opened.
+let pageTimer;
+async function loadGamePrices(id){
+  clearTimeout(pageTimer);
+  if (!store || !pricesOn) return;
+  try {
+    const data = await api('prices', 'POST', {game: id});
+    takePrices(data);
+    if (data.left) pageTimer = setTimeout(() => { if (current() === 'detail' && cur === id) loadGamePrices(id); }, 65e3);
+  } catch (e) {}
+}
+
 // ---- lists ----
 function options(id, name, values){
   const b = $(id), stats = id[0] === 's';
@@ -330,7 +477,7 @@ function item(x, bar){
   const b = el('button', 'open'), words = el('span', 'words');
   b.style.setProperty('--c', color);
   words.append(el('strong', '', x.face.name), el('small', '', metas(x)));
-  if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)));
+  if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)), ...costText(x));
   if (bar) { words.append(el('em', '', label)); b.append(el('span', 'bar')); }
   b.append(art(x.face), words);
   b.onclick = () => openDetail(x.face.id);
@@ -339,7 +486,7 @@ function item(x, bar){
 function tile(x){
   const b = el('button', 'tile');
   b.append(art(x.face), el('strong', '', x.face.name), el('small', '', metas(x)));
-  if (x.status === 'wish') b.append(el('u', '', releaseText(x.face)));
+  if (x.status === 'wish') b.append(el('u', '', releaseText(x.face)), ...costText(x));
   b.onclick = () => openDetail(x.face.id);
   return b;
 }
@@ -355,6 +502,9 @@ const ORDER = {
 };
 function sorted(id, list){
   $(id).querySelector('b').textContent = SORTS[id].find(x => x[0] === sorts[id])[1];
+  // Games without a price, or without a drop, go last.
+  if (sorts[id] === 'cheapest') return list.sort((x, y) => !gameBest(x) - !gameBest(y) || gameBest(x) - gameBest(y));
+  if (sorts[id] === 'drop') return list.sort((x, y) => gameDrop(y) - gameDrop(x));
   const order = ORDER[sorts[id]];
   return order ? list.sort((x, y) => !dateOf(x.face) - !dateOf(y.face) || order(x.face, y.face) || byName(x.face, y.face)) : list;
 }
@@ -432,6 +582,10 @@ function drawStats(){
   $('nPhys').textContent = phys; $('pPhys').textContent = 'Physical · ' + pct + '%';
   $('nDig').textContent = pool.length - phys; $('pDig').textContent = 'Digital · ' + rest + '%';
   $('mPhys').style.width = pct + '%'; $('mDig').style.width = rest + '%';
+  const values = pool.map(g => official(offerOf(g))).filter(Boolean);
+  $('libValue').hidden = !values.length;
+  $('libValue').replaceChildren(el('div', 'label', 'Library value'), el('b', '', zl(values.reduce((n, v) => n + v, 0))), values.length < pool.length ? values.length + ' of ' + pool.length + ' copies priced' : 'At today’s official store prices');
+  $('libValue').firstChild.style.margin = 0;
   const unique = grouped(pool);      // a game counts once, however many copies
   $('tiles').replaceChildren(...[['Games', unique.length], ...['completed','playing','backlog'].map(k => [STATUS[k][0], unique.filter(x => x.status === k).length])].map(([k, v]) => {
     const d = el('div', 'card'); d.append(el('b', '', v), k); return d;
@@ -473,6 +627,7 @@ function drawDetail(){
       row.append(action('Combine', () => write(c.id, {...c, info: {...c.info, solo: false}})));
     return row;
   }));
+  drawPrices(g, x);
   $('dChips').querySelectorAll('button').forEach(b => b.disabled = !store);
   $('dEdit').disabled = $('dAdd').disabled = !store;
   $('dEdit').hidden = many;
@@ -553,22 +708,26 @@ function render(){
   if (screen === 'stats') drawStats();
   if (screen === 'detail') drawDetail();
   $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && games.some(g => g.image));
+  $('priceCredit').hidden = !['wishlist','stats','detail'].includes(screen) || !pricesOn || !priceTime;
+  const gg = el('a', '', 'GG.deals'); gg.href = 'https://gg.deals/'; gg.target = '_blank'; gg.rel = 'noopener';
+  $('priceCredit').replaceChildren('Prices from ', gg, priceTime ? ', updated ' + new Date(priceTime).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '');
   document.querySelectorAll('nav [data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 // Opened screens are added to the browser history, so the phone's Back button closes them.
 function open(screen){ stack.push(screen); history.pushState({d: stack.length}, ''); render(); scrollTo(0, 0); }
 function home(next){
   const n = stack.length; stack = []; tab = next || tab; draft = null; render(); scrollTo(0, 0);
-  if (n) history.go(-n);
+  // Going back restores the old scroll position, so return to the top afterwards.
+  if (n) { addEventListener('popstate', () => setTimeout(() => scrollTo(0, 0), 50), {once: true}); history.go(-n); }
 }
 addEventListener('popstate', e => {
-  $('picker').hidden = true;
+  $('picker').hidden = $('link').hidden = true;
   stack = stack.slice(0, e.state?.d || 0);
   if (current() !== 'form') draft = null;
   if (current() === 'detail' && !games.some(g => g.id === cur)) stack.pop();
   render();
 });
-function openDetail(id){ cur = id; open('detail'); const g = games.find(x => x.id === id); if (g) enrich(g); }
+function openDetail(id){ cur = id; open('detail'); const g = games.find(x => x.id === id); if (g) { enrich(g); loadGamePrices(id); } }
 // A new copy of a game that is already saved: same details, its own platform and format.
 async function addCopy(){
   let g = games.find(x => x.id === cur);
@@ -675,7 +834,7 @@ $('dEdit').onclick = () => openForm(games.find(g => g.id === cur));
 $('dAdd').onclick = addCopy;
 $('wSearch').oninput = drawWishlist;
 $('wishViewToggle').onclick = () => { wishLayout = wishLayout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('wishLayout', wishLayout); } catch (e) {} drawWishlist(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && (stack.length || !$('picker').hidden)) history.back(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && (stack.length || !$('picker').hidden || !$('link').hidden)) history.back(); });
 document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; home(b.dataset.tab); });
 $('search').oninput = drawLibrary;
 function openPicker(id){
@@ -764,7 +923,7 @@ function note(text, retry){
   $('note').hidden = !text; $('note').textContent = text || '';
   if (retry) { const b = el('button', '', retry); b.onclick = () => location.reload(); $('note').append(b); }
 }
-function changed(next){ generation++; games = next; cache(email); if (current() !== 'form') render(); }
+function changed(next){ generation++; games = next; cache(email); if (current() !== 'form') render(); clearTimeout(priceTimer); priceTimer = setTimeout(loadPrices, 2000); }
 const online = {
   put: async (id, d) => { const g = clean({...d, id}); await api('games/' + id, 'PUT', g); changed([...games.filter(x => x.id !== id), g]); },
   remove: async id => { await api('games/' + id, 'DELETE'); changed(games.filter(x => x.id !== id)); }
@@ -777,6 +936,7 @@ async function load(){
     if (started === generation) {
       email = data.email; games = data.games.filter(valid).map(clean); loaded = true; store = online; cache(email);
       $('who').textContent = 'Signed in as ' + email; note(''); if (current() !== 'form') render();
+      loadPrices();
       fillIn();
     }
   } catch (e) {
