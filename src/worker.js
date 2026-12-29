@@ -4,6 +4,7 @@ import * as games from './api/games.js';
 import * as game from './api/game.js';
 import * as search from './api/search.js';
 import * as details from './api/details.js';
+import * as prices from './api/prices.js';
 
 export default {
   async fetch(request, env) {
@@ -15,6 +16,7 @@ export default {
       if (pathname === '/api/games') handlers = games;
       else if (pathname === '/api/search') handlers = search;
       else if (pathname === '/api/details') handlers = details;
+      else if (pathname === '/api/prices') handlers = prices;
       else if (id) { handlers = game; params.id = id[1]; }
       const name = 'onRequest' + request.method[0] + request.method.slice(1).toLowerCase();
       if (!handlers?.[name]) return Response.json({error: 'Not found'}, {status: 404});
