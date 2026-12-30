@@ -1,7 +1,6 @@
 // Everything about one game, looked up by the id a search returned.
-import {hasIgdb, games, cover, names} from '../igdb.js';
+import {hasIgdb, games, cover, names, shorten} from '../igdb.js';
 
-const shorten = t => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > 900 ? t.slice(0, 900).replace(/\s+\S*$/, '') + '…' : t; };
 const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 // Metacritic has no public API, but RAWG carries its score for many games.

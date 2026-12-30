@@ -5,6 +5,8 @@
   "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
   // Created automatically on the first deploy.
   "d1_databases": [{ "binding": "DB" }],
+  // Keeps the Discover page up to date: new lists when due, and a few prices each time.
+  "triggers": { "crons": ["*/10 * * * *"] },
   // Keep the variables you set in the dashboard.
   "keep_vars": true,
   "preview_urls": false
