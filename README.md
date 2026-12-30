@@ -5,42 +5,60 @@ Each person signs in with an email code and has their own library, synced across
 
 | Library, grid view | Library, rows view | Game page |
 |---|---|---|
-| ![Library as a grid](docs/library.png) | ![Library as rows](docs/rows.png) | ![Game page with two copies](docs/game.png) |
+| ![Library as a grid](docs/library.png) | ![Library as rows](docs/rows.png) | ![Game page with two copies and prices](docs/game.png) |
 
-| Wishlist | Add a game | Stats |
+| Wishlist | Deals | Stats |
 |---|---|---|
-| ![Wishlist sorted by release date](docs/wishlist.png) | ![Add game form](docs/add.png) | ![Stats](docs/stats.png) |
+| ![Wishlist sorted by release date](docs/wishlist.png) | ![Deals sorted by biggest discount](docs/deals.png) | ![Stats with a physical vs digital ring](docs/stats.png) |
+
+| Settings | Omen theme | GTA theme |
+|---|---|---|
+| ![Settings with the Visual box open](docs/settings.png) | ![Library in the Omen theme](docs/omen.png) | ![Library in the GTA theme](docs/gta.png) |
 
 *Screenshots use made-up games.*
 
 ## Features
+
+**Library and Wishlist**
 - Separate Library and Wishlist pages, with a **Bought it** button to move games across; buying another copy of a game you own keeps its status
 - One game, several copies (for example PC on Epic and Xbox), with a shared status
-- Release dates on the wishlist, or TBD
 - Status: playing, backlog or completed
-- Physical or digital
-- PC store: Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other
-- Switch 1 or Switch 2
-- Game details: description, genres, themes and game modes
+- Physical or digital, PC store (Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other), and Switch 1 or 2
+- Search, tick-box filters, and grid or rows view
+- Sort by title or release date, and the Wishlist also by price or biggest price drop since you added the game
+- Release dates on the Wishlist, or TBD
+
+**Game pages**
+- Description, genres, themes and game modes, with box art matched by title from IGDB (RAWG as fallback)
 - Critics score from IGDB, or Metacritic when IGDB has none; trailer and gameplay links
-- Box art matched by title, from IGDB (RAWG as fallback)
-- Search, tick-box filters, and grid or rows view on both Library and Wishlist
-- Sort either list A to Z or by release date; games without a date go last
-- Prices from GG.deals in PLN: the cheapest on each Wishlist game, and every platform, DLC and edition on the game page
-- Sort the Wishlist by price or biggest price drop since you added the game
-- Discover: trending games each week, upcoming releases, deals by platform, Wishlist games that are out, coming or on sale, and critics' picks
-- Stats: library value, physical vs digital, status, platforms, PC stores and top genres, with filters
-- Backup and restore
-- Mobile, desktop or automatic screen size, small, medium or large text and buttons, dark or light mode, and seven themes (five colours, Omen with gradient cards, and GTA with a neon sunset), chosen in Settings for each device
-- Offline browsing of your last loaded list
+- Prices from GG.deals in PLN for every platform, DLC and edition
+
+**Discover**
+- Trending games each week, upcoming releases, critics' picks, and Wishlist games that are out, coming or on sale
+- Deals by platform, with quick filters (under 50 zł, lowest ever, 75%+ off, critics 80+) and sorting by popularity, price, discount, release date or title
+
+**Stats**
+- Library value, physical vs digital, status, platforms, PC stores and top genres, with filters
+
+**Settings**, grouped in boxes that expand
+- **Visual:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
+- **Account:** who is signed in, and sign out
+- **Backup:** save the whole collection to a JSON file, and restore it
+
+**Offline:** your last loaded list can still be browsed without a connection.
+
+## Themes
+Orange (the default), Red, Pink, Blue and Purple change the accent colour. **Omen** adds navy cards that fade into colour, and **GTA** a neon sunset. All seven share one layout and work in dark and light mode.
 
 ## How it works
 A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
 
 | Path | What it holds |
 |---|---|
-| `public/` | The app |
-| `src/` | API and sign-in check |
+| `public/index.html` | The whole app: page, styles and code |
+| `public/sw.js` | Offline copy. Raise the number in `CACHE` when the app changes, so phones save a fresh copy |
+| `src/` | API, sign-in check, prices and the Discover lists |
+| `docs/` | Screenshots for this page |
 | `wrangler.jsonc` | Cloudflare settings |
 
 ## Setup
@@ -67,6 +85,10 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    | `GGDEALS_KEY` (secret) | Optional, for prices: your API key from [GG.deals](https://gg.deals/api/) |
 
 Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Discover up to date: Trending every Monday, upcoming games every day, and prices every 3 days, a few at a time. The first deals take a few hours.
+
+## Add a setting or theme
+- **Setting:** add it to the matching box in the `settings` section of `public/index.html`, or copy a `<details class="card fold">` block for a new category.
+- **Theme:** add it to `LOOKS.accent`, then give it an `--accent` colour (and `--deep` for light mode) in a `[data-accent=…]` rule. Special themes only change colours and lettering, so sizes stay the same everywhere.
 
 ## Install on Android
 Open the site in Chrome → menu → Add to Home screen → Install.
