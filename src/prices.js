@@ -14,6 +14,11 @@ const ENDINGS = {
 };
 export const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 export const slugify = t => t.normalize('NFD').replace(/[\u0300-\u036f'’`™®©.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Free to play. GG.deals may list no official price for these, only keyshops selling overpriced extras.
+const FREE = new Set(['Fortnite', 'Apex Legends', 'Rocket League', 'Valorant', 'League of Legends', 'Counter-Strike 2', 'Dota 2', 'Team Fortress 2',
+  'Call of Duty: Warzone', 'Overwatch 2', 'Fall Guys', 'Roblox', 'Genshin Impact', 'Honkai: Star Rail', 'Zenless Zone Zero', 'Wuthering Waves',
+  'Marvel Rivals', 'Warframe', 'Destiny 2', 'Path of Exile', 'The Sims 4', 'PUBG: Battlegrounds', 'Brawlhalla', 'Pokémon Unite', 'eFootball'].map(norm));
+const NOTHING = {retail: 0, keys: 0, low: 0, free: true};
 const spotOf = g => g.platform === 'Switch' ? g.extra || 'Switch 1' : g.platform;
 const guesses = (name, spot) => { const base = slugify(name); return base ? (ENDINGS[spot] || []).map(e => base + e) : []; };
 
@@ -36,7 +41,7 @@ export async function lookup(env, slugs) {
   const found = Object.fromEntries(slugs.map(s => {
     const x = data?.[s], p = x?.prices || {};
     return [s, x && String(x.url).startsWith('https://gg.deals/')
-      ? {url: x.url, retail: num(p.currentRetail), keys: num(p.currentKeyshops), low: num(p.historicalRetail)} : null];
+      ? {url: x.url, retail: num(p.currentRetail), keys: num(p.currentKeyshops), low: num(p.historicalRetail), free: p.currentRetail != null && Number(p.currentRetail) === 0} : null];
   }));
   await env.DB.prepare(`INSERT OR REPLACE INTO prices (slug, data, at)
     SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), ? FROM json_each(?)`)
@@ -88,8 +93,18 @@ function resolve(s, key, spot, name, extra) {
   const hits = tries.filter(t => s.prices.get(t)?.page);
   const slug = hits.find(t => { const p = s.prices.get(t).page; return p.retail || p.keys; }) || hits[0];
   const old = (t, age) => !(Date.now() - s.prices.get(t)?.at < age);
-  return {page: slug && s.prices.get(slug).page, waiting: !slug && tries.some(t => !s.prices.has(t)),
+  return {pasted, page: slug && s.prices.get(slug).page, waiting: !slug && tries.some(t => !s.prices.has(t)),
     due: slug ? (old(slug, FRESH) ? [slug] : []) : tries.filter(t => old(t, RETRY))};
+}
+
+// "Battlefield 6 Phantom Edition" to "battlefield 6", or '' when it isn't a special edition.
+export const standard = name => slugify(name).match(/^(.+)-[a-z0-9]+-edition$/)?.[1].replace(/-/g, ' ') || '';
+// A special edition that official stores no longer sell gets the price of the standard one, unless a link was pasted.
+function priced(s, g, spot) {
+  const r = resolve(s, g.key, spot, g.name), base = standard(g.name);
+  if (!base || r.pasted || r.page?.retail || r.page?.free) return r;
+  const b = resolve(s, '', spot, base);
+  return {...r, page: b.page?.retail ? {...b.page, standard: true} : r.page, due: [...r.due, ...b.due]};
 }
 
 const extrasOf = (s, g) => (s.extras.get(g.igdb) || []).flatMap(name => [...g.spots].map(spot => ({name, spot})));
@@ -103,18 +118,22 @@ export async function view(env, user) {
   for (const g of s.games) {
     const platforms = [], seen = new Set();
     for (const spot of [...g.spots, ...Object.keys(ENDINGS).filter(x => !g.spots.has(x))]) {
-      const mine = g.spots.has(spot), r = resolve(s, g.key, spot, g.name);
+      const mine = g.spots.has(spot), r = priced(s, g, spot), free = FREE.has(g.key) || r.page?.free;
       if (mine) r.due.forEach(x => due.add(x));
-      if (!r.page) { if (mine && r.waiting) platforms.push({platform: spot, pending: true}); continue; }
+      if (!r.page) {
+        if (mine && free) platforms.push({platform: spot, start: 0, ...NOTHING});
+        else if (mine && r.waiting) platforms.push({platform: spot, pending: true});
+        continue;
+      }
       if (!mine && seen.has(r.page.url)) continue;       // one page can cover PS4 and PS5
       seen.add(r.page.url);
       let start = 0;
-      if (g.wished.has(spot)) {
+      if (g.wished.has(spot) && !free && !r.page.standard) {
         const at = g.key + '/' + spot; wished.add(at);
         start = s.links.get(at)?.start || 0;
         if (!start && (r.page.retail || r.page.keys)) starts.push([g.key, spot, start = cheapest(r.page)]);
       }
-      platforms.push({platform: spot, start, ...r.page});
+      platforms.push({platform: spot, start, ...r.page, ...(free ? NOTHING : {})});
     }
     const extras = extrasOf(s, g).map(x => ({x, page: resolve(s, g.key, x.spot, x.name, true).page})).filter(x => x.page)
       .map(({x, page}) => ({platform: x.spot, name: x.name, ...page}));
@@ -135,7 +154,7 @@ export async function refresh(env, user, id) {
   if (only?.igdb && env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) { await findExtras(env, only.igdb); s = await read(env.DB, user); }
   const due = new Set();
   for (const g of only ? [only] : s.games) {
-    for (const spot of only ? new Set([...g.spots, ...Object.keys(ENDINGS)]) : g.spots) resolve(s, g.key, spot, g.name).due.forEach(x => due.add(x));
+    for (const spot of only ? new Set([...g.spots, ...Object.keys(ENDINGS)]) : g.spots) priced(s, g, spot).due.forEach(x => due.add(x));
     if (only) for (const x of extrasOf(s, g)) resolve(s, g.key, x.spot, x.name, true).due.forEach(y => due.add(y));
   }
   const batch = [...due].slice(0, only ? PAGE_BATCH : BATCH);

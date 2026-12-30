@@ -409,9 +409,11 @@ const isLow = o => !!o && o.retail > 0 && o.retail <= o.low;
 const dropOf = o => o?.start > 0 && best(o) && best(o) < o.start ? Math.round((1 - best(o) / o.start) * 100) : 0;
 const spotsOf = x => [...new Map(x.copies.map(c => [spotOf(c), c])).values()];
 const lowest = list => { const l = list.filter(n => n > 0); return l.length ? Math.min(...l) : 0; };
+const freeGame = x => x.copies.some(c => offerOf(c)?.free);
 const gameBest = x => lowest(x.copies.map(c => best(offerOf(c))));
 // The one price shown in lists: the cheapest on any platform you want, marked when it is an official lowest ever.
 function costText(x){
+  if (freeGame(x)) return [el('span', 'cost good', 'Free')];
   const n = gameBest(x), low = x.copies.some(c => { const o = offerOf(c); return isLow(o) && o.retail === n; });
   return n ? [el('span', low ? 'cost good' : 'cost', (new Set(spotsOf(x).map(offerOf).filter(best)).size > 1 ? 'from ' : '') + zl(n) + (low ? ' · Lowest ever' : ''))] : [];
 }
@@ -421,7 +423,7 @@ function priceLine(o, name){
   const line = el(o?.url ? 'a' : 'div', 'price'), first = el('span', '', name);
   line.append(first);
   if (o?.url) { line.href = o.url; line.target = '_blank'; line.rel = 'noopener'; }
-  if (!costs(o).length) { const none = el('span', 'none', o?.pending ? 'Checking…' : o ? 'No price yet' : 'Price not found'); none.style.gridColumn = '2/-1'; line.append(none); return line; }
+  if (!costs(o).length) { const none = el('span', 'none', o?.free ? 'Free' : o?.pending ? 'Checking…' : o ? 'No price yet' : 'Price not found'); none.style.gridColumn = '2/-1'; line.append(none); return line; }
   for (const [n, label] of [[o.retail, 'Official stores'], [o.keys, 'Keyshops']]) {
     const box = el('span');
     if (n > 0) box.append(el('b', label[0] === 'O' && isLow(o) ? 'good' : '', zl(n)), label); else box.append(el('b', '', '–'), label);
@@ -430,8 +432,6 @@ function priceLine(o, name){
   }
   return line;
 }
-// The official price, or the keyshop price when no official store sells it.
-const official = o => o?.retail || o?.keys || 0;
 function drawPrices(g, x){
   if (!pricesOn) { $('dPrices').replaceChildren(); return; }
   const all = offersOf(g), wanted = spotsOf(x);
@@ -444,6 +444,7 @@ function drawPrices(g, x){
     fix.onclick = () => openLink(g, o || {platform: name}, title || g.name + ' on ' + name);
     foot.append(el('span', '', o?.low ? 'Lowest ever ' + zl(o.low) : ''), fix);
     box.append(priceLine(o, name));
+    if (o?.standard) box.append(el('p', 'sub', 'Price of the standard edition'));
     if (dropOf(o)) box.append(el('p', 'sub', '↓ ' + dropOf(o) + '% since you added it'));
     box.append(foot);
     return box;
@@ -572,7 +573,10 @@ const ORDER = {
 function sorted(id, list){
   $(id).querySelector('b').textContent = SORTS[id].find(x => x[0] === sorts[id])[1];
   // Games without a price, or without a drop, go last.
-  if (sorts[id] === 'cheapest') return list.sort((x, y) => !gameBest(x) - !gameBest(y) || gameBest(x) - gameBest(y));
+  if (sorts[id] === 'cheapest') {
+    const rank = x => freeGame(x) ? 0 : gameBest(x) || 1e9;
+    return list.sort((x, y) => rank(x) - rank(y));
+  }
   if (sorts[id] === 'drop') return list.sort((x, y) => gameDrop(y) - gameDrop(x));
   const order = ORDER[sorts[id]];
   return order ? list.sort((x, y) => !dateOf(x.face) - !dateOf(y.face) || order(x.face, y.face) || byName(x.face, y.face)) : list;
@@ -651,9 +655,10 @@ function drawStats(){
   $('nPhys').textContent = phys; $('pPhys').textContent = 'Physical · ' + pct + '%';
   $('nDig').textContent = pool.length - phys; $('pDig').textContent = 'Digital · ' + rest + '%';
   $('mPhys').style.width = pct + '%'; $('mDig').style.width = rest + '%';
-  const values = pool.map(g => official(offerOf(g))).filter(Boolean);
+  // Official stores only: keyshops ask silly prices for free games and ones no longer sold.
+  const values = pool.map(offerOf).filter(o => o?.retail > 0 || o?.free).map(o => o.retail);
   $('libValue').hidden = !values.length;
-  $('libValue').replaceChildren(el('div', 'label', 'Library value'), el('b', '', zl(values.reduce((n, v) => n + v, 0))), values.length < pool.length ? values.length + ' of ' + pool.length + ' copies priced' : 'At today’s official store prices');
+  $('libValue').replaceChildren(el('div', 'label', 'Library value'), el('b', '', zl(values.reduce((n, v) => n + v, 0))), values.length < pool.length ? 'Official store prices for ' + values.length + ' of ' + pool.length + ' copies' : 'At today’s official store prices');
   $('libValue').firstChild.style.margin = 0;
   const unique = grouped(pool);      // a game counts once, however many copies
   $('tiles').replaceChildren(...[['Games', unique.length], ...['completed','playing','backlog'].map(k => [STATUS[k][0], unique.filter(x => x.status === k).length])].map(([k, v]) => {
