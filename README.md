@@ -31,7 +31,7 @@ Each person signs in with an email code and has their own library, synced across
 - Discover: trending games each week, upcoming releases, deals by platform, Wishlist games that are out, coming or on sale, and critics' picks
 - Stats: library value, physical vs digital, status, platforms, PC stores and top genres, with filters
 - Backup and restore
-- Mobile, desktop or automatic screen size, small, medium or large text and buttons, dark or light mode, and six themes (five colours, and Omen with gradient cards), chosen in Settings for each device
+- Mobile, desktop or automatic screen size, small, medium or large text and buttons, dark or light mode, and seven themes (five colours, Omen with gradient cards, and GTA with a neon sunset), chosen in Settings for each device
 - Offline browsing of your last loaded list
 
 ## How it works
