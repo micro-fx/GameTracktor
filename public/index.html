@@ -9,7 +9,12 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0d;--card:#151519;--field:#17171b;--line:#222228;--accent:#ec6a35;--on:#140a05;--soft:#f08050;--text:#f5f3f1;--muted:#a8a39e;--dim:#8f8a86}
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#151519;--field:#17171b;--line:#222228;--accent:#ec6a35;--on:#140a05;--soft:#f08050;--text:#f5f3f1;--muted:#a8a39e;--dim:#8f8a86;
+--pill:#3a2a22;--rule:#232329;--quiet:#d0cbc7;--bar:#141417;--track:#1b1b20;--other:#d9d5d1;--good:#4fd3a0;--badge:#12382b;--badge-text:#6fe3b6;
+--playing:#ec6a35;--backlog:#e6c34a;--completed:#3fbf8f;--wish:#7aa7ff}
+:root.light{color-scheme:light;--bg:#f4f4f6;--card:#fff;--field:#e7e7ec;--line:#d5d5dc;--soft:#a83f0d;--text:#19181b;--muted:#57545b;--dim:#625f67;
+--pill:#e3b9a5;--rule:#e2e2e7;--quiet:#3c3a40;--bar:#fff;--track:#dfdfe5;--other:#8b8791;--good:#0b7350;--badge:#d3f1e4;--badge-text:#0b5f43;
+--playing:#d9531c;--backlog:#b58a00;--completed:#1c9468;--wish:#3f73dd}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:400 16px Outfit,system-ui,sans-serif;max-width:640px;margin:auto;padding:22px 18px calc(100px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
@@ -20,7 +25,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 h1{font-size:32px;font-weight:700;line-height:1.2}
 .label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:22px 0 9px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pill{font-size:13px;color:var(--muted);border:1px solid #3a2a22;border-radius:20px;padding:6px 12px;white-space:nowrap}
+.pill{font-size:13px;color:var(--muted);border:1px solid var(--pill);border-radius:20px;padding:6px 12px;white-space:nowrap}
 .btn{height:46px;padding:0 16px;border-radius:14px;background:var(--field);font-weight:600}
 .btn.main{background:var(--accent);color:var(--on);font-weight:700}
 .btn.line{background:none;border:1px solid var(--accent);color:var(--soft)}
@@ -37,13 +42,13 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .sort svg{width:16px;height:16px}
 .sort b{font-weight:600;color:var(--soft)}
 #picker{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#picker>div{width:100%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#picker>div{width:100%;max-width:640px;max-height:calc(80vh / var(--zoom,1));display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 #picker h2{font-size:18px;margin-bottom:6px}
 #pickList{overflow-y:auto}
 #pickList label{display:flex;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line);font-size:16px}
 #pickList input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 #picker .actions button{height:46px}
-.art{display:flex;align-items:flex-end;position:relative;overflow:hidden;flex:none;padding:6px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.art{color:#f5f3f1;display:flex;align-items:flex-end;position:relative;overflow:hidden;flex:none;padding:6px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .credit a{color:inherit}
 .credit{display:block;text-align:center;color:var(--dim);font-size:13px;margin-top:20px}
@@ -55,14 +60,14 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .group i{width:3px;border-radius:2px;background:var(--c)}
 .group h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .group small{display:block;font-size:13px;color:var(--dim)}
-.line-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid #1c1c21;padding:12px 0}
+.line-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
 .open{display:flex;gap:14px;align-items:center;flex:1;min-width:0;text-align:left;align-self:stretch}
 .open .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--c)}
 .open .art{width:60px;height:80px;padding:5px;font-size:9px}
 .words{display:flex;flex-direction:column;gap:4px;min-width:0}
 .words strong{font-size:18px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .words small{font-size:13px;color:var(--muted)}
-.words em{display:flex;align-items:center;gap:6px;font-size:12px;font-style:normal;color:#c9c4bf}
+.words em{display:flex;align-items:center;gap:6px;font-size:12px;font-style:normal;color:var(--quiet)}
 .words em::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:8px}
 .tile{display:flex;flex-direction:column;gap:5px;text-align:left;min-width:0}
@@ -79,7 +84,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .hero small{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .hero b{font-size:14px;font-weight:600;color:var(--soft);text-transform:uppercase}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#dAbout{font-size:15px;line-height:1.5;color:#d6d2ce}
+#dAbout{font-size:15px;line-height:1.5;color:var(--quiet)}
 .words u{font-size:12px;text-decoration:none;color:var(--soft)}
 .words small,.tile small{white-space:pre-line}
 .tile u{font-size:11px;text-decoration:none;color:var(--soft)}
@@ -101,22 +106,22 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .watch svg{width:18px;height:18px}
 #matches small{display:block;color:var(--muted);font-size:11px}
 /* prices */
-.badge{align-self:flex-start;display:inline-block;background:#12382b;color:#6fe3b6;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge{align-self:flex-start;display:inline-block;background:var(--badge);color:var(--badge-text);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap}
 .price{display:grid;grid-template-columns:62px repeat(2,minmax(0,1fr));gap:8px;align-items:start;padding:9px 0;min-height:44px;color:inherit;text-decoration:none}
 .price>span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);min-width:0}
 .price b{font-size:16px;font-weight:600;color:var(--text);white-space:nowrap}
-.price b.good{color:#4fd3a0}
+.price b.good{color:var(--good)}
 .price>span:first-child{color:var(--text);font-weight:600;font-size:14px;line-height:20px}
 .price>span:first-child small{font-size:12px;font-weight:400;color:var(--muted)}
 .price .none{font-size:14px;line-height:20px;color:var(--dim)}
 .cost{font-size:13px;font-weight:500;color:var(--text)}
 .tile .cost{font-size:12px}
-.cost.good{color:#4fd3a0}
+.cost.good{color:var(--good)}
 .total{font-size:13px;color:var(--muted)}
 .total b{display:block;font-size:32px;line-height:1.25;color:var(--soft)}
 .offer{background:var(--card);border-radius:14px;padding:4px 14px 6px;margin-bottom:8px}
 .offer h3{font-size:15px;font-weight:600;padding-top:9px}
-.offer .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid #24242a}
+.offer .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 .offer .foot button{min-height:44px;color:var(--soft);font-weight:500}
 #dPrices .offer .sub{margin:0 0 9px}
 .sub{font-size:13px;color:var(--muted);margin:-3px 0 10px}
@@ -132,22 +137,22 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .split{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
 .split b{font-size:32px;color:var(--text);margin-right:5px}
 .split b.a{color:var(--soft)}
-.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#232329;margin-top:8px}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--rule);margin-top:8px}
 .meter i{background:var(--accent)}
-.meter i+i{background:#d9d5d1}
+.meter i+i{background:var(--other)}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 #tiles .card{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #tiles b{display:block;font-size:36px;color:var(--soft);line-height:1.1}
 .stat{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
 .stat span+span{color:var(--muted)}
-.track{height:8px;border-radius:4px;background:#1b1b20;margin-top:5px}
+.track{height:8px;border-radius:4px;background:var(--track);margin-top:5px}
 .track i{display:block;height:8px;border-radius:4px;background:var(--accent)}
 /* form */
 #matches{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 #matches button{flex:0 0 104px;font-size:13px;line-height:1.2;text-align:left;border:2px solid transparent;border-radius:12px;padding:3px}
 #matches button[aria-pressed=true]{border-color:var(--accent)}
 #matches img,#matches i{display:block;width:100%;height:138px;object-fit:cover;border-radius:8px;background:var(--field);margin-bottom:4px}
-#hint{color:var(--muted);font-size:14px;margin-top:6px}
+#hint,.hint{color:var(--muted);font-size:14px;margin-top:6px}
 #err{color:var(--soft);margin-top:10px}
 #save{width:100%;height:50px;margin-top:22px}
 .actions{display:flex;gap:10px;margin-top:10px}
@@ -155,15 +160,58 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 #del{color:var(--soft)}
 /* settings */
 .menu{display:flex;flex-direction:column;padding:4px 16px}
-.menu>*{display:flex;align-items:center;height:52px;text-align:left;font-size:16px;border-bottom:1px solid #232329;color:inherit;text-decoration:none}
+.menu>*{display:flex;align-items:center;height:52px;text-align:left;font-size:16px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none}
 .menu>a{color:var(--soft);border:0}
 /* bottom bar */
-nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#141417;border-top:1px solid #202026;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav button{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted);border-top:3px solid transparent}
 nav i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%}
 nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 #add i{width:40px;height:40px;background:var(--accent);color:var(--on)}
+/* desktop layout: menu on the left, content across the screen */
+.desktop body{max-width:none;padding:30px 36px 40px 236px}
+.desktop section{max-width:1280px;margin:auto}
+.desktop #form,.desktop #settings{max-width:640px;margin:auto}
+.desktop nav{right:auto;top:0;width:200px;margin:0;grid-template-columns:none;align-content:start;gap:4px;padding:26px 12px;border-top:0;border-right:1px solid var(--rule)}
+.desktop nav::before{content:'GameTracktor';font-size:20px;font-weight:700;padding:0 12px 18px}
+.desktop nav button{height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px;font-size:16px;border:0;border-radius:12px}
+.desktop nav button:hover,.desktop nav [aria-current=page]{background:var(--field)}
+.desktop #add i{width:28px;height:28px}
+.desktop #add svg{width:18px;height:18px}
+.desktop #library,.desktop #wishlist{display:flex;flex-wrap:wrap;column-gap:12px}
+.desktop #library>.head,.desktop #wishlist>.head,.desktop #sections,.desktop #wishes{width:100%}
+.desktop #library>.row,.desktop #wishlist>.row{flex:1 1 380px;align-items:center}
+.desktop .row .filter{height:48px;font-size:14px}
+.desktop .sort{margin:14px 0 0 auto}
+.desktop #sections,.desktop #wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));column-gap:36px;margin-top:12px}
+.desktop #sections>:is(.group,.grid,.empty),.desktop #wishes>:is(.grid,.empty){grid-column:1/-1}
+.desktop .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.desktop .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));column-gap:44px;align-items:start}
+.desktop #tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.desktop #charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));column-gap:36px}
+.desktop :is(#picker,#link){align-items:center}
+.desktop :is(#picker>div,#link>form){max-width:460px;border-radius:22px;padding:20px}
 </style>
+<script>
+// Screen size and colours, remembered on this device. Set here, before anything is drawn, so the page never flashes.
+const LOOKS = {view: [['auto', 'Auto'], ['mobile', 'Mobile'], ['desktop', 'Desktop']], theme: [['dark', 'Dark'], ['light', 'Light']]};
+const look = {view: 'auto', theme: 'dark'};
+for (const id in LOOKS) try { const v = localStorage.getItem(id); if (LOOKS[id].some(x => x[0] === v)) look[id] = v; } catch (e) {}
+function applyLook(){
+  const root = document.documentElement;
+  // Auto keeps phones on the mobile layout, also when they are turned sideways.
+  const desktop = look.view === 'desktop' || look.view === 'auto' && innerWidth >= 900 && Math.min(screen.width, screen.height) >= 600;
+  // The desktop layout needs 760px, so a narrower screen shows it smaller, like a browser's "Desktop site".
+  const zoom = desktop ? Math.min(1, innerWidth / 760) : 1;
+  root.classList.toggle('desktop', desktop);
+  root.classList.toggle('light', look.theme === 'light');
+  root.style.zoom = zoom;
+  root.style.setProperty('--zoom', zoom);
+  document.querySelector('meta[name=theme-color]').content = look.theme === 'light' ? '#f4f4f6' : '#0b0b0d';
+}
+applyLook();
+addEventListener('resize', applyLook);
+</script>
 </head>
 <body>
 <p id="note" role="status" hidden></p>
@@ -186,13 +234,16 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 
 <section id="detail" hidden>
   <div class="head"><button class="back" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="btn main" id="dEdit">Edit</button></div>
+  <div class="cols"><div>
   <div class="hero"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><b id="dStatus"></b><b id="dRelease"></b><span id="dScore"><b></b>Critics</span></div></div>
   <div class="watch"><a class="btn main" id="dTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a><a class="btn" id="dPlay" target="_blank" rel="noopener">Gameplay</a></div>
   <h2 class="label">Status</h2><div class="chips two" id="dChips"></div>
   <h2 class="label">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
+  </div><div>
   <div id="dPrices"></div>
   <h2 class="label" id="dAboutLabel">About</h2><p id="dAbout"></p>
   <div class="tags" id="dTags"></div>
+  </div></div>
 </section>
 
 <section id="stats" hidden>
@@ -209,6 +260,10 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 <section id="settings" hidden>
   <h1>Settings</h1>
   <div class="card" id="who">Not signed in</div>
+  <h2 class="label">Screen size</h2><div class="chips" id="setView"></div>
+  <p class="hint">Auto picks the layout that fits your screen.</p>
+  <h2 class="label">Colours</h2><div class="chips" id="setTheme"></div>
+  <p class="hint">Both are saved on this device only.</p>
   <div class="card menu"><button type="button" id="export">Save backup</button><button type="button" id="import">Restore backup</button><a id="signout" href="/cdn-cgi/access/logout">Sign out</a></div>
   <input type="file" id="file" accept=".json,application/json" hidden>
   <p id="msg" class="credit" role="status"></p>
@@ -255,7 +310,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 const $ = id => document.getElementById(id);
 const PLATS = ['PC','PS5','PS4','Xbox','Switch'], FORMS = ['Physical','Digital'];
 const EXTRAS = {PC: ['Steam','Xbox','GOG','Epic','Ubisoft','EA','Battle.net','Cracked','Other'], Switch: ['Switch 1','Switch 2']};
-const STATUS = {playing: ['Playing','#ec6a35'], backlog: ['Backlog','#e6c34a'], completed: ['Completed','#3fbf8f'], wish: ['Wishlist','#7aa7ff']};
+const STATUS = {playing: ['Playing','var(--playing)'], backlog: ['Backlog','var(--backlog)'], completed: ['Completed','var(--completed)'], wish: ['Wishlist','var(--wish)']};
 const GROUPS = [['playing','Currently playing','Pick up where you left off.'], ['backlog','Backlog','Waiting for their turn.'], ['completed','Completed','Finished and done.']];
 const ICONS = {rows:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};
 const extraOf = g => EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '';
@@ -593,12 +648,14 @@ function drawStats(){
   const chart = (name, keys, of, list = pool) => {
     const rows = keys.map(k => [k, list.filter(g => [of(g)].flat().includes(k)).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
     if (!rows.length) return [];
-    return [el('h2', 'label', name), ...rows.flatMap(([k, n]) => {
+    const box = el('div');
+    box.append(el('h2', 'label', name), ...rows.flatMap(([k, n]) => {
       const line = el('div', 'stat'), track = el('div', 'track'), fill = el('i');
       line.append(el('span', '', k), el('span', '', n));
       fill.style.width = Math.round(n / rows[0][1] * 100) + '%'; track.append(fill);
       return [line, track];
-    })];
+    }));
+    return [box];
   };
   $('charts').replaceChildren(...chart('By platform', PLATS, g => g.platform), ...chart('By PC store', stores, g => g.platform === 'PC' ? g.extra : ''),
     ...chart('Top genres', genres, genresOf, unique.map(x => x.face)));
@@ -697,6 +754,12 @@ function lookup(){
   }, 500);
 }
 
+// ---- settings ----
+function drawSettings(){
+  for (const [id, box] of [['view', 'setView'], ['theme', 'setTheme']])
+    chips($(box), LOOKS[id], look[id], v => { look[id] = v; try { localStorage.setItem(id, v); } catch (e) {} applyLook(); drawSettings(); });
+}
+
 // ---- screens ----
 const current = () => stack[stack.length - 1] || tab;
 function render(){
@@ -707,6 +770,7 @@ function render(){
   if (screen === 'wishlist') drawWishlist();
   if (screen === 'stats') drawStats();
   if (screen === 'detail') drawDetail();
+  if (screen === 'settings') drawSettings();
   $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && games.some(g => g.image));
   $('priceCredit').hidden = !['wishlist','stats','detail'].includes(screen) || !pricesOn || !priceTime;
   const gg = el('a', '', 'GG.deals'); gg.href = 'https://gg.deals/'; gg.target = '_blank'; gg.rel = 'noopener';
