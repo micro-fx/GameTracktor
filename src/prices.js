@@ -82,7 +82,7 @@ export async function findExtras(env, id) {
 
 async function read(db, user) {
   const [games, prices, links, extras] = (await db.batch([
-    db.prepare('SELECT id, name, list, platform, extra, info FROM games WHERE user = ?').bind(user),
+    db.prepare(`SELECT id, name, list, platform, extra, info FROM games WHERE user = ? AND list != 'pass'`).bind(user),
     db.prepare('SELECT slug, data, at FROM prices'),
     db.prepare('SELECT game, spot, slug, start FROM price_links WHERE user = ?').bind(user),
     db.prepare('SELECT igdb, names FROM price_extras')])).map(r => r.results);

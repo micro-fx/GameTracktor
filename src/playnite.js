@@ -47,14 +47,18 @@ export async function receive(request, env) {
 
 async function merge(db, user, sent, out) {
   const old = new Map((await db.prepare('SELECT id, name, platform, extra, status, minutes, state, game FROM sync_items WHERE user = ?').bind(user).all()).results.map(r => [r.id, r]));
-  const {results: owned} = await db.prepare(`SELECT id, name, platform, extra FROM games WHERE user = ? AND list = 'owned'`).bind(user).all();
+  const {results: owned} = await db.prepare(`SELECT id, name, list, platform, extra FROM games WHERE user = ? AND list IN ('owned', 'pass')`).bind(user).all();
   const linked = new Set([...old.values()].map(r => r.game).filter(Boolean)), free = new Map();
-  for (const g of owned) if (!linked.has(g.id)) { const k = g.platform + norm(g.name); free.set(k, [...free.get(k) || [], g]); }
+  const put = g => { const k = g.platform + norm(g.name); free.set(k, [...free.get(k) || [], g]); };
+  // A Game Pass game is one entry for Xbox and PC, where Playnite calls its store Xbox.
+  for (const g of owned) if (!linked.has(g.id)) { if (g.list === 'pass') { put({...g, platform: 'PC', extra: 'Xbox'}); put({...g, platform: 'Xbox', extra: ''}); } else put(g); }
   // A game you had already typed in yourself, on the same platform and store, is linked instead of suggested.
   const mine = g => {
-    const list = free.get(g.platform + norm(g.name)) || [];
+    const list = (free.get(g.platform + norm(g.name)) || []).filter(x => !linked.has(x.id));
     const n = [list.findIndex(x => x.extra === g.extra), list.findIndex(x => !x.extra || !g.extra)].find(i => i >= 0) ?? -1;
-    return n < 0 ? '' : list.splice(n, 1)[0].id;
+    if (n < 0) return '';
+    linked.add(list[n].id);
+    return list[n].id;
   };
   const rows = [], times = [];
   let fresh = 0;

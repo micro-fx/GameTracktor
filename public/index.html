@@ -72,6 +72,28 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .empty{text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:14px;margin-top:18px}
 /* library + wishlist */
 .group{display:flex;gap:10px;margin:22px 0 6px}
+/* With Game Pass on, the count also picks which games are shown. The tap area is larger than it looks. */
+#libCount{position:relative;display:flex;align-items:center;gap:6px}
+#libCount:disabled{opacity:1;cursor:default}
+#libCount:enabled::after{content:'';position:absolute;inset:-8px 0}
+#libCount b{font-weight:600;color:var(--text)}
+#libCount svg{width:14px;height:14px;rotate:90deg}
+#passNote{margin:16px 0 0;text-align:center}
+.choose{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;margin-top:8px;font-size:16px;font-weight:500}
+.choose span{position:relative;flex:0 1 190px}
+.choose select{appearance:none;width:100%;height:44px;padding:0 38px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);font:inherit;font-size:16px}
+.choose select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.choose option{background:var(--card);color:var(--text)}
+.choose svg{position:absolute;right:12px;top:13px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card));color:var(--text)}
+#passMore{width:100%;margin-top:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;font-size:16px;font-weight:500;cursor:pointer}
+.switch input{appearance:none;flex:none;position:relative;width:52px;height:30px;margin:0;border-radius:15px;background:var(--track);cursor:pointer;transition:background .15s}
+.switch input::before{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::before{translate:22px}
+.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.switch input:disabled{opacity:.5}
 .group i{width:3px;border-radius:2px;background:var(--c)}
 .group h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .group small{display:block;font-size:13px;color:var(--dim)}
@@ -110,6 +132,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .copy span{flex:1;min-width:0;font-size:14px}
 .copy .btn{height:36px;padding:0 12px;font-size:13px}
 #dAdd{width:100%}
+#dRelease,#pMeta{white-space:pre-line}
 #dRelease{color:var(--muted);text-transform:none;font-weight:500}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tags span{background:var(--field);border-radius:10px;padding:8px 12px;font-size:13px}
@@ -358,7 +381,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 .desktop .wrap .filter{flex:1}
 .desktop #qBar{bottom:0}
 .desktop #sections,.desktop #wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));column-gap:36px;margin-top:12px}
-.desktop #sections>:is(.group,.grid,.empty),.desktop #wishes>:is(.grid,.empty){grid-column:1/-1}
+.desktop #sections>:is(.group,.grid,.empty,#passMore),.desktop #wishes>:is(.grid,.empty){grid-column:1/-1}
 .desktop .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
 .desktop .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));column-gap:44px;align-items:start}
 .desktop #tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -493,12 +516,13 @@ addEventListener('resize', applyLook);
 <p id="note" role="status" hidden></p>
 
 <section id="library">
-  <div class="head"><h1>Library</h1><span class="pill" id="libCount"></span></div>
+  <div class="head"><h1>Library</h1><button type="button" class="pill" id="libCount" aria-haspopup="dialog"></button></div>
   <button type="button" id="news" hidden><span></span><b>Review</b></button>
   <div class="row"><input id="search" class="input" type="search" placeholder="Search games..." aria-label="Search games" autocomplete="off"><button id="viewToggle"></button></div>
   <div class="row wrap"><button type="button" class="filter" id="fStatus" aria-haspopup="dialog"></button><button type="button" class="filter" id="fPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="fSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="fFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="fGenre" aria-haspopup="dialog"></button></div>
   <div class="ends"><button type="button" class="sort" id="fClear" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear filters</button><button type="button" class="sort" id="libSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button></div>
   <div id="sections"></div>
+  <p class="hint" id="passNote" hidden></p>
 </section>
 
 <section id="wishlist" hidden>
@@ -539,7 +563,7 @@ addEventListener('resize', applyLook);
   <div class="hero"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><b id="dStatus"></b><b id="dRelease"></b><span id="dScore"><b></b>Critics</span></div></div>
   <div class="watch"><a class="btn main" id="dTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a><a class="btn" id="dPlay" target="_blank" rel="noopener">Gameplay</a></div>
   <h2 class="label">Status</h2><div class="chips two" id="dChips"></div>
-  <h2 class="label">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
+  <h2 class="label" id="dCopiesLabel">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
   </div><div>
   <div id="dPrices"></div>
   <h2 class="label" id="dAboutLabel">About</h2><p id="dAbout"></p>
@@ -585,6 +609,13 @@ addEventListener('resize', applyLook);
     <div class="menu"><a id="signout" href="/cdn-cgi/access/logout">Sign out</a></div>
   </div></details>
   <details class="card fold" id="setPlaynite"><summary><i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.700L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.700L3 16M3 21v-5h5"/></svg></i><span><strong>Playnite</strong><small id="sumPlaynite"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div id="playnite"></div></details>
+  <details class="card fold" id="setPass"><summary><i><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v3a3 3 0 0 1-5.500 1.700L15 15H9l-1.500 1.700A3 3 0 0 1 2 15v-3a5 5 0 0 1 5-5zM7 10v3M5.500 11.500h3M16 11.500h.01"/></svg></i><span><strong>Game Pass</strong><small id="sumPass"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
+    <label class="switch"><span>I have Xbox Game Pass</span><input type="checkbox" role="switch" id="passOn"></label>
+    <div id="passSet"><label class="choose">Your plan<span><select id="passPlan"></select><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></label>
+    <div id="passPlayField"><h2 class="label">Where you play</h2><div class="chips" id="passPlay"></div></div>
+    <button type="button" class="btn main" id="passGo" style="width:100%;margin-top:16px"></button></div>
+    <p class="hint" id="passHint"></p>
+  </div></details>
   <details class="card fold" id="setBackup"><summary><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg></i><span><strong>Backup</strong><small>Save or restore your games</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
     <div class="menu"><button type="button" id="export">Save backup</button><button type="button" id="import">Restore backup</button></div>
     <p id="msg" class="hint" role="status"></p>
@@ -630,6 +661,7 @@ addEventListener('resize', applyLook);
   <h2 class="label">Platform</h2><div class="chips" id="xPlat"></div>
   <div id="xExtraField"><h2 class="label" id="xExtraLabel"></h2><div class="chips" id="xExtra"></div></div>
   <h2 class="label">Format</h2><div class="chips" id="xForm"></div>
+  <div id="xHaveField"><h2 class="label">How you have it</h2><div class="chips" id="xHave"></div></div>
   <div id="xStatusField"><h2 class="label">Status</h2><div class="chips" id="xStatus"></div></div>
   <div class="actions"><button type="button" class="btn main" id="fixDone">Done</button></div>
 </div></div>
@@ -652,19 +684,20 @@ addEventListener('resize', applyLook);
 const $ = id => document.getElementById(id);
 const PLATS = ['PC','PS5','PS4','Xbox','Switch'], FORMS = ['Physical','Digital'];
 const EXTRAS = {PC: ['Steam','Xbox','GOG','Epic','Ubisoft','EA','Battle.net','Cracked','Other'], Switch: ['Switch 1','Switch 2']};
-const STATUS = {playing: ['Playing','var(--playing)'], backlog: ['Backlog','var(--backlog)'], completed: ['Completed','var(--completed)'], wish: ['Wishlist','var(--wish)']};
+const STATUS = {playing: ['Playing','var(--playing)'], backlog: ['Backlog','var(--backlog)'], completed: ['Completed','var(--completed)'], wish: ['Wishlist','var(--wish)'], pass: ['Not started','var(--dim)']};
 const GROUPS = [['playing','Currently playing','Pick up where you left off.'], ['backlog','Backlog','Waiting for their turn.'], ['completed','Completed','Finished and done.']];
 const ICONS = {rows:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};
 const extraOf = g => EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '';
 const statusOf = g => g.list === 'wish' ? 'wish' : STATUS[g.status] && g.status !== 'wish' ? g.status : 'backlog';
 // "Phantom" is shown as "Phantom Edition"; "Ultimate Pack" stays as it is.
 const editionOf = g => !g.edition ? '' : /\b(edition|pack|bundle|version|cut|collection)$/i.test(g.edition) ? g.edition : g.edition + ' Edition';
-const meta = g => [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), editionOf(g), g.format].filter(Boolean).join(' · ');
+const meta = g => g.list === 'pass' ? [...(g.spots || [g.platform]), 'Game Pass'].join(' · ') : [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), editionOf(g), g.format].filter(Boolean).join(' · ');
 const isUrl = u => typeof u === 'string' && u.startsWith('https://');
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 let games = [], store = null, loaded = false, busy = false, generation = 0, email = '';
+let libView = 'owned';                    // Library: 'owned', 'pass' (Game Pass) or 'both'
 let tab = 'library', stack = [];          // stack: screens opened on top of a tab
 let cur = '', draft = null, sure = false;
 let layout = 'rows';
@@ -837,6 +870,111 @@ async function loadGamePrices(id){
   } catch (e) {}
 }
 
+// ---- Game Pass ----
+// From the server: {on, plan, play, ready, tag, games}. A game is {ids, name, image, genres, released, spots, soon, ends}.
+// Games you gave a status are saved rows with list 'pass'. The rest exist only on this page and have status 'pass'.
+const PASS_KEY = 'pass-cache', PLANS = {essential: 'Essential', premium: 'Premium', ultimate: 'Ultimate', pc: 'PC Game Pass'};
+let pass = {on: false, plan: 'ultimate', play: ['Xbox', 'PC'], ready: false, tag: '', games: []}, passState = '', passBuilding = false, passLimit = 60;
+const passInfo = {};                       // details looked up for games that aren't saved, by id
+// The same rule as in src/gamepass.js: "Diablo® IV PC" and "Diablo IV: Deluxe Edition" are one game.
+const PASS_TAGS = /[\s:–-]*(\((game preview|pc|windows( 10)?|xbox one|xbox series x\|s)\)|\b(for )?(windows( 10)?( edition)?( \+ launcher)?|xbox)|\b(for )?pc( edition)?|\bconsole( edition)?|\bxbox one( version| edition)?|\bxbox series x\|s|\bcross-gen (bundle|edition)|\b(digital )?standard( edition)?)$/i;
+const passNames = new Map();
+function passKey(name){
+  if (passNames.has(name)) return passNames.get(name);
+  let t = name.replace(/[™®©]/g, '').replace(/\s+/g, ' ').trim();
+  for (let was = ''; was !== t;) { was = t; t = t.replace(PASS_TAGS, '').trim() || was; }
+  const k = norm(t.replace(/[\s:–(-]+(goty|game of the year|((digital )?deluxe|ultimate|gold|premium|complete|goty|game of the year|special|anniversary|legacy|elite|celebration|juggernaut|voidheart|marching fire|ea play|year \d|20\d\d) edition\)?)$/i, ''));
+  passNames.set(name, k);
+  return k;
+}
+let passKeys = new Map(), passIds = new Map(), passSeen = [], passList = [];
+function takePass(data){
+  pass = {...data, games: data.games || pass.games};
+  passKeys = new Map(pass.games.map(p => [passKey(p.name), p]));
+  passIds = new Map(pass.games.flatMap(p => p.ids.map(id => ['gp-' + id, p])));
+  passSeen = []; passState = '';
+  if (!pass.on) libView = 'owned';
+  try { localStorage.setItem(PASS_KEY, JSON.stringify(pass)); } catch (e) {}
+  if (current() !== 'form') render();
+}
+// The Game Pass entry for one of your games, if there is one.
+const passFor = g => pass.on ? g.list === 'pass' && passIds.get(g.id) || passKeys.get(passKey(g.name)) : undefined;
+// Every game to show under Game Pass. Games you own are left out; they get a badge instead.
+function passGames(){
+  if (!pass.on) return [];
+  if (passSeen[0] === games && passSeen[1] === pass) return passList;
+  const rows = games.filter(g => g.list === 'pass'), owned = new Set(games.filter(g => g.list === 'owned').map(g => passKey(g.name))), used = new Set();
+  passList = rows.flatMap(g => {
+    const p = passFor(g);
+    if (p) { used.add(p); return [{...g, spots: p.spots, soon: p.soon, ends: p.ends}]; }
+    // It has left Game Pass. Kept when you played it, and while the list isn't there to compare with.
+    return !pass.ready ? [g] : g.status !== 'backlog' || g.minutes ? [{...g, left: true}] : [];
+  });
+  passList.push(...pass.games.filter(p => !used.has(p) && !owned.has(passKey(p.name))).map(p => {
+    const id = 'gp-' + p.ids[0], more = passInfo[id];
+    return {id, name: p.name, list: 'pass', status: 'pass', platform: p.spots[0], extra: p.spots[0] === 'PC' ? 'Xbox' : '', format: 'Digital', edition: '', minutes: 0, image: p.image,
+      genre: more?.genre || p.genres[0] || '', about: more?.about || '', info: more?.info || {released: p.released, date: '', genres: p.genres, tags: []}, spots: p.spots, soon: p.soon, ends: p.ends};
+  }));
+  passSeen = [games, pass];
+  return passList;
+}
+const gameOf = id => { const g = games.find(x => x.id === id); return g && g.list !== 'pass' ? g : passGames().find(x => x.id === id) || g; };
+const isNew = g => g.list === 'pass' && !games.some(x => x.id === g.id);       // not saved yet
+const ownedInPass = () => new Set(games.filter(g => g.list === 'owned').map(passFor).filter(Boolean)).size;
+const badgeOf = x => { const g = x.face, text = g.left ? 'Left Game Pass' : g.soon ? 'Leaving soon' : g.list !== 'pass' && x.copies.some(passFor) ? 'On Game Pass' : ''; return text ? [el('span', g.left || g.soon ? 'badge leaving' : 'badge', text)] : []; };
+// Description, trailer and score for a game that isn't saved.
+async function lookPass(g){
+  if (!store || passInfo[g.id]) return;
+  passInfo[g.id] = {};
+  try {
+    const hit = (await search(g.name)).find(m => norm(m.name) === norm(g.name));
+    if (!hit) return;
+    passInfo[g.id] = await details(hit.rid);
+    passSeen = [];
+    if (current() === 'detail' && cur === g.id) render();
+  } catch (e) { delete passInfo[g.id]; }
+}
+async function loadPass(){
+  try { takePass(await api('gamepass?have=' + encodeURIComponent(pass.tag || ''))); buildPass(); } catch (e) {}
+}
+// The very first list takes a few steps. After that the server keeps it up to date.
+async function buildPass(){
+  if (passBuilding) return;
+  passBuilding = true;
+  try { for (let n = 0; pass.on && !pass.ready && n < 20; n++) takePass(await api('gamepass', 'POST', {build: true})); if (pass.on && !pass.ready) throw 0; }
+  catch (e) { passState = 'Couldn’t get the Game Pass list. It’s tried again when you open the app.'; }
+  passBuilding = false;
+  if (current() === 'settings') drawPass();
+}
+async function setPass(change){
+  const old = pass, next = {on: pass.on, plan: pass.plan, play: pass.play, ...change};
+  pass = {...pass, ...next}; passState = 'Saving…'; drawPass();      // show the choice straight away
+  try { takePass(await api('gamepass', 'POST', next)); buildPass(); }
+  catch (e) { pass = old; passState = 'Couldn’t save that change. Please try again.'; drawPass(); }
+}
+function drawPass(){
+  const saving = passState === 'Saving…', n = pass.games.length;
+  $('passOn').checked = pass.on; $('passOn').disabled = !store || saving;
+  $('passSet').hidden = !pass.on;
+  $('sumPass').textContent = !pass.on ? 'Off' : PLANS[pass.plan] + (pass.ready ? ' · ' + count(n) : '');
+  $('passPlan').value = pass.plan; $('passPlan').disabled = !store || saving;
+  $('passPlayField').hidden = pass.plan === 'pc';
+  $('passPlay').replaceChildren(...['Xbox', 'PC'].map(v => {
+    const b = el('button', '', v), on = pass.play.includes(v); b.type = 'button'; b.setAttribute('aria-pressed', on);
+    // At least one stays on.
+    b.onclick = () => { const play = on ? pass.play.filter(x => x !== v) : [...pass.play, v]; if (play.length) setPass({play}); };
+    return b;
+  }));
+  $('passSet').querySelectorAll('.chips button').forEach(b => b.disabled = !store || saving);
+  $('passGo').hidden = !pass.ready || !n; $('passGo').textContent = 'Show Game Pass games';
+  $('passHint').textContent = passState || (!pass.on ? 'Adds the games in your plan to the Library, apart from the ones you own.'
+    : !pass.ready ? 'Getting the Game Pass list…' : 'They don’t count in your Stats, prices or Library value. The list updates every day.');
+}
+$('passPlan').append(...Object.entries(PLANS).map(([v, label]) => { const o = el('option', '', label); o.value = v; return o; }));
+$('passPlan').onchange = () => setPass({plan: $('passPlan').value});
+$('passOn').onchange = () => setPass({on: $('passOn').checked});
+$('passGo').onclick = () => { clearLibrary(); libView = 'pass'; home('library'); };
+
 // ---- Playnite ----
 // The add-on on the PC sends games in; they wait here until you add or skip them.
 // sync: {connected, last, left, items}. An item is a game with minutes played and skipped: true or false.
@@ -899,6 +1037,9 @@ const wishOf = i => twins(i).find(g => g.list === 'wish' && g.platform === i.pla
 // Copies share one status, so a game you already own keeps the one it has.
 const ownedTwin = i => twins(i).find(g => g.list === 'owned');
 const newStatus = i => { const g = ownedTwin(i); return g ? grouped([g])[0].status : i.status; };
+// A game from the Xbox store that is on Game Pass is taken as a Game Pass game, unless you say you own it.
+const maybePass = i => i.platform === 'Xbox' && i.format === 'Digital' || i.platform === 'PC' && extraOf(i) === 'Xbox' ? passFor(i) : undefined;
+const listOf = i => maybePass(i) && i.list !== 'owned' ? 'pass' : 'owned';
 const storeOf = i => i.platform === 'PC' ? extraOf(i) || 'Other' : i.platform;
 const shownItems = () => {
   const q = $('qSearch').value.trim().toLowerCase();
@@ -927,7 +1068,8 @@ function drawReview(){
     const own = twins(i).filter(g => g.list === 'owned');
     words.append(el('strong', '', i.name), el('small', '', meta(i) + '\n' + [STATUS[newStatus(i)][0], playtime(i.minutes) || 'Not played'].join(' · ')));
     if (own.length) words.append(el('u', '', 'You also have it on ' + own.map(g => g.platform === 'PC' ? extraOf(g) || 'PC' : g.platform).join(', ')));
-    if (wishOf(i)) words.append(el('u', '', 'On your Wishlist, moves to Library'));
+    if (listOf(i) === 'pass') words.append(el('u', '', 'On Game Pass, so it won’t count as owned'));
+    else if (wishOf(i)) words.append(el('u', '', 'On your Wishlist, moves to Library'));
     if (!showSkipped) {
       const box = el('input'); box.type = 'checkbox'; box.checked = !unticked.has(i.id);
       box.onchange = () => { box.checked ? unticked.delete(i.id) : unticked.add(i.id); drawTicks(); };
@@ -958,6 +1100,8 @@ function drawFix(){
   $('xExtraField').hidden = !extras;
   if (extras) { $('xExtraLabel').textContent = i.platform === 'PC' ? 'Store' : 'Console'; chips($('xExtra'), same(extras), i.extra, v => set('extra', v)); }
   chips($('xForm'), same(FORMS), i.format, v => set('format', v));
+  $('xHaveField').hidden = !maybePass(i);
+  chips($('xHave'), [['pass', 'Game Pass'], ['owned', 'I own it']], listOf(i), v => set('list', v));
   $('xStatusField').hidden = !!ownedTwin(i);
   chips($('xStatus'), ['playing','backlog','completed'].map(k => [k, STATUS[k][0]]), i.status, v => set('status', v));
 }
@@ -968,7 +1112,7 @@ $('qSkipped').onclick = () => { showSkipped = !showSkipped; filters.qStore = [];
 async function decide(what){
   const shown = shownItems(), picked = shown.filter(i => !unticked.has(i.id));
   $('qAdd').disabled = $('qSkip').disabled = true;
-  const ok = await sendSync('POST', {[what]: what === 'add' ? picked.map(i => ({...i, status: newStatus(i)})) : picked.map(i => i.id)});
+  const ok = await sendSync('POST', {[what]: what === 'add' ? picked.map(i => ({...i, status: newStatus(i), list: listOf(i)})) : picked.map(i => i.id)});
   if (ok) for (const i of shown) unticked.delete(i.id);      // what you left out is ticked next, ready to skip
   if (ok && what === 'add') { generation++; await load(); }
   if (ok && !sync.items.length && current() === 'review') { history.back(); return; }
@@ -1004,7 +1148,7 @@ function grouped(rows){
   }).sort((a, b) => byName(a.face, b.face));
 }
 // The status shared by the copies already in the library, or backlog when there are none.
-const ownedStatus = g => grouped(copiesOf({...g, list: 'owned'}))[0]?.status || 'backlog';
+const ownedStatus = (g, other = 'backlog') => grouped(copiesOf({...g, list: 'owned'}))[0]?.status || other;
 const metas = x => x.copies.map(meta).join('\n');
 const released = g => !!g.info?.released && g.info.released * 1000 <= Date.now();
 function releaseText(g){
@@ -1020,6 +1164,7 @@ function item(x, bar){
   words.append(el('strong', '', x.face.name), el('small', '', metas(x)));
   if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)), ...costText(x));
   if (bar && sorts.libSort === 'played' && playedOf(x)) words.append(el('small', '', playtime(playedOf(x))));
+  words.append(...badgeOf(x));
   if (bar) { words.append(el('em', '', label)); b.append(el('span', 'bar')); }
   b.append(art(x.face), words);
   b.onclick = () => openDetail(x.face.id);
@@ -1029,6 +1174,7 @@ function tile(x){
   const b = el('button', 'tile');
   b.append(art(x.face), el('strong', '', x.face.name), el('small', '', metas(x)));
   if (x.status === 'wish') b.append(el('u', '', releaseText(x.face)), ...costText(x));
+  b.append(...badgeOf(x));
   b.onclick = () => openDetail(x.face.id);
   return b;
 }
@@ -1067,40 +1213,63 @@ const LIB_FILTERS = ['fStatus','fPlatform','fSource','fFormat','fGenre'];
 function clearLibrary(){ for (const id of LIB_FILTERS) filters[id] = []; $('search').value = ''; }
 // Opens the Library from Stats, on top of it so Back returns. Keeps the Stats filters and adds the tapped one.
 function showGames(id, value){
-  clearLibrary();
+  clearLibrary(); libView = 'owned';      // Stats never counts Game Pass games
   Object.assign(filters, {fPlatform: [...filters.sPlatform], fSource: [...filters.sStore], fGenre: [...filters.sGenre]});
   if (id) filters[id] = [value];
   open('library');
 }
 
+const VIEWS = {owned: 'Owned', pass: 'Game Pass', both: 'All'};
+function openView(){
+  $('pickTitle').textContent = 'Show';
+  $('pickList').replaceChildren(...[['owned', 'Games I own'], ['pass', 'Game Pass'], ['both', 'All games']].map(([v, label]) => {
+    const row = el('label'), dot = el('input'); dot.type = 'radio'; dot.name = 'view'; dot.checked = libView === v;
+    dot.onchange = () => { libView = v; passLimit = 60; render(); };
+    row.append(dot, label);
+    return row;
+  }));
+  showPicker(false);
+}
 function drawLibrary(){
   drawNews();
-  const owned = games.filter(g => g.list === 'owned');
-  options('fStatus', 'Status', GROUPS.map(x => [x[0], STATUS[x[0]][0]]));
-  options('fPlatform', 'Platform', same(PLATS));
-  options('fSource', 'Source', sources(owned));
-  options('fFormat', 'Format', same(FORMS));
-  options('fGenre', 'Genre', same([...new Set(owned.flatMap(genresOf))].sort()));
+  const owned = libView === 'pass' ? [] : games.filter(g => g.list === 'owned'), passed = libView === 'owned' ? [] : passGames(), only = libView === 'pass';
+  options('fStatus', 'Status', [...GROUPS.map(x => x[0]), ...(passed.length ? ['pass'] : [])].map(k => [k, STATUS[k][0]]));
+  options('fPlatform', 'Platform', same(only ? pass.play : PLATS));
+  // Every Game Pass game is digital and from Xbox.
+  options('fSource', 'Source', only ? [] : sources([...owned, ...passed]));
+  options('fFormat', 'Format', only ? [] : same(FORMS));
+  $('fSource').hidden = $('fFormat').hidden = only;
+  options('fGenre', 'Genre', same([...new Set([...owned, ...passed].flatMap(genresOf))].sort()));
   toggle('viewToggle', layout);
   const q = $('search').value.trim().toLowerCase();
-  const copies = owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && is('fFormat', g.format)
-    && (!filters.fGenre.length || genresOf(g).some(x => filters.fGenre.includes(x))) && g.name.toLowerCase().includes(q));
-  const shown = sorted('libSort', grouped(copies).filter(x => is('fStatus', x.status)));
+  const fits = g => is('fFormat', g.format) && (!filters.fGenre.length || genresOf(g).some(x => filters.fGenre.includes(x))) && g.name.toLowerCase().includes(q);
+  const copies = owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && fits(g));
+  const extra = passed.filter(g => { const at = g.spots || [g.platform]; return at.some(s => is('fPlatform', s)) && (!filters.fSource.length || at.includes('PC') && is('fSource', 'Xbox')) && fits(g); })
+    .map(g => ({face: g, copies: [g], status: statusOf(g)}));
+  const shown = sorted('libSort', [...grouped(copies), ...extra].filter(x => is('fStatus', x.status)).sort((a, b) => byName(a.face, b.face)));
   // While filtered, count what is listed. Stats counts copies, so show those too when they differ.
-  const narrowed = !!q || LIB_FILTERS.some(id => filters[id].length), keys = new Set(shown.map(x => keyOf(x.face))), n = copies.filter(g => keys.has(keyOf(g))).length;
-  $('libCount').textContent = count(shown.length) + (narrowed && n !== shown.length ? ' · ' + n + ' copies' : '');
+  const narrowed = !!q || LIB_FILTERS.some(id => filters[id].length), keys = new Set(shown.map(x => keyOf(x.face))), n = [...copies, ...extra.map(x => x.face)].filter(g => keys.has(keyOf(g))).length;
+  const total = count(shown.length) + (narrowed && n !== shown.length ? ' · ' + n + ' copies' : '');
+  $('libCount').replaceChildren(...(pass.on ? [el('b', '', VIEWS[libView]), total, icon('chev')] : [total]));
+  $('libCount').disabled = !pass.on;
   $('fClear').hidden = !narrowed;
-  $('sections').replaceChildren(...GROUPS.flatMap(([key, name, sub]) => {
-    const list = shown.filter(x => x.status === key);
+  const mine = only && pass.ready && !narrowed ? ownedInPass() : 0;
+  $('passNote').hidden = !mine; $('passNote').textContent = mine + (mine === 1 ? ' more is' : ' more are') + ' already in your own games.';
+  const groups = GROUPS.map(([key, name, sub]) => [key, name, sub, shown.filter(x => x.status === key)]), rest = shown.filter(x => x.status === 'pass');
+  groups.push(['pass', 'Leaving soon', 'Play these before they leave Game Pass.', rest.filter(x => x.face.soon)], ['pass', 'More on Game Pass', 'Included with your plan.', rest.filter(x => !x.face.soon)]);
+  $('sections').replaceChildren(...groups.flatMap(([key, name, sub, list], at) => {
     if (!list.length) return [];
-    const head = el('div', 'group'), words = el('div');
+    const head = el('div', 'group'), words = el('div'), hidden = at === 4 ? list.length - passLimit : 0;
+    if (hidden > 0) list = list.slice(0, passLimit);      // hundreds of games, so a part at a time
     head.style.setProperty('--c', STATUS[key][1]);
     words.append(el('h2', '', name), el('small', '', sub));
     head.append(el('i'), words);
-    if (layout === 'grid') { const grid = el('div', 'grid'); grid.append(...list.map(tile)); return [head, grid]; }
-    return [head, ...list.map(x => { const row = el('div', 'line-item'); row.style.setProperty('--c', STATUS[key][1]); row.append(item(x, true)); return row; })];
+    const more = hidden > 0 ? [el('button', 'btn', 'Show more (' + hidden + ')')] : [];
+    for (const b of more) { b.id = 'passMore'; b.onclick = () => { passLimit += 120; drawLibrary(); }; }
+    if (layout === 'grid') { const grid = el('div', 'grid'); grid.append(...list.map(tile)); return [head, grid, ...more]; }
+    return [head, ...list.map(x => { const row = el('div', 'line-item'); row.style.setProperty('--c', STATUS[key][1]); row.append(item(x, true)); return row; }), ...more];
   }));
-  if (!shown.length && loaded) $('sections').append(el('p', 'empty', owned.length ? 'No games match these filters.' : 'No games yet. Tap + to add your first one.'));
+  if (!shown.length && loaded) $('sections').append(el('p', 'empty', only && !pass.ready ? passState || 'Getting the Game Pass list…' : owned.length || passed.length ? 'No games match these filters.' : 'No games yet. Tap + to add your first one.'));
 }
 
 function drawWishlist(){
@@ -1206,7 +1375,7 @@ function makers(redraw){
 }
 const where = p => { const s = el('small', 'where'); s.append(logo(makerOf(p.spot)), p.spot + (p.low ? ' · Lowest ever' : '')); return s; };
 async function loadDiscover(){ try { found = await api('discover'); } catch (e) { found = found || false; } if (['discover','more','peek'].includes(current())) render(); }
-const saved = d => games.filter(g => g.info?.igdb === d.id || norm(g.name) === norm(d.name));
+const saved = d => games.filter(g => g.list !== 'pass' && (g.info?.igdb === d.id || norm(g.name) === norm(d.name)));
 const dayOf = d => d.date || new Date(d.released * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
 const isOut = d => !d.date && d.released * 1000 <= Date.now();
 const outText = d => (isOut(d) ? 'Out ' : 'Coming ') + dayOf(d);
@@ -1354,7 +1523,7 @@ function drawMore(){
 function drawPeek(){
   const d = found?.games[peeked]; if (!d) return;
   const a = art(d), mine = saved(d); a.id = 'pArt'; $('pArt').replaceWith(a);
-  $('pName').textContent = d.name; $('pMeta').textContent = d.spots.join(' · '); $('pRelease').textContent = outText(d);
+  $('pName').textContent = d.name; $('pMeta').textContent = d.spots.join(' · ') + (passFor(d) ? '\nOn Game Pass' : ''); $('pRelease').textContent = outText(d);
   $('pWant').textContent = mine.length ? 'In your ' + (mine.some(g => g.list === 'owned') ? 'Library' : 'Wishlist') : 'Add to Wishlist';
   $('pWant').onclick = () => mine.length ? openDetail(mine[0].id) : want(d);
   $('pWant').disabled = $('pOwn').disabled = !store; $('pOwn').hidden = !!mine.length;
@@ -1372,14 +1541,26 @@ $('mBack').onclick = $('pBack').onclick = () => history.back();
 
 // ---- details ----
 function drawDetail(){
-  const g = games.find(x => x.id === cur);
+  const g = gameOf(cur);
   if (!g) return;
   const a = art(g); a.id = 'dArt'; $('dArt').replaceWith(a);
-  const x = grouped([g])[0], many = x.copies.length > 1, wished = g.list === 'wish';
+  const onPass = g.list === 'pass', x = onPass ? {face: g, copies: [g], status: statusOf(g)} : grouped([g])[0], many = x.copies.length > 1, wished = g.list === 'wish';
   $('dName').textContent = g.name; $('dMeta').textContent = many ? x.copies.length + ' copies' : meta(g); $('dStatus').textContent = STATUS[x.status][0]; $('detail').style.setProperty('--now', STATUS[x.status][1]);
-  $('dRelease').hidden = !wished; $('dRelease').textContent = releaseText(g);
-  chips($('dChips'), ['playing','completed','backlog','wish'].map(k => [k, STATUS[k][0]]), x.status, async v => {
+  const leaves = g.left ? 'Left Game Pass' : g.soon ? 'Leaves Game Pass ' + (g.ends ? new Date(g.ends * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : 'soon') : '';
+  const badge = !onPass && x.copies.some(passFor) ? 'On Game Pass' : '';
+  $('dRelease').hidden = !wished && !leaves && !badge; $('dRelease').textContent = leaves || [wished && releaseText(g), badge].filter(Boolean).join('\n');
+  chips($('dChips'), ['playing','completed','backlog', onPass ? 'pass' : 'wish'].map(k => [k, STATUS[k][0]]), x.status, async v => {
     if (v === x.status) return;
+    if (onPass) {
+      // Only games with a status are saved; "Not started" forgets it again.
+      if (v !== 'pass') await write(g.id, {...g, status: v});
+      else {
+        const p = passFor(g);
+        cur = p ? 'gp-' + p.ids[0] : '';
+        if (!await write(g.id, null)) cur = g.id; else if (!p) history.back();
+      }
+      return;
+    }
     for (const c of x.copies) if (!await write(c.id, {...c, list: v === 'wish' ? 'wish' : 'owned', status: v === 'wish' ? 'backlog' : v})) break;
   });
   const action = (label, run) => { const b = el('button', 'btn', label); b.disabled = !store; b.onclick = run; return b; };
@@ -1388,16 +1569,19 @@ function drawDetail(){
     const about = el('span', '', meta(c)); if (c.minutes) about.append(el('small', '', playtime(c.minutes)));
     row.append(about);
     if (wished && many) row.append(action('Bought it', () => { cur = c.id; openForm(c, true); }));
+    if (onPass) { row.append(action('I bought it', () => openForm(g, true))); return row; }
+    if (g.list === 'owned' && maybePass(c)) row.append(action('Move to Game Pass', () => { cur = c.id; write(c.id, {...c, list: 'pass', status: x.status, info: {...c.info, group: '', solo: false}}); }));
     row.append(action('Edit', () => { cur = c.id; openForm(c); }));
     if (many) row.append(action('Separate', () => write(c.id, {...c, info: {...c.info, group: '', solo: true}})));
     else if (c.info?.solo && c.info.igdb && games.some(o => o.id !== c.id && keyOf(o) === c.list + ':i' + c.info.igdb))
       row.append(action('Combine', () => write(c.id, {...c, info: {...c.info, solo: false}})));
     return row;
   }));
-  drawPrices(g, x);
+  if (onPass) $('dPrices').replaceChildren(); else drawPrices(g, x);
+  $('dCopiesLabel').textContent = onPass ? 'Your copy' : 'Copies'; $('dAdd').hidden = onPass;
   $('dChips').querySelectorAll('button').forEach(b => b.disabled = !store);
   $('dEdit').disabled = $('dAdd').disabled = !store;
-  $('dEdit').hidden = many;
+  $('dEdit').hidden = many || onPass;
   $('dAboutLabel').hidden = $('dAbout').hidden = !g.about;
   $('dAbout').textContent = g.about || '';
   const i = g.info || {};
@@ -1488,8 +1672,8 @@ function render(){
   if (screen === 'stats') drawStats();
   if (screen === 'detail') drawDetail();
   if (screen === 'review') drawReview();
-  if (screen === 'settings') { drawSettings(); drawPlaynite(); }
-  $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && games.some(g => g.image) || ['discover','more','peek'].includes(screen));
+  if (screen === 'settings') { drawSettings(); drawPlaynite(); drawPass(); }
+  $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && (games.some(g => g.image) || pass.on) || ['discover','more','peek'].includes(screen));
   $('priceCredit').hidden = !['wishlist','stats','detail','discover','more','peek'].includes(screen) || !pricesOn || !priceTime;
   const gg = el('a', '', 'GG.deals'); gg.href = 'https://gg.deals/'; gg.target = '_blank'; gg.rel = 'noopener';
   $('priceCredit').replaceChildren('Prices from ', gg, priceTime ? ', updated ' + new Date(priceTime).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '');
@@ -1506,10 +1690,10 @@ addEventListener('popstate', e => {
   $('picker').hidden = $('link').hidden = $('pair').hidden = $('fix').hidden = true;
   stack = stack.slice(0, e.state?.d || 0);
   if (current() !== 'form') draft = null;
-  if (current() === 'detail' && !games.some(g => g.id === cur)) stack.pop();
+  if (current() === 'detail' && !gameOf(cur)) stack.pop();
   render();
 });
-function openDetail(id){ cur = id; open('detail'); const g = games.find(x => x.id === id); if (g) { enrich(g); loadGamePrices(id); } }
+function openDetail(id){ cur = id; open('detail'); const g = gameOf(id); if (!g) return; if (isNew(g)) return lookPass(g); enrich(g); if (g.list !== 'pass') loadGamePrices(id); }
 // A new copy of a game that is already saved: same details, its own platform and format.
 async function addCopy(){
   let g = games.find(x => x.id === cur);
@@ -1526,7 +1710,7 @@ async function addCopy(){
 }
 function openForm(g, buying, preset){
   if (!store) return;
-  draft = preset ? preset : g ? {...g, status: buying ? ownedStatus(g) : grouped([g])[0].status, buying: !!buying}
+  draft = preset ? preset : g ? {...g, status: buying ? ownedStatus(g, g.list === 'pass' && g.status !== 'pass' ? g.status : 'backlog') : grouped([g])[0].status, buying: !!buying}
     : {id: '', name: '', platform: 'PC', format: 'Digital', extra: '', status: tab === 'wishlist' ? 'wish' : 'backlog'};
   sure = false; $('err').textContent = ''; $('name').value = draft.name;
   $('edition').value = draft.edition || '';
@@ -1624,6 +1808,7 @@ $('wishViewToggle').onclick = () => { wishLayout = wishLayout === 'grid' ? 'rows
 addEventListener('keydown', e => { if (e.key === 'Escape' && (stack.length || !$('picker').hidden || !$('link').hidden || !$('pair').hidden || !$('fix').hidden)) history.back(); });
 document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; home(b.dataset.tab); });
 $('search').oninput = drawLibrary;
+$('libCount').onclick = openView;
 $('fClear').onclick = () => { clearLibrary(); drawLibrary(); };
 function openPicker(id){
   const {name, values} = choices[id];
@@ -1681,9 +1866,9 @@ $('form').onsubmit = async e => {
       Object.assign(g, {about: more.about || g.about, genre: more.genre || g.genre, info: more.info, image: betterImage(g.image, more.image)});
     }
   } catch (x) {}
-  const before = mine.id ? grouped([games.find(x => x.id === mine.id) || g])[0] : null;
+  const old = games.find(x => x.id === mine.id), before = old ? grouped([old])[0] : null;
   // Buying another copy keeps the game's status unless a new one was picked on the form.
-  if (mine.buying && !mine.picked) g.status = ownedStatus(g);
+  if (mine.buying && !mine.picked) g.status = ownedStatus(g, mine.status);
   const ok = await write(id, g);
   // Status belongs to the game, so a change made here applies to every copy.
   const changedStatus = mine.buying ? mine.picked : before ? mine.status !== before.status : !mine.copyOf && g.status !== 'backlog';
@@ -1692,7 +1877,7 @@ $('form').onsubmit = async e => {
   $('save').disabled = false;
   if (!ok || draft !== mine) return;
   if (mine.copyOf || (mine.id && !mine.buying)) history.back();     // back to the game
-  else home(list === 'wish' ? 'wishlist' : 'library');
+  else { libView = 'owned'; home(list === 'wish' ? 'wishlist' : 'library'); }
 };
 $('del').onclick = async () => {
   if (!sure) { sure = true; drawForm(); return; }
@@ -1703,12 +1888,12 @@ $('del').onclick = async () => {
 
 // ---- loading and saving ----
 const CACHE_KEY = 'games-cache';
-const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish'].includes(g.list);
+const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish','pass'].includes(g.list);
 const clean = g => ({id: g.id, name: g.name, list: g.list, platform: g.platform, format: g.format, image: isUrl(g.image) ? g.image : '', extra: extraOf(g),
   status: ['playing','backlog','completed'].includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info), edition: str(g.edition, 40).trim(),
   minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0});
 const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
-const forget = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };
+const forget = () => { try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(PASS_KEY); } catch (e) {} };
 function note(text, retry){
   $('note').hidden = !text; $('note').textContent = text || '';
   if (retry) { const b = el('button', '', retry); b.onclick = () => location.reload(); $('note').append(b); }
@@ -1729,6 +1914,7 @@ async function load(){
       loadPrices();
       loadDiscover();
       loadSync();
+      loadPass();
       fillIn();
     }
   } catch (e) {
@@ -1767,6 +1953,7 @@ $('file').onchange = async () => {
 addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 addEventListener('online', load);
 
+try { const c = JSON.parse(localStorage.getItem(PASS_KEY)); if (c?.on && Array.isArray(c.games) && Array.isArray(c.play)) takePass(c); } catch (e) {}
 render();
 load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
