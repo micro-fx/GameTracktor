@@ -584,6 +584,7 @@ addEventListener('resize', applyLook);
   <h2 class="label">Platform</h2><div class="chips" id="pPlat"></div>
   <div id="extraField"><h2 class="label" id="extraLabel"></h2><div class="chips" id="pExtra"></div></div>
   <h2 class="label">Format</h2><div class="chips" id="pForm"></div>
+  <h2 class="label"><label for="edition">Edition (optional)</label></h2><input id="edition" class="input" maxlength="40" autocomplete="off" list="editions" placeholder="Ultimate, Deluxe, Phantom..."><datalist id="editions"></datalist>
   <div id="statusField"><h2 class="label">Status</h2><div class="chips" id="pStatus"></div></div>
   <p id="err" role="alert"></p>
   <button class="btn main" id="save"></button>
@@ -641,7 +642,9 @@ const GROUPS = [['playing','Currently playing','Pick up where you left off.'], [
 const ICONS = {rows:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};
 const extraOf = g => EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '';
 const statusOf = g => g.list === 'wish' ? 'wish' : STATUS[g.status] && g.status !== 'wish' ? g.status : 'backlog';
-const meta = g => [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), g.format].filter(Boolean).join(' · ');
+// "Phantom" is shown as "Phantom Edition"; "Ultimate Pack" stays as it is.
+const editionOf = g => !g.edition ? '' : /\b(edition|pack|bundle|version|cut|collection)$/i.test(g.edition) ? g.edition : g.edition + ' Edition';
+const meta = g => [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), editionOf(g), g.format].filter(Boolean).join(' · ');
 const isUrl = u => typeof u === 'string' && u.startsWith('https://');
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -831,7 +834,7 @@ const ago = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'sh
 const waiting = () => sync?.items.filter(i => !i.skipped) || [];
 function takeSync(data){
   sync = {...data, items: data.items.map(i => ({...i, ...edits[i.id]}))};
-  if (current() === 'review' && !sync.items.length) history.back(); else if (current() !== 'form') render();
+  if (current() !== 'form') render();
 }
 async function loadSync(){ try { takeSync(await api('sync')); } catch (e) {} }
 async function sendSync(method, body){
@@ -854,7 +857,7 @@ function drawPlaynite(){
   }
   box.replaceChildren(el('p', 'on', sync.last ? 'Connected. Last sync ' + ago(sync.last) + '.' : 'Waiting for the first sync from your PC.'),
     ...(sync.last ? [el('p', '', 'Syncs when Playnite updates its library. Playtime updates by itself.')] : []),
-    ...(n || skipped ? [button(n ? 'Review ' + count(n).replace(' game', ' new game') : 'See skipped games', n ? 'main' : '', () => openReview(!n))] : []),
+    button('New from Playnite' + (n ? ' (' + n + ')' : ''), n ? 'main' : '', () => openReview()),
     button(dropping ? 'Tap again to disconnect' : 'Disconnect', '', async () => {
       if (!dropping) { dropping = true; drawPlaynite(); return; }
       dropping = false; await sendSync('DELETE');
@@ -895,7 +898,7 @@ function drawReview(){
   $('qTitle').textContent = showSkipped ? 'Skipped games' : 'New from Playnite';
   $('qCount').textContent = count(all.length);
   $('qHelp').textContent = showSkipped ? 'These won’t be suggested again unless you put them back.'
-    : 'Untick anything you don’t want, then add the rest.' + (sync.left ? ' ' + count(sync.left) + ' on platforms GameTracktor doesn’t have ' + (sync.left === 1 ? 'was' : 'were') + ' left out.' : '');
+    : (all.length ? 'Untick anything you don’t want, then add the rest.' : '') + (sync.left ? ' ' + count(sync.left) + ' on platforms GameTracktor doesn’t have ' + (sync.left === 1 ? 'was' : 'were') + ' left out.' : '');
   $('qTicked').parentNode.hidden = $('qBar').hidden = showSkipped || !list.length;
   $('qTicked').textContent = ticked.length + ' of ' + list.length + ' ticked';
   $('qAll').textContent = ticked.length ? 'Untick all' : 'Tick all';
@@ -953,6 +956,7 @@ async function decide(what){
   const ok = await sendSync('POST', {[what]: what === 'add' ? picked.map(i => ({...i, status: newStatus(i)})) : picked.map(i => i.id)});
   if (ok) for (const i of shown) unticked.delete(i.id);      // what you left out is ticked next, ready to skip
   if (ok && what === 'add') { generation++; await load(); }
+  if (ok && !sync.items.length && current() === 'review') { history.back(); return; }
   if (current() === 'review') drawReview();
 }
 $('qAdd').onclick = () => decide('add');
@@ -1488,6 +1492,8 @@ function openForm(g, buying, preset){
   draft = preset ? preset : g ? {...g, status: buying ? ownedStatus(g) : grouped([g])[0].status, buying: !!buying}
     : {id: '', name: '', platform: 'PC', format: 'Digital', extra: '', status: tab === 'wishlist' ? 'wish' : 'backlog'};
   sure = false; $('err').textContent = ''; $('name').value = draft.name;
+  $('edition').value = draft.edition || '';
+  $('editions').replaceChildren(...[...new Set(['Deluxe', 'Gold', 'Ultimate', 'Complete', 'Game of the Year', ...games.map(g => g.edition).filter(Boolean)])].map(v => { const o = el('option'); o.value = v; return o; }));
   clearTimeout(timer); seq++; results = []; $('hint').textContent = ''; drawMatches(); drawForm();
   open('form');
   if (!g && !preset) $('name').focus();
@@ -1615,6 +1621,7 @@ for (const id in filters) if ($(id)) $(id).onclick = () => openPicker(id);
 $('picker').onclick = e => { if (e.target === $('picker')) history.back(); };
 $('viewToggle').onclick = () => { layout = layout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('layout', layout); } catch (e) {} drawLibrary(); };
 $('name').oninput = () => { if (!draft) return; Object.assign(draft, {name: $('name').value, image: '', genre: '', about: '', info: null, rid: null}); lookup(); };
+$('edition').oninput = () => { if (draft) draft.edition = $('edition').value; };
 $('form').onsubmit = async e => {
   e.preventDefault();
   const name = $('name').value.trim();
@@ -1660,7 +1667,7 @@ $('del').onclick = async () => {
 const CACHE_KEY = 'games-cache';
 const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish'].includes(g.list);
 const clean = g => ({id: g.id, name: g.name, list: g.list, platform: g.platform, format: g.format, image: isUrl(g.image) ? g.image : '', extra: extraOf(g),
-  status: ['playing','backlog','completed'].includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info),
+  status: ['playing','backlog','completed'].includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info), edition: str(g.edition, 40).trim(),
   minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0});
 const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
 const forget = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };

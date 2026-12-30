@@ -87,6 +87,7 @@ namespace GameTracktor
         static string Store(string store)
         {
             if (store.Trim() == "") return "";
+            if (store.Contains("non-steam")) return "Other";      // shortcuts added to Steam by hand
             var hit = Stores.FirstOrDefault(s => store.Contains(s[0]));
             return hit != null ? hit[1] : store.Split(' ').Contains("ea") ? "EA" : "Other";
         }

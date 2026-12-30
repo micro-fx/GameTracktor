@@ -23,6 +23,7 @@ Each person signs in with an email code and has their own library, synced across
 - Separate Library and Wishlist pages, with a **Bought it** button to move games across; buying another copy of a game you own keeps its status
 - One game, several copies (for example PC on Epic and Xbox), with a shared status
 - Status: playing, backlog or completed
+- An edition for each copy, such as Ultimate or Phantom
 - Physical or digital, PC store (Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other), and Switch 1 or 2
 - Search, tick-box filters, and grid or rows view
 - Sort by title or release date, and the Wishlist also by price or biggest price drop since you added the game
