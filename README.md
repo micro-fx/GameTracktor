@@ -28,6 +28,7 @@ Each person signs in with an email code and has their own library, synced across
 - Sort either list A to Z or by release date; games without a date go last
 - Prices from GG.deals in PLN: the cheapest on each Wishlist game, and every platform, DLC and edition on the game page
 - Sort the Wishlist by price or biggest price drop since you added the game
+- Discover: trending games each week, upcoming releases, deals by platform, Wishlist games that are out, coming or on sale, and critics' picks
 - Stats: library value, physical vs digital, status, platforms, PC stores and top genres, with filters
 - Backup and restore
 - Mobile, desktop or automatic screen size, dark or light mode, and five theme colours, chosen in Settings for each device
@@ -65,12 +66,12 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    | `IGDB_CLIENT_SECRET` (secret) | That app's client secret |
    | `GGDEALS_KEY` (secret) | Optional, for prices: your API key from [GG.deals](https://gg.deals/api/) |
 
-Merging to `main` redeploys the app.
+Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Discover up to date: Trending every Monday, upcoming games every day, and prices every 3 days, a few at a time. The first deals take a few hours.
 
 ## Install on Android
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
 
 Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io). Prices from [GG.deals](https://gg.deals).

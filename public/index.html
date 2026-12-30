@@ -166,6 +166,84 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .actions{display:flex;gap:10px;margin-top:10px}
 .actions button{flex:1}
 #del{color:var(--soft)}
+/* discover */
+#discover{--edge:18px}
+.promo{position:relative;margin:-22px -18px 0;color:#f5f3f1}
+.promo h1{position:absolute;z-index:1;left:18px;top:20px;text-shadow:0 1px 14px #000a}
+.round{width:44px;height:44px;border-radius:50%;background:var(--field);display:grid;place-items:center;flex:none}
+.round.on{background:var(--pill);color:var(--soft)}
+.promo .round{background:#0b0b0db8;color:#f5f3f1}
+.promo .round.on{background:var(--accent);color:var(--on)}
+#xPlatform{position:absolute;z-index:1;right:18px;top:18px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#0b0b0d}
+.slides:empty{height:84px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative;height:478px;display:flex;align-items:flex-end;gap:14px;padding:0 18px 44px;overflow:hidden}
+.slide .back-art{position:absolute;inset:0 0 auto;height:350px;overflow:hidden}
+.slide .back-art img{width:100%;height:100%;object-fit:cover;object-position:34% 50%;display:block}
+.slide .back-art.soft>img:first-child{filter:blur(22px) brightness(.6);transform:scale(1.15)}
+.slide .back-art.soft>img+img{position:absolute;left:50%;top:74px;width:auto;height:236px;aspect-ratio:3/4;translate:-50%;border-radius:12px;box-shadow:0 10px 34px #000a}
+.slide .back-art::after{content:'';position:absolute;inset:0;background:linear-gradient(#0b0b0d8c,#0b0b0d00 28%,#0b0b0d00 52%,#0b0b0d)}
+.slide .open{position:relative;flex-direction:column;align-items:flex-start;align-self:auto;gap:5px}
+.slide .open::before{content:'';position:absolute;inset:-300px 0 0}
+.slide strong{font-size:27px;line-height:1.1;font-weight:700}
+.slide small{font-size:14px;font-weight:600;color:#f3a37d}
+.slide em{font-style:normal;font-size:15px;line-height:1.35;color:#d0cbc7}
+.slide .round{position:relative;width:52px;height:52px;background:#2a2a30}
+.dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.dots i{width:7px;height:7px;border-radius:4px;background:#77737a;transition:width .2s}
+.dots i.on{width:24px;background:var(--accent)}
+.sect{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:30px 0 12px}
+.sect button.go{display:flex;align-items:center;gap:6px;min-height:44px;font-size:22px;font-weight:700}
+.sect .go svg{width:20px;height:20px;stroke-width:3;color:var(--accent)}
+.sect small{font-size:13px;color:var(--muted);text-align:right}
+.arrows{display:none}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--edge);margin:0 -18px;padding:0 var(--edge);scrollbar-width:none}
+.strip::-webkit-scrollbar,.slides::-webkit-scrollbar{display:none}
+.strip>*{flex:none;scroll-snap-align:start}
+.rank{position:relative;width:158px;padding-left:34px}
+.rank .art{z-index:1}
+.rank>i{position:absolute;left:0;top:76px;font:700 92px/1 Outfit,sans-serif;letter-spacing:-.06em;color:var(--bg);-webkit-text-stroke:2px var(--dim)}
+.rank strong,.deal strong{font-size:15px}
+.rank small,.deal small{font-size:13px}
+.stackcol{width:min(338px,86vw)}
+.soon{display:flex;align-items:center;gap:12px;height:76px}
+.soon .open{gap:12px}
+.soon .art{width:46px;height:61px;padding:3px;font-size:7px}
+.when{width:46px;text-align:center;font-size:12px;color:var(--muted);flex:none;line-height:1.25}
+.when b{display:block;font-size:19px;font-weight:600;color:var(--text)}
+.soon strong,.short strong{font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.deal{width:176px}
+.deal .art{aspect-ratio:16/10}
+.cut{position:absolute;left:8px;top:8px;z-index:1;background:#12382b;color:#6fe3b6;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700;text-transform:none}
+.now{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;font-size:16px;font-weight:600}
+.now s{font-size:13px;font-weight:400;color:var(--dim)}
+.makers{display:flex;gap:8px;margin:-4px 0 14px}
+.makers button{width:52px;height:44px;border-radius:12px;background:var(--field);color:var(--muted);display:grid;place-items:center}
+.makers button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.logo{fill:currentColor;stroke:none;width:20px;height:20px}
+.where{display:flex;align-items:center;gap:6px}
+.where .logo{width:13px;height:13px}
+.offer.buy{display:block;color:inherit;text-decoration:none;padding:12px 14px}
+.offer.buy .where{font-size:13px;color:var(--muted);margin-top:4px}
+#mMakers .makers{margin:14px 0 0}
+.narrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.narrow button{display:flex;justify-content:space-between;align-items:center;gap:8px;height:50px;padding:0 14px;border-radius:14px;background:var(--card);font-size:15px}
+.narrow b{color:var(--good)}
+.lane{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.sect+.lane{border:0;padding-top:0}
+.lane>div:first-child{font-size:14px;font-weight:600;color:var(--c)}
+.lane>div:first-child b{display:block;font-size:26px;color:var(--text)}
+.lane .strip{margin:0 -18px 0 0;padding:0 18px 0 0;gap:10px;scroll-padding:0}
+.lane .tile{width:88px}
+.lane .tile span+span{font-size:12px;font-weight:600;color:var(--c);text-align:center}
+.lane p{font-size:14px;color:var(--muted)}
+.pick{width:112px}
+.pick .cut{background:#0b0b0dd9;color:#f5f3f1}
+.strip .empty{width:100%;margin:0}
+#mList .short .art{width:54px;height:72px}
+#mChips{margin-top:14px}
+#mChips button{flex:0 0 auto}
+.sect.month{margin:22px 0 0;font-size:15px;font-weight:600;color:var(--soft)}
 /* settings */
 .menu{display:flex;flex-direction:column;padding:4px 16px}
 .menu>*{display:flex;align-items:center;height:52px;text-align:left;font-size:16px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none}
@@ -174,7 +252,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 #setAccent button[aria-pressed=true]{background:var(--field);color:inherit;border-color:var(--accent)}
 #setAccent i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 5px;background:var(--accent)}
 /* bottom bar */
-nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav button{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted);border-top:3px solid transparent}
 nav i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%}
 nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
@@ -182,6 +260,29 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 /* desktop layout: menu on the left, content across the screen */
 .desktop body{max-width:none;padding:30px 36px 40px 236px}
 .desktop section{max-width:1280px;margin:auto}
+.desktop #discover{--edge:0px}
+.desktop .promo{margin:0;border-radius:22px;overflow:hidden}
+.desktop .promo h1{left:28px;top:24px}
+.desktop #xPlatform{right:28px;top:24px}
+.desktop .slide{height:440px;padding:0 28px 48px}
+.desktop .slide .back-art{height:100%;left:34%}
+.desktop .slide .back-art img{object-position:50% 25%}
+.desktop .slide .back-art::after{background:linear-gradient(90deg,#0b0b0d,#0b0b0d00 45%),linear-gradient(#0b0b0d00 60%,#0b0b0d)}
+.desktop .slide .back-art.soft>img+img{height:300px;top:56px}
+.desktop .slide .open{max-width:420px;flex:0 1 420px}
+.desktop .slide strong{font-size:38px}
+.desktop .strip{margin:0;gap:20px}
+.desktop .rank{width:200px}
+.desktop .rank>i{top:120px;font-size:104px}
+.desktop .stackcol{width:calc(50% - 10px)}
+.desktop .deal{width:236px}
+.desktop .pick{width:150px}
+.desktop .lane{grid-template-columns:130px minmax(0,1fr)}
+.desktop .lane .strip{margin:0}
+.desktop .narrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.desktop .arrows{display:flex;gap:6px;margin-left:10px}
+.desktop .arrows .round{width:36px;height:36px}
+.desktop .sect small{margin-left:auto}
 .desktop #form,.desktop #settings{max-width:640px;margin:auto}
 .desktop nav{right:auto;top:0;width:200px;margin:0;grid-template-columns:none;align-content:start;gap:4px;padding:26px 12px;border-top:0;border-right:1px solid var(--rule)}
 .desktop nav::before{content:'GameTracktor';font-size:20px;font-weight:700;padding:0 12px 18px}
@@ -243,6 +344,29 @@ addEventListener('resize', applyLook);
   <div class="row"><button type="button" class="filter" id="wPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="wSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="wFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="wRelease" aria-haspopup="dialog"></button></div>
   <button type="button" class="sort" id="wishSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button>
   <div id="wishes"></div>
+</section>
+
+<section id="discover" hidden></section>
+
+<section id="more" hidden>
+  <div class="head"><button class="back" id="mBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="pill" id="mCount"></span></div>
+  <h1 id="mTitle" style="margin-top:14px"></h1>
+  <div id="mMakers"></div>
+  <div class="chips" id="mChips"></div>
+  <div id="mList"></div>
+</section>
+
+<section id="peek" hidden>
+  <div class="head"><button class="back" id="pBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button></div>
+  <div class="cols"><div>
+  <div class="hero"><span id="pArt"></span><div><h1 id="pName"></h1><small id="pMeta"></small><b id="pRelease"></b></div></div>
+  <div class="watch"><button class="btn main" id="pWant" style="flex:1"></button><button class="btn" id="pOwn" style="flex:1">I own it</button></div>
+  <div class="watch" style="margin-top:10px"><a class="btn" id="pTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a></div>
+  </div><div>
+  <div id="pPrices"></div>
+  <h2 class="label">About</h2><p id="pAbout" style="font-size:15px;line-height:1.5;color:var(--quiet)"></p>
+  <div class="tags" id="pTags"></div>
+  </div></div>
 </section>
 
 <section id="detail" hidden>
@@ -315,6 +439,7 @@ addEventListener('resize', applyLook);
 <nav>
   <button data-tab="library"><i><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/></svg></i>Library</button>
   <button data-tab="wishlist"><i><svg viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.800C21 14.500 12 20 12 20z"/></svg></i>Wishlist</button>
+  <button data-tab="discover"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg></i>Discover</button>
   <button id="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add</button>
   <button data-tab="stats"><i><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></i>Stats</button>
   <button data-tab="settings"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg></i>Settings</button>
@@ -339,7 +464,7 @@ let tab = 'library', stack = [];          // stack: screens opened on top of a t
 let cur = '', draft = null, sure = false;
 let layout = 'rows';
 try { layout = localStorage.getItem('layout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
-const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','sPlatform','sStore','sGenre','wPlatform','wSource','wFormat','wRelease'].map(id => [id, []]));
+const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','sPlatform','sStore','sGenre','wPlatform','wSource','wFormat','wRelease','xPlatform'].map(id => [id, []]));
 const choices = {};
 let wishLayout = 'rows';
 try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
@@ -680,6 +805,195 @@ function drawStats(){
     ...chart('Top genres', genres, genresOf, unique.map(x => x.face)));
 }
 
+// ---- discover ----
+// From the server: {games: {id: game}, hero, trending, soon, deals, critics: [id]}. A game is
+// {id, name, image, wide, spots, released, date, genre, line, about, critics, waiting, deals: [{now, was, low, spot, url}]}, with one deal per platform.
+const LOGOS = {
+  PC: 'M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623',
+  Xbox: 'M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.605 3.579-9.951 6.08-12.91-2.82-2.813-4.216-3.245-4.806-3.245-.131 0-.223.021-.281.046v-.002zM12 3.551S9.055 1.828 6.755 1.746c-.903-.033-1.454.295-1.521.339C7.379.646 9.659 0 11.984 0H12c2.334 0 4.605.646 6.766 2.085-.068-.046-.615-.372-1.52-.339C14.946 1.828 12 3.545 12 3.545v.006z',
+  PlayStation: 'M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z',
+  Switch: 'M14.176 24h3.674c3.376 0 6.15-2.774 6.15-6.15V6.15C24 2.775 21.226 0 17.85 0H14.1c-.074 0-.15.074-.15.15v23.7c-.001.076.075.15.226.15zm4.574-13.199c1.351 0 2.399 1.125 2.399 2.398 0 1.352-1.125 2.4-2.399 2.4-1.35 0-2.4-1.049-2.4-2.4-.075-1.349 1.05-2.398 2.4-2.398zM11.4 0H6.15C2.775 0 0 2.775 0 6.15v11.7C0 21.226 2.775 24 6.15 24h5.25c.074 0 .15-.074.15-.149V.15c.001-.076-.075-.15-.15-.15zM9.676 22.051H6.15c-2.326 0-4.201-1.875-4.201-4.201V6.15c0-2.326 1.875-4.201 4.201-4.201H9.6l.076 20.102zM3.75 7.199c0 1.275.975 2.25 2.25 2.25s2.25-.975 2.25-2.25c0-1.273-.975-2.25-2.25-2.25s-2.25.977-2.25 2.25z'
+};
+let makerPick = '';       // the logo picked in Deals, or '' for every platform
+let found = null, moreKind = 'trending', dealCut = '', peeked = 0;
+const PATHS = {chev: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', tick: 'M5 12.500l4.500 4.500L19 7.500', filter: 'M4 7h16M7 12h10M10 17h4'};
+const icon = name => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', PATHS[name]); s.append(p); return s; };
+const makerOf = spot => /^PS/.test(spot) ? 'PlayStation' : platformOf(spot);
+const logo = maker => { const s = icon('plus'); s.setAttribute('class', 'logo'); s.setAttribute('aria-hidden', 'true'); s.firstChild.setAttribute('d', LOGOS[maker]); return s; };
+// Games on sale, each with its cheapest price on the platforms being shown.
+const onSale = () => pool('deals').flatMap(d => {
+  const offers = d.deals.filter(p => (!makerPick || makerOf(p.spot) === makerPick) && (!filters.xPlatform.length || filters.xPlatform.includes(platformOf(p.spot)))).sort((a, b) => a.now - b.now);
+  return offers.length ? [{...d, price: offers[0]}] : [];
+});
+// Logo buttons; tapping the picked one again shows every platform.
+function makers(redraw){
+  const box = el('div', 'makers'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Deals by platform');
+  box.append(...Object.keys(LOGOS).map(m => { const b = el('button'); b.type = 'button'; b.title = m; b.append(logo(m)); b.setAttribute('aria-label', m); b.setAttribute('aria-pressed', makerPick === m);
+    b.onclick = () => { makerPick = makerPick === m ? '' : m; redraw(); [...document.querySelectorAll('section:not([hidden]) .makers button')].find(x => x.title === m)?.focus({preventScroll: true}); }; return b; }));
+  return box;
+}
+const where = p => { const s = el('small', 'where'); s.append(logo(makerOf(p.spot)), p.spot + (p.low ? ' · Lowest ever' : '')); return s; };
+async function loadDiscover(){ try { found = await api('discover'); } catch (e) { found = found || false; } if (['discover','more','peek'].includes(current())) render(); }
+const saved = d => games.filter(g => g.info?.igdb === d.id || norm(g.name) === norm(d.name));
+const dayOf = d => d.date || new Date(d.released * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+const isOut = d => !d.date && d.released * 1000 <= Date.now();
+const outText = d => (isOut(d) ? 'Out ' : 'Coming ') + dayOf(d);
+const cutOf = p => p?.was > p?.now ? Math.round((1 - p.now / p.was) * 100) : 0;
+const platformOf = spot => spot.startsWith('Switch') ? 'Switch' : spot;
+const pool = kind => (found?.[kind] || []).map(id => found.games[id]).filter(d => d && (!filters.xPlatform.length || d.spots.some(s => filters.xPlatform.includes(platformOf(s)))));
+const CUTS = {cheap: ['Under 50 zł', p => p.now < 50], low: ['Lowest ever', p => p.low], half: ['75%+ off', p => cutOf(p) >= 75], good: ['Critics 80+', (p, d) => d.critics >= 80]};
+const LISTS = {trending: 'Trending', soon: 'Coming soon', deals: 'Deals', critics: 'Critics’ picks'};
+
+// Plus adds a game to the Wishlist; a tick means you already have or want it, and opens it.
+function wantButton(d){
+  const mine = saved(d), b = el('button', mine.length ? 'round on' : 'round');
+  b.append(icon(mine.length ? 'tick' : 'plus'));
+  b.setAttribute('aria-label', mine.length ? d.name + ' is in your ' + (mine.some(g => g.list === 'owned') ? 'Library' : 'Wishlist') : 'Add ' + d.name + ' to Wishlist');
+  b.onclick = () => mine.length ? openDetail(mine[0].id) : want(d);
+  return b;
+}
+function want(d){
+  if (!store) return;
+  let picked = d.spots.length === 1 ? [...d.spots] : d.spots.filter(s => games.some(g => g.platform === platformOf(s))).slice(0, 1);
+  $('pickTitle').textContent = 'Add ' + d.name + ' to your Wishlist';
+  showPicker(false);
+  const check = () => { $('pickDone').disabled = !picked.length; };
+  $('pickList').replaceChildren(...d.spots.map(s => {
+    const row = el('label'), box = el('input'); box.type = 'checkbox'; box.checked = picked.includes(s);
+    box.onchange = () => { picked = box.checked ? [...picked, s] : picked.filter(x => x !== s); check(); };
+    row.append(box, s); return row;
+  }));
+  $('pickDone').textContent = 'Add to Wishlist'; check();
+  $('pickDone').onclick = async () => {
+    history.back();
+    // The full facts, as when a game is added by hand; the basics when they can't be fetched.
+    let more = null;
+    try { more = await details('i' + d.id); } catch (e) {}
+    const info = more?.info || {source: 'igdb', igdb: d.id, released: d.released, date: d.date || '', genres: [d.genre].filter(Boolean), tags: [], critics: d.critics || 0};
+    for (const s of picked) await write(Date.now().toString(36) + Math.random().toString(36).slice(2, 7), {name: d.name, image: d.image, list: 'wish', status: 'backlog', format: 'Digital',
+      platform: platformOf(s), extra: s.startsWith('Switch') ? s : '', genre: more?.genre || d.genre, about: more?.about || d.about, info});
+  };
+}
+function peek(d){ const mine = saved(d); if (mine.length) return openDetail(mine[0].id); peeked = d.id; open('peek'); }
+function tap(cls, d, ...parts){ const b = el('button', cls); b.append(...parts); b.onclick = () => peek(d); return b; }
+function priceNow(d){
+  const p = d.price, line = el('span', 'now');
+  line.append(el('span', '', zl(p.now))); if (cutOf(p)) line.append(el('s', '', zl(p.was)));
+  return line;
+}
+const wideArt = d => art({name: d.name, image: (d.wide || d.image).replace('/t_720p/', '/t_screenshot_med/')});
+function section(kind, name, side, strip){
+  const head = el('div', 'sect'), go = el('button', 'go', name), arrows = el('span', 'arrows');
+  go.append(icon('chev')); go.onclick = () => { moreKind = kind; dealCut = ''; if (kind === 'radar') home('wishlist'); else open('more'); };
+  head.append(go, el('small', '', side));
+  if (strip) { for (const [n, label, way] of [['left', 'Scroll back', -1], ['chev', 'Scroll on', 1]]) { const b = el('button', 'round'); b.append(icon(n)); b.setAttribute('aria-label', label + ' in ' + name); b.onclick = () => strip.scrollBy({left: way * strip.clientWidth * .8, behavior: 'smooth'}); arrows.append(b); } head.append(arrows); }
+  return head;
+}
+const stripOf = (key, cells) => { const s = el('div', 'strip'); s.dataset.keep = key; s.append(...(cells.length ? cells : [el('p', 'empty', 'Nothing here for these platforms.')])); return s; };
+function soonRow(d){
+  const row = el('div', 'soon'), when = el('span', 'when'), words = el('span', 'words'), t = new Date(d.released * 1000);
+  if (d.date) when.append(el('b', '', d.date)); else when.append(t.toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'}), el('b', '', t.getUTCDate()));
+  words.append(el('strong', '', d.name), el('small', '', d.spots.join(', ') + (d.waiting ? ' · ' + d.waiting.toLocaleString('en-GB') + ' waiting' : '')));
+  row.append(tap('open', d, art(d), when, words), wantButton(d));
+  return row;
+}
+function promo(){
+  const box = el('div', 'promo'), slides = el('div', 'slides'), dots = el('div', 'dots'), list = pool('hero');
+  const f = el('button', filters.xPlatform.length ? 'round on' : 'round'); f.id = 'xPlatform'; f.append(icon('filter')); f.setAttribute('aria-label', 'Choose platforms'); f.setAttribute('aria-haspopup', 'dialog');
+  choices.xPlatform = {name: 'Platforms', values: same(PLATS)}; f.onclick = () => openPicker('xPlatform');
+  slides.dataset.keep = 'hero'; slides.tabIndex = 0; slides.setAttribute('aria-label', 'Highlights, swipe for more');
+  slides.append(...list.map(d => {
+    const s = el('div', 'slide'), back = el('span', d.wide ? 'back-art' : 'back-art soft');
+    back.append(picture(d.wide || d.image)); if (!d.wide) back.append(picture(d.image));
+    s.append(back, tap('open', d, el('small', '', outText(d)), el('strong', '', d.name), el('em', '', d.line)), wantButton(d));
+    return s;
+  }));
+  dots.append(...list.map((d, n) => el('i', n ? '' : 'on')));
+  slides.onscroll = () => { const at = Math.round(slides.scrollLeft / slides.clientWidth); [...dots.children].forEach((x, n) => x.classList.toggle('on', n === at)); };
+  slides.onkeydown = e => { const way = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (way && e.target === slides) { e.preventDefault(); slides.scrollBy({left: way * slides.clientWidth, behavior: 'smooth'}); } };
+  box.append(el('h1', '', 'Discover'), f, slides, dots);
+  return box;
+}
+// Your own wishlist, in three lanes. Needs nothing new from the server.
+function radar(){
+  const wish = grouped(games.filter(g => g.list === 'wish' && (!filters.xPlatform.length || filters.xPlatform.includes(g.platform))));
+  const recent = x => released(x.face) && Date.now() - x.face.info.released * 1000 < 60 * 864e5;
+  const short = g => g.info.date && !/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(g.info.date) ? g.info.date : new Date(g.info.released * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'});
+  const cheaper = x => gameDrop(x) || x.copies.some(c => isLow(offerOf(c)));
+  const lanes = [
+    ['Out now', 'var(--good)', wish.filter(recent), () => 'Out now', 'Nothing new in the last 60 days.'],
+    ['Soon', 'var(--wish)', wish.filter(x => !released(x.face) && dateOf(x.face)).sort((a, b) => dateOf(a.face) - dateOf(b.face)), x => short(x.face), 'No dates coming up.'],
+    ['On sale', 'var(--soft)', wish.filter(cheaper).sort((a, b) => gameDrop(b) - gameDrop(a)), x => gameDrop(x) ? '−' + gameDrop(x) + '%' : 'Lowest ever', 'No price drops right now.']];
+  return lanes.map(([name, color, list, tag, none]) => {
+    const lane = el('div', 'lane'), head = el('div', '', name); lane.style.setProperty('--c', color); head.append(el('b', '', list.length));
+    lane.append(head, list.length ? stripOf('lane' + name, list.map(x => { const b = el('button', 'tile'); b.setAttribute('aria-label', x.face.name + ', ' + tag(x)); b.append(art(x.face)); if (name !== 'Out now') b.append(el('span', '', tag(x))); b.onclick = () => openDetail(x.face.id); return b; })) : el('p', '', none));
+    return lane;
+  });
+}
+function drawDiscover(){
+  const box = $('discover'), was = {};
+  if (!found) { box.replaceChildren(el('h1', '', 'Discover'), el('p', 'empty', found === false ? 'Couldn’t load Discover. Check your connection.' : 'Loading…')); return; }
+  box.querySelectorAll('[data-keep]').forEach(s => { was[s.dataset.keep] = s.scrollLeft; });
+  const plats = filters.xPlatform.length ? filters.xPlatform.join(', ') : 'All platforms';
+  const trending = stripOf('trending', pool('trending').slice(0, 15).map((d, n) => tap('tile rank', d, el('i', '', n + 1), art(d), el('strong', '', d.name), el('small', '', d.genre))));
+  const coming = pool('soon').slice(0, 24), columns = [];
+  for (let n = 0; n < coming.length; n += 4) { const c = el('div', 'stackcol'); c.append(...coming.slice(n, n + 4).map(soonRow)); columns.push(c); }
+  const soon = stripOf('soon', columns), all = onSale();
+  const deals = stripOf('deals', all.slice(0, 24).map(d => { const a = wideArt(d); if (cutOf(d.price)) a.append(el('span', 'cut', '−' + cutOf(d.price) + '%')); return tap('tile deal', d, a, el('strong', '', d.name), priceNow(d), where(d.price)); }));
+  const narrow = el('div', 'narrow');
+  if (!all.length) deals.firstChild.textContent = makerPick || filters.xPlatform.length ? 'No deals for this platform right now.' : 'Still checking prices. The first deals show up within a few hours.';
+  narrow.append(...Object.entries(CUTS).map(([k, [label, test]]) => { const b = el('button', '', label); b.append(el('b', '', all.filter(d => test(d.price, d)).length)); b.onclick = () => { moreKind = 'deals'; dealCut = k; open('more'); }; return b; }));
+  const critics = stripOf('critics', pool('critics').map(d => { const a = art(d); a.append(el('span', 'cut', d.critics)); return tap('tile pick', d, a, el('strong', '', d.name)); }));
+  box.replaceChildren(promo(), section('trending', 'Trending', 'This week', trending), trending, section('soon', 'Coming soon', plats, soon), soon,
+    section('deals', 'Deals', all.length + ' on sale', deals), makers(() => { deals.scrollLeft = 0; drawDiscover(); }), deals, narrow, section('radar', 'On your radar', 'From your Wishlist'), ...radar(), section('critics', 'Critics’ picks', 'Last 6 months', critics), critics);
+  box.querySelectorAll('[data-keep]').forEach(s => { s.scrollLeft = was[s.dataset.keep] || 0; });
+}
+function drawMore(){
+  const kind = moreKind, deals = kind === 'deals';
+  let list = deals ? onSale() : pool(kind);
+  $('mTitle').textContent = LISTS[kind];
+  $('mChips').hidden = !deals;
+  $('mMakers').replaceChildren(...(deals ? [makers(drawMore), el('p', 'hint', 'Each price is checked every 3 days.' + (found.dealsAt ? ' Last check ' + new Date(found.dealsAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '.' : ''))] : []));
+  if (deals) {
+    chips($('mChips'), [['', 'All'], ...Object.entries(CUTS).map(([k, v]) => [k, v[0]])], dealCut, v => { dealCut = v; drawMore(); });
+    if (dealCut) list = list.filter(d => CUTS[dealCut][1](d.price, d));
+  }
+  $('mCount').textContent = count(list.length);
+  let month = '';
+  $('mList').replaceChildren(...list.flatMap((d, n) => {
+    if (kind === 'soon') {
+      const m = d.date || new Date(d.released * 1000).toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'}), row = soonRow(d);
+      if (m === month) return [row];
+      month = m; return [el('h2', 'sect month', m === d.date ? m + ', no date yet' : m), row];
+    }
+    const row = el('div', 'line-item short'), words = el('span', 'words');
+    words.append(el('strong', '', (kind === 'trending' ? n + 1 + '. ' : '') + d.name), deals ? where(d.price) : el('small', '', d.genre + ' · ' + d.spots.join(', ')));
+    if (deals) { const line = priceNow(d); if (cutOf(d.price)) line.append(el('span', 'badge', '−' + cutOf(d.price) + '%')); words.append(line); }
+    if (kind === 'critics') words.append(el('span', 'cost', 'Critics ' + d.critics));
+    row.append(tap('open', d, art(d), words), wantButton(d));
+    return [row];
+  }));
+  if (!list.length) $('mList').append(el('p', 'empty', 'No games match this.'));
+}
+function drawPeek(){
+  const d = found?.games[peeked]; if (!d) return;
+  const a = art(d), mine = saved(d); a.id = 'pArt'; $('pArt').replaceWith(a);
+  $('pName').textContent = d.name; $('pMeta').textContent = d.spots.join(' · '); $('pRelease').textContent = outText(d);
+  $('pWant').textContent = mine.length ? 'In your ' + (mine.some(g => g.list === 'owned') ? 'Library' : 'Wishlist') : 'Add to Wishlist';
+  $('pWant').onclick = () => mine.length ? openDetail(mine[0].id) : want(d);
+  $('pWant').disabled = $('pOwn').disabled = !store; $('pOwn').hidden = !!mine.length;
+  $('pOwn').onclick = () => openForm(null, false, {id: '', name: d.name, image: d.image, genre: d.genre, rid: 'i' + d.id, platform: platformOf(d.spots[0]), extra: d.spots[0].startsWith('Switch') ? d.spots[0] : '', format: 'Digital', status: 'backlog'});
+  $('pTrailer').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(d.name + ' trailer');
+  $('pPrices').replaceChildren();
+  if (d.deals?.length) $('pPrices').append(el('h2', 'label', 'Prices'), ...d.deals.map(p => {
+    const card = el('a', 'offer buy'), top = el('div', 'head'); card.href = p.url; card.target = '_blank'; card.rel = 'noopener';
+    top.append(priceNow({price: p})); if (cutOf(p)) top.append(el('span', 'badge', '−' + cutOf(p) + '%'));
+    card.append(top, where(p)); return card;
+  }), el('p', 'hint', 'Tap a price to open it on GG.deals.'));
+  $('pAbout').textContent = d.about; $('pTags').replaceChildren(...[d.genre, d.critics && 'Critics ' + d.critics].filter(Boolean).map(t => el('span', '', t)));
+}
+$('mBack').onclick = $('pBack').onclick = () => history.back();
+
 // ---- details ----
 function drawDetail(){
   const g = games.find(x => x.id === cur);
@@ -785,15 +1099,18 @@ function drawSettings(){
 const current = () => stack[stack.length - 1] || tab;
 function render(){
   const screen = current();
-  for (const id of ['library','wishlist','stats','settings','detail']) $(id).hidden = screen !== id;
+  for (const id of ['library','wishlist','discover','more','peek','stats','settings','detail']) $(id).hidden = screen !== id;
   $('form').hidden = screen !== 'form';
   if (screen === 'library') drawLibrary();
   if (screen === 'wishlist') drawWishlist();
+  if (screen === 'discover') drawDiscover();
+  if (screen === 'more') drawMore();
+  if (screen === 'peek') drawPeek();
   if (screen === 'stats') drawStats();
   if (screen === 'detail') drawDetail();
   if (screen === 'settings') drawSettings();
-  $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && games.some(g => g.image));
-  $('priceCredit').hidden = !['wishlist','stats','detail'].includes(screen) || !pricesOn || !priceTime;
+  $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && games.some(g => g.image) || ['discover','more','peek'].includes(screen));
+  $('priceCredit').hidden = !['wishlist','stats','detail','discover','more','peek'].includes(screen) || !pricesOn || !priceTime;
   const gg = el('a', '', 'GG.deals'); gg.href = 'https://gg.deals/'; gg.target = '_blank'; gg.rel = 'noopener';
   $('priceCredit').replaceChildren('Prices from ', gg, priceTime ? ', updated ' + new Date(priceTime).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '');
   document.querySelectorAll('nav [data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -946,13 +1263,13 @@ function openSort(id){
   showPicker(false);
 }
 function showPicker(clear){
+  $('pickDone').textContent = 'Done'; $('pickDone').disabled = false; $('pickDone').onclick = () => history.back();
   $('pickClear').hidden = !clear;
   $('picker').hidden = false;
   history.pushState({d: stack.length, picker: true}, '');       // so the phone's Back button closes it
 }
 for (const id in SORTS) $(id).onclick = () => openSort(id);
-for (const id in filters) $(id).onclick = () => openPicker(id);
-$('pickDone').onclick = () => history.back();
+for (const id in filters) if ($(id)) $(id).onclick = () => openPicker(id);
 $('picker').onclick = e => { if (e.target === $('picker')) history.back(); };
 $('viewToggle').onclick = () => { layout = layout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('layout', layout); } catch (e) {} drawLibrary(); };
 $('name').oninput = () => { if (!draft) return; Object.assign(draft, {name: $('name').value, image: '', genre: '', about: '', info: null, rid: null}); lookup(); };
@@ -1022,6 +1339,7 @@ async function load(){
       email = data.email; games = data.games.filter(valid).map(clean); loaded = true; store = online; cache(email);
       $('who').textContent = 'Signed in as ' + email; note(''); if (current() !== 'form') render();
       loadPrices();
+      loadDiscover();
       fillIn();
     }
   } catch (e) {

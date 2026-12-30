@@ -2,7 +2,8 @@
 import {games as igdb} from './igdb.js';
 
 const REGION = 'pl', HOUR = 36e5;
-const FRESH = 12 * HOUR, RETRY = 7 * 24 * HOUR, NAMES = 30 * 24 * HOUR;   // prices, pages not found, DLC names
+export const FRESH = 3 * 24 * HOUR, RETRY = 7 * 24 * HOUR;
+const NAMES = 30 * 24 * HOUR;   // prices, pages not found, DLC names
 // GG.deals allows 100 lookups a minute. The rest is kept free for opening a game page.
 const BATCH = 60, PAGE_BATCH = 40;
 
@@ -15,12 +16,12 @@ const ENDINGS = {
 export const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 export const slugify = t => t.normalize('NFD').replace(/[\u0300-\u036f'’`™®©.]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Free to play. GG.deals may list no official price for these, only keyshops selling overpriced extras.
-const FREE = new Set(['Fortnite', 'Apex Legends', 'Rocket League', 'Valorant', 'League of Legends', 'Counter-Strike 2', 'Dota 2', 'Team Fortress 2',
+export const FREE = new Set(['Fortnite', 'Apex Legends', 'Rocket League', 'Valorant', 'League of Legends', 'Counter-Strike 2', 'Dota 2', 'Team Fortress 2',
   'Call of Duty: Warzone', 'Overwatch 2', 'Fall Guys', 'Roblox', 'Genshin Impact', 'Honkai: Star Rail', 'Zenless Zone Zero', 'Wuthering Waves',
   'Marvel Rivals', 'Warframe', 'Destiny 2', 'Path of Exile', 'The Sims 4', 'PUBG: Battlegrounds', 'Brawlhalla', 'Pokémon Unite', 'eFootball'].map(norm));
 const NOTHING = {retail: 0, keys: 0, low: 0, free: true};
 const spotOf = g => g.platform === 'Switch' ? g.extra || 'Switch 1' : g.platform;
-const guesses = (name, spot) => { const base = slugify(name); return base ? (ENDINGS[spot] || []).map(e => base + e) : []; };
+export const guesses = (name, spot) => { const base = slugify(name); return base ? (ENDINGS[spot] || []).map(e => base + e) : []; };
 
 export async function tables(db) {
   await db.batch([
@@ -28,16 +29,27 @@ export async function tables(db) {
     // slug: a pasted link, or ''. start: the cheapest price when the game was added to the wishlist, or 0.
     `CREATE TABLE IF NOT EXISTS price_links (user TEXT NOT NULL, game TEXT NOT NULL, spot TEXT NOT NULL,
       slug TEXT NOT NULL DEFAULT '', start REAL NOT NULL DEFAULT 0, PRIMARY KEY (user, game, spot))`,
-    `CREATE TABLE IF NOT EXISTS price_extras (igdb INTEGER PRIMARY KEY, names TEXT NOT NULL, at INTEGER NOT NULL)`
+    `CREATE TABLE IF NOT EXISTS price_extras (igdb INTEGER PRIMARY KEY, names TEXT NOT NULL, at INTEGER NOT NULL)`,
+    // The normal price of a page: from Steam (since is 0), or the highest price seen in the last half year.
+    `CREATE TABLE IF NOT EXISTS price_highs (slug TEXT PRIMARY KEY, high REAL NOT NULL, at INTEGER NOT NULL, since INTEGER NOT NULL)`
   ].map(q => db.prepare(q)));
 }
 
+// A slug can also be 'app/' and a Steam number.
 // Look up pages and save the answers, including "no such page". Returns null when GG.deals refused.
 export async function lookup(env, slugs) {
-  const q = new URLSearchParams({key: env.GGDEALS_KEY.trim(), region: REGION, slugs: slugs.join(',')});
-  const r = await fetch('https://api.gg.deals/v1/prices/by-slug/?' + q, {signal: AbortSignal.timeout(10000)});
-  if (!r.ok) { console.log('gg.deals ' + r.status); return null; }
-  const {data} = await r.json(), num = v => Number(v) || 0, now = Date.now();
+  const ask = async (path, name, list) => {
+    if (!list.length) return {};
+    const q = new URLSearchParams({key: env.GGDEALS_KEY.trim(), region: REGION, [name]: list.join(',')});
+    const r = await fetch('https://api.gg.deals/v1/prices/' + path + '/?' + q, {signal: AbortSignal.timeout(10000)});
+    if (!r.ok) { console.log('gg.deals ' + r.status); return null; }
+    return (await r.json()).data || {};
+  };
+  const apps = slugs.filter(s => s.startsWith('app/'));
+  const pages = await ask('by-slug', 'slugs', slugs.filter(s => !s.startsWith('app/')));
+  const steam = pages && await ask('by-steam-app-id', 'ids', apps.map(s => s.slice(4)));
+  if (!steam) return null;
+  const data = {...pages, ...Object.fromEntries(apps.map(s => [s, steam[s.slice(4)]]))}, num = v => Number(v) || 0, now = Date.now();
   const found = Object.fromEntries(slugs.map(s => {
     const x = data?.[s], p = x?.prices || {};
     return [s, x && String(x.url).startsWith('https://gg.deals/')
@@ -46,6 +58,11 @@ export async function lookup(env, slugs) {
   await env.DB.prepare(`INSERT OR REPLACE INTO prices (slug, data, at)
     SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), ? FROM json_each(?)`)
     .bind(now, JSON.stringify(slugs.map(s => [s, JSON.stringify(found[s])]))).run();
+  const seen = slugs.filter(s => found[s]?.retail > 0).map(s => [s, found[s].retail]);
+  if (seen.length) await env.DB.prepare(`INSERT INTO price_highs (slug, high, at, since)
+    SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), ?1, ?1 FROM json_each(?2) WHERE true
+    ON CONFLICT (slug) DO UPDATE SET high = excluded.high, at = excluded.at WHERE since > 0 AND (excluded.high >= high OR price_highs.at < ?1 - 180 * 864e5)`)
+    .bind(now, JSON.stringify(seen)).run();
   return found;
 }
 
@@ -93,7 +110,7 @@ function resolve(s, key, spot, name, extra) {
   const hits = tries.filter(t => s.prices.get(t)?.page);
   const slug = hits.find(t => { const p = s.prices.get(t).page; return p.retail || p.keys; }) || hits[0];
   const old = (t, age) => !(Date.now() - s.prices.get(t)?.at < age);
-  return {pasted, page: slug && s.prices.get(slug).page, waiting: !slug && tries.some(t => !s.prices.has(t)),
+  return {pasted, page: slug && s.prices.get(slug).page, at: slug ? s.prices.get(slug).at : 0, waiting: !slug && tries.some(t => !s.prices.has(t)),
     due: slug ? (old(slug, FRESH) ? [slug] : []) : tries.filter(t => old(t, RETRY))};
 }
 
@@ -114,12 +131,11 @@ const cheapest = p => Math.min(...[p.retail, p.keys].filter(n => n > 0));
 export async function view(env, user) {
   const s = await read(env.DB, user), out = {}, due = new Set(), starts = [], wished = new Set();
   let time = 0;
-  for (const {at, page} of s.prices.values()) if (page && at > time) time = at;
   for (const g of s.games) {
     const platforms = [], seen = new Set();
     for (const spot of [...g.spots, ...Object.keys(ENDINGS).filter(x => !g.spots.has(x))]) {
       const mine = g.spots.has(spot), r = priced(s, g, spot), free = FREE.has(g.key) || r.page?.free;
-      if (mine) r.due.forEach(x => due.add(x));
+      if (mine) { r.due.forEach(x => due.add(x)); time = Math.max(time, r.at); }
       if (!r.page) {
         if (mine && free) platforms.push({platform: spot, start: 0, ...NOTHING});
         else if (mine && r.waiting) platforms.push({platform: spot, pending: true});
