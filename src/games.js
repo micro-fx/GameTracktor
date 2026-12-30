@@ -32,7 +32,7 @@ export const minutes = v => Number.isInteger(v) && v >= 0 && v < 1e8 ? v : null;
 
 export const valid = g => !!g && typeof g.id === 'string' && /^[\w-]{1,40}$/.test(g.id)
   && typeof g.name === 'string' && g.name.trim() !== '' && g.name.length <= 120
-  && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned', 'wish'].includes(g.list);
+  && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned', 'wish', 'pass'].includes(g.list);        // pass: played with Game Pass, not owned
 
 // Minutes played come from Playnite. An app or backup from before minutes and editions existed doesn't send them, so the saved ones stay.
 export const upsert = (db, user, g) => db.prepare(

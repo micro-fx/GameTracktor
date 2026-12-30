@@ -38,9 +38,10 @@ const move = (db, user, ids, from, to) => db.prepare(`UPDATE sync_items SET stat
 
 async function add(db, user, picked) {
   const waiting = new Map((await db.prepare(`SELECT id, minutes FROM sync_items WHERE user = ? AND state = 'new'`).bind(user).all()).results.map(r => [r.id, r]));
-  const {results: games} = await db.prepare('SELECT id, name, list, platform, image, genre, about, info, edition FROM games WHERE user = ?').bind(user).all();
-  const wished = new Map(), known = new Map();
+  const {results: games} = await db.prepare('SELECT id, name, list, platform, status, image, genre, about, info, edition FROM games WHERE user = ?').bind(user).all();
+  const wished = new Map(), known = new Map(), passed = new Map();
   for (const g of games) {
+    if (g.list === 'pass') passed.set(norm(g.name), g);
     if (g.list === 'wish') wished.set(g.platform + norm(g.name), g);
     if (!known.has(norm(g.name)) || g.list === 'owned') known.set(norm(g.name), g);
   }
@@ -49,11 +50,13 @@ async function add(db, user, picked) {
     const item = waiting.get(p?.id);
     if (!item) continue;
     waiting.delete(p.id);
-    const at = p.platform + norm(String(p.name)), wish = wished.get(at), twin = wish || known.get(norm(String(p.name)));
-    wished.delete(at);          // one wish becomes one game
+    // A Game Pass game isn't bought, so a wish for it stays. One you already marked in the app keeps its status.
+    const pass = p.list === 'pass', mine = pass && passed.get(norm(String(p.name)));
+    const at = p.platform + norm(String(p.name)), wish = !pass && wished.get(at), twin = wish || known.get(norm(String(p.name)));
+    if (wish) wished.delete(at);          // one wish becomes one game
     // Details are copied from the same game on another platform, which also shows the two together.
-    const g = {id: wish?.id || crypto.randomUUID(), name: p.name, list: 'owned', platform: p.platform, format: p.format, extra: EXTRAS[p.platform]?.includes(p.extra) ? p.extra : '',
-      status: STATUSES.includes(p.status) ? p.status : 'backlog', minutes: minutes(item.minutes) || 0, image: twin?.image || '', genre: twin?.genre || '', about: twin?.about || '', info: twin?.info || '', edition: wish?.edition || ''};
+    const g = {id: wish?.id || mine?.id || crypto.randomUUID(), name: p.name, list: pass ? 'pass' : 'owned', platform: p.platform, format: p.format, extra: EXTRAS[p.platform]?.includes(p.extra) ? p.extra : '',
+      status: mine?.status || (STATUSES.includes(p.status) ? p.status : 'backlog'), minutes: minutes(item.minutes) || 0, image: twin?.image || '', genre: twin?.genre || '', about: twin?.about || '', info: twin?.info || '', edition: (wish || mine)?.edition || ''};
     if (valid(g)) rows.push({...g, name: g.name.trim(), item: p.id});
   }
   if (!rows.length) return;
