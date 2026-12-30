@@ -30,7 +30,7 @@ Each person signs in with an email code and has their own library, synced across
 - Sort the Wishlist by price or biggest price drop since you added the game
 - Stats: library value, physical vs digital, status, platforms, PC stores and top genres, with filters
 - Backup and restore
-- Mobile, desktop or automatic screen size, and dark or light colours, chosen in Settings for each device
+- Mobile, desktop or automatic screen size, dark or light mode, and five theme colours, chosen in Settings for each device
 - Offline browsing of your last loaded list
 
 ## How it works
