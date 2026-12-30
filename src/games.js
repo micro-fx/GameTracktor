@@ -10,7 +10,7 @@ export const table = async db => {
   // Databases made before this column existed get it added; existing games are kept.
   try { await db.prepare(`ALTER TABLE games ADD COLUMN extra TEXT NOT NULL DEFAULT ''`).run(); }
   catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
-  for (const column of [`status TEXT NOT NULL DEFAULT 'backlog'`, `genre TEXT NOT NULL DEFAULT ''`, `about TEXT NOT NULL DEFAULT ''`, `info TEXT NOT NULL DEFAULT ''`, `minutes INTEGER NOT NULL DEFAULT 0`]) {
+  for (const column of [`status TEXT NOT NULL DEFAULT 'backlog'`, `genre TEXT NOT NULL DEFAULT ''`, `about TEXT NOT NULL DEFAULT ''`, `info TEXT NOT NULL DEFAULT ''`, `minutes INTEGER NOT NULL DEFAULT 0`, `edition TEXT NOT NULL DEFAULT ''`]) {
     try { await db.prepare(`ALTER TABLE games ADD COLUMN ${column}`).run(); }
     catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
   }
@@ -34,11 +34,13 @@ export const valid = g => !!g && typeof g.id === 'string' && /^[\w-]{1,40}$/.tes
   && typeof g.name === 'string' && g.name.trim() !== '' && g.name.length <= 120
   && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned', 'wish'].includes(g.list);
 
-// Minutes played come from Playnite. An app or backup from before they existed doesn't send them, so the saved number stays.
+// Minutes played come from Playnite. An app or backup from before minutes and editions existed doesn't send them, so the saved ones stay.
 export const upsert = (db, user, g) => db.prepare(
-  `INSERT OR REPLACE INTO games (user, id, name, list, platform, format, image, extra, status, genre, about, info, minutes)
-   VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12, coalesce(?13, (SELECT minutes FROM games WHERE user = ?1 AND id = ?2), 0))`
+  `INSERT OR REPLACE INTO games (user, id, name, list, platform, format, image, extra, status, genre, about, info, minutes, edition)
+   VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12, coalesce(?13, (SELECT minutes FROM games WHERE user = ?1 AND id = ?2), 0),
+     coalesce(?14, (SELECT edition FROM games WHERE user = ?1 AND id = ?2), ''))`
 ).bind(user, g.id, g.name.trim(), g.list, g.platform, g.format,
   typeof g.image === 'string' && g.image.startsWith('https://') && g.image.length <= 500 ? g.image : '',
   EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '',
-  STATUSES.includes(g.status) ? g.status : 'backlog', text(g.genre, 60), text(g.about, 1200), facts(g.info), minutes(g.minutes));
+  STATUSES.includes(g.status) ? g.status : 'backlog', text(g.genre, 60), text(g.about, 1200), facts(g.info), minutes(g.minutes),
+  typeof g.edition === 'string' ? text(g.edition, 40).trim() : null);
