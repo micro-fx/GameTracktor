@@ -1,0 +1,10 @@
+Id: GameTracktor_Sync
+Name: GameTracktor
+Author: micro-fx
+Version: 1.0
+Module: GameTracktor.dll
+Type: GenericPlugin
+Icon: icon.png
+Links:
+  - Name: Source
+    Url: https://github.com/micro-fx/GameTracktor

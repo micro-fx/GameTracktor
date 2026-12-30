@@ -40,9 +40,15 @@ Each person signs in with an email code and has their own library, synced across
 **Stats**
 - Library value, physical vs digital, status, platforms, PC stores and top genres, with filters
 
+**Playnite sync**, one way, from Playnite on a PC to the app
+- Brings in every game you own, played or not, from all the stores set up in Playnite
+- New games wait in a list where you add or skip them; games you already have are recognised
+- Playtime on each game page, with a Library sort, kept up to date by itself
+
 **Settings**, grouped in boxes that expand
 - **Visual:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
 - **Account:** who is signed in, and sign out
+- **Playnite:** connect or disconnect, and review new games
 - **Backup:** save the whole collection to a JSON file, and restore it
 
 **Offline:** your last loaded list can still be browsed without a connection.
@@ -58,6 +64,7 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
 | `public/index.html` | The whole app: page, styles and code |
 | `public/sw.js` | Offline copy. Raise the number in `CACHE` when the app changes, so phones save a fresh copy |
 | `src/` | API, sign-in check, prices and the Discover lists |
+| `playnite/` | The Playnite add-on, in C#. `pack.sh` builds it into `public/gametracktor.pext` |
 | `docs/` | Screenshots for this page |
 | `wrangler.jsonc` | Cloudflare settings |
 
@@ -86,6 +93,14 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
 
 Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Discover up to date: Trending every Monday, upcoming games every day, and prices every 3 days, a few at a time. The first deals take a few hours.
 
+## Connect Playnite
+For Playnite 10. Each person does steps 2 and 3 with their own key.
+1. **Once, in Cloudflare:** the add-on can't type in an email code, so its address must be public. Zero Trust → Access controls → Applications → this app → Edit → Destinations → Public path overrides → **Manage public paths**. Add `/playnite`, then Apply and Save. That address only accepts games sent with a valid key.
+2. **On your PC, in the app:** Settings → Playnite → **Connect Playnite**. Download the add-on, open it, and restart Playnite.
+3. **In Playnite:** Add-ons → Extensions settings → GameTracktor. Paste the key and save. The first sync starts straight away.
+
+Games are sent when Playnite starts, when its library updates and after you play. **Extensions → GameTracktor → Sync now** does it by hand. Hidden games are left out. A key can only send games in, and Disconnect cancels it.
+
 ## Add a setting or theme
 - **Setting:** add it to the matching box in the `settings` section of `public/index.html`, or copy a `<details class="card fold">` block for a new category.
 - **Theme:** add it to `LOOKS.accent`, then give it an `--accent` colour (and `--deep` for light mode) in a `[data-accent=…]` rule. Special themes only change colours and lettering, so sizes stay the same everywhere.
@@ -94,6 +109,6 @@ Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Disco
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Playnite sync sends game names, platforms, stores, status and playtime, never your store sign-ins; only a scrambled copy of the sync key is stored. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
 
 Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io). Prices from [GG.deals](https://gg.deals).
