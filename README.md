@@ -40,6 +40,7 @@ Each person signs in with an email code and has their own library, synced across
 
 **Stats**
 - Library value, physical vs digital, status, platforms, PC stores and top genres, with filters
+- With Game Pass on, a switch between the games you own, Game Pass and all games
 
 **Playnite sync**, one way, from Playnite on a PC to the app
 - Brings in every game you own, played or not, from all the stores set up in Playnite
