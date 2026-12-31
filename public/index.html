@@ -1329,10 +1329,10 @@ function drawStats(){
   }
   $('donut').style.setProperty('--v', pct + '%'); $('donutN').textContent = pct + '%';
   // Official stores only: keyshops ask silly prices for free games and ones no longer sold.
-  // Only for games you own: the other views are about how many games there are.
-  const values = statView !== 'owned' ? [] : pool.map(offerOf).filter(o => o?.retail > 0 || o?.free).map(o => o.retail);
+  // Game Pass games are never part of the value, only the ones you own.
+  const values = mine.map(offerOf).filter(o => o?.retail > 0 || o?.free).map(o => o.retail);
   $('libValue').hidden = !values.length;
-  $('libValue').replaceChildren(el('div', 'label', 'Library value'), el('b', '', zl(values.reduce((n, v) => n + v, 0))), values.length < pool.length ? 'Official store prices for ' + values.length + ' of ' + pool.length + ' copies' : 'At today’s official store prices');
+  $('libValue').replaceChildren(el('div', 'label', 'Library value'), el('b', '', zl(values.reduce((n, v) => n + v, 0))), (values.length < mine.length ? 'Official store prices for ' + values.length + ' of ' + mine.length + ' copies' : 'At today’s official store prices') + (passed.length ? ', without Game Pass' : ''));
   $('libValue').firstChild.style.margin = 0;
   const unique = [...grouped(mine), ...extra.map(g => ({status: statusOf(g)}))];      // a game counts once, however many copies
   $('statCount').hidden = !pass.on; $('statCount').replaceChildren(...viewPill(statView, count(unique.length)));
