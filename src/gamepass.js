@@ -23,7 +23,8 @@ export async function tables(db) {
 }
 
 // "Diablo® IV PC" and "Call of Duty®: WWII (Windows)" are the same games as on Xbox. "(Game Preview)" is early access.
-const TAGS = /[\s:–-]*(\((game preview|pc|windows( 10)?|xbox one|xbox series x\|s)\)|\b(for )?(windows( 10)?( edition)?( \+ launcher)?|xbox)|\b(for )?pc( edition)?|\bconsole( edition)?|\bxbox one( version| edition)?|\bxbox series x\|s|\bcross-gen (bundle|edition)|\b(digital )?standard( edition)?)$/i;
+// PlayStation names end in "PS4 & PS5", with or without brackets.
+const TAGS = /[\s:|–-]*(\((game preview|pc|windows( 10)?|xbox one|xbox series x\|s)\)|\b(for )?(windows( 10)?( edition)?( \+ launcher)?|xbox)|\b(for )?pc( edition)?|\bconsole( edition)?|\bxbox one( version| edition)?|\bxbox series x\|s|\bcross-gen (bundle|edition)|\b(digital )?standard( edition)?|[[(]?\bPS[45]( ?[&+] ?PS[45])?( version| free upgrade)?[\])]?|\bplaystation ?[45] edition|\((playstation plus|cusa\d+)\))$/i;
 export function title(name) {
   let t = name.replace(/[™®©]/g, '').replace(/\s+/g, ' ').trim();
   for (let was = ''; was !== t;) { was = t; t = t.replace(TAGS, '').trim() || was; }

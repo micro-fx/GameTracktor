@@ -5,7 +5,7 @@
   "assets": { "directory": "./public", "run_worker_first": ["/api/*", "/playnite"] },
   // Created automatically on the first deploy.
   "d1_databases": [{ "binding": "DB" }],
-  // Keeps Discover and the Game Pass list up to date: new lists when due, and a few prices each time.
+  // Keeps Discover, the Game Pass list and the PS Plus list up to date: new lists when due, and a few prices each time.
   "triggers": { "crons": ["*/10 * * * *"] },
   // Keep the variables you set in the dashboard.
   "keep_vars": true,
