@@ -16,6 +16,8 @@ namespace GameTracktor
         [DataMember] public string extra;
         [DataMember] public string status;
         [DataMember] public int minutes;
+        // Came with PlayStation Plus instead of being bought. Only sent when true.
+        [DataMember(EmitDefaultValue = false)] public bool plus;
     }
 
     [DataContract]
@@ -47,11 +49,16 @@ namespace GameTracktor
                     platform = place,
                     extra = place == "PC" ? Store(store) : place == "Switch" ? Console(game.Platforms) : "",
                     status = Status(game.CompletionStatus?.Name),
-                    minutes = (int)Math.Min(game.Playtime / 60, 50000000)
+                    minutes = (int)Math.Min(game.Playtime / 60, 50000000),
+                    plus = place.StartsWith("PS") && Plus(game)
                 });
             }
             return body;
         }
+
+        // The PlayStation library add-on marks these games with a tag, a source, or both, depending on its settings.
+        static bool Plus(Game game) =>
+            game.Source?.Name == "PlayStation Plus" || game.Tags?.Any(t => t?.Name == "PlayStation Plus") == true;
 
         // Playnite's own names for platforms, or words in the name of one the user made.
         static bool Is(Platform p, string id, params string[] words) =>

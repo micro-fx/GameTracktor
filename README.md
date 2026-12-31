@@ -40,17 +40,19 @@ Each person signs in with an email code and has their own library, synced across
 
 **Stats**
 - Library value, physical vs digital, status, platforms, PC stores and top genres, with filters
-- With Game Pass on, a switch between the games you own, Game Pass and all games
+- With Game Pass or PS Plus on, a switch between the games you own, each subscription and all games
 
 **Playnite sync**, one way, from Playnite on a PC to the app
 - Brings in every game you own, played or not, from all the stores set up in Playnite
 - New games wait in a list where you add or skip them; games you already have are recognised
+- PlayStation games that came with PS Plus are kept apart from the ones you bought
 - Playtime on each game page, with a Library sort, kept up to date by itself
 
 **Settings**, grouped in boxes that expand
 - **Visual:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
 - **Account:** who is signed in, and sign out
 - **Playnite:** connect or disconnect, and review new games
+- **Game Pass and PS Plus:** switch on the ones you have and pick your plan. Their games show in the Library and Stats, apart from the ones you own. Both lists are for Poland and update every day.
 - **Backup:** save the whole collection to a JSON file, and restore it
 
 **Offline:** your last loaded list can still be browsed without a connection.

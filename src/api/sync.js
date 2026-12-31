@@ -41,29 +41,36 @@ async function add(db, user, picked) {
   const {results: games} = await db.prepare('SELECT id, name, list, platform, status, image, genre, about, info, edition FROM games WHERE user = ?').bind(user).all();
   const wished = new Map(), known = new Map(), passed = new Map();
   for (const g of games) {
-    if (g.list === 'pass') passed.set(norm(g.name), g);
+    if (g.list === 'pass' || g.list === 'plus') passed.set(g.list + norm(g.name), g);
     if (g.list === 'wish') wished.set(g.platform + norm(g.name), g);
     if (!known.has(norm(g.name)) || g.list === 'owned') known.set(norm(g.name), g);
   }
+  // Minutes of versions that were added before.
+  const linked = new Map((await db.prepare(`SELECT game, SUM(minutes) AS n FROM sync_items WHERE user = ? AND state = 'added' AND game != '' GROUP BY game`).bind(user).all()).results.map(r => [r.game, r.n]));
   const rows = [];
   for (const p of picked) {
     const item = waiting.get(p?.id);
     if (!item) continue;
     waiting.delete(p.id);
-    // A Game Pass game isn't bought, so a wish for it stays. One you already marked in the app keeps its status.
-    const pass = p.list === 'pass', mine = pass && passed.get(norm(String(p.name)));
+    // A Game Pass or PS Plus game isn't bought, so a wish for it stays. One you already marked in the app keeps its status.
+    const pass = p.list === 'pass' || p.list === 'plus', mine = pass && passed.get(p.list + norm(String(p.name)));
     const at = p.platform + norm(String(p.name)), wish = !pass && wished.get(at), twin = wish || known.get(norm(String(p.name)));
     if (wish) wished.delete(at);          // one wish becomes one game
     // Details are copied from the same game on another platform, which also shows the two together.
-    const g = {id: wish?.id || mine?.id || crypto.randomUUID(), name: p.name, list: pass ? 'pass' : 'owned', platform: p.platform, format: p.format, extra: EXTRAS[p.platform]?.includes(p.extra) ? p.extra : '',
+    const g = {id: wish?.id || mine?.id || crypto.randomUUID(), name: p.name, list: pass ? p.list : 'owned', platform: p.platform, format: p.format, extra: EXTRAS[p.platform]?.includes(p.extra) ? p.extra : '',
       status: mine?.status || (STATUSES.includes(p.status) ? p.status : 'backlog'), minutes: minutes(item.minutes) || 0, image: twin?.image || '', genre: twin?.genre || '', about: twin?.about || '', info: twin?.info || '', edition: (wish || mine)?.edition || ''};
-    if (valid(g)) rows.push({...g, name: g.name.trim(), item: p.id});
+    if (!valid(g)) continue;
+    // PS4 and PS5 versions of a PS Plus game become one entry, with their playtime together.
+    const twice = p.list === 'plus' && rows.find(r => r.id === g.id);
+    if (twice) { twice.minutes += g.minutes; twice.more.push(p.id); if (g.platform === 'PS5') twice.platform = 'PS5'; continue; }
+    if (p.list === 'plus') { passed.set(p.list + norm(g.name), g); if (mine) g.minutes += linked.get(mine.id) || 0; }
+    rows.push({...g, name: g.name.trim(), more: [p.id]});
   }
   if (!rows.length) return;
   const columns = ['id', 'name', 'list', 'platform', 'format', 'image', 'extra', 'status', 'genre', 'about', 'info', 'minutes', 'edition'];
   await db.batch(chunks(rows, 300).flatMap(list => [
     db.prepare(`INSERT OR REPLACE INTO games (user, ${columns.join(', ')}) SELECT ?, ${columns.map(c => `json_extract(value, '$.${c}')`).join(', ')} FROM json_each(?)`).bind(user, JSON.stringify(list)),
     db.prepare(`UPDATE sync_items SET state = 'added', game = t.game FROM (SELECT json_extract(value, '$[0]') AS id, json_extract(value, '$[1]') AS game FROM json_each(?2)) AS t
-      WHERE sync_items.user = ?1 AND sync_items.id = t.id`).bind(user, JSON.stringify(list.map(g => [g.item, g.id])))
+      WHERE sync_items.user = ?1 AND sync_items.id = t.id`).bind(user, JSON.stringify(list.flatMap(g => g.more.map(item => [item, g.id]))))
   ]));
 }
