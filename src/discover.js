@@ -85,8 +85,8 @@ async function buildDay(env, trending) {
   await save(env, 'day', {soon, hero: [...new Map(mixed.map(g => [g.id, g])).values()]}).run();
 }
 
-// Every six hours: the games on their way to Game Pass and PS Plus, each with its IGDB entry when there is one.
-const JOINING = {pass: [gamePass, [169, 49, 6]], plus: [psPlus, [167, 48]]}, RENEW = 6 * 36e5;
+// Every two days: the games on their way to Game Pass and PS Plus, each with its IGDB entry when there is one.
+const JOINING = {pass: [gamePass, [169, 49, 6]], plus: [psPlus, [167, 48]]}, RENEW = 2 * DAY, AGAIN = 6 * 36e5;
 async function buildJoining(env, name) {
   const [load, platforms] = JOINING[name], list = await load(), hits = new Map();
   // IGDB writes names its own way, so its slug ("nubbys-number-factory") counts too.
@@ -103,14 +103,14 @@ async function buildJoining(env, name) {
     return {on, plan, spots, game: g || {id: name + '-' + key(x.name), name: x.name, image: x.image, wide: '', spots, released: x.released, date: x.released ? '' : 'TBD', genre: x.genre, line: '', about: '', critics: 0, waiting: 0}};
   })).run();
 }
-// A source that fails keeps its old list, and is tried again with the next renewal.
+// A source that fails keeps its old list, and is tried again after six hours.
 async function joining(env) {
   const at = Object.fromEntries((await env.DB.prepare(`SELECT name, at FROM discover WHERE name IN ('pass', 'plus')`).all()).results.map(r => [r.name, r.at]));
   for (const name of Object.keys(JOINING)) if (!(Date.now() - at[name] < RENEW)) {
     try { await buildJoining(env, name); }
     catch (e) {
       console.log('joining ' + name + ': ' + e.message);
-      await env.DB.prepare(`INSERT INTO discover (name, data, at) VALUES (?, '[]', ?) ON CONFLICT (name) DO UPDATE SET at = excluded.at`).bind(name, Date.now()).run();
+      await env.DB.prepare(`INSERT INTO discover (name, data, at) VALUES (?, '[]', ?) ON CONFLICT (name) DO UPDATE SET at = excluded.at`).bind(name, Date.now() - RENEW + AGAIN).run();
     }
     return true;
   }
