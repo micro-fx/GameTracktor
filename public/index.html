@@ -11,16 +11,16 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0b0d;--card:#151519;--field:#17171b;--line:#222228;--accent:#ec6a35;--on:#140a05;--soft:#f08050;--text:#f5f3f1;--muted:#a8a39e;--dim:#8f8a86;
 --pill:#3a2a22;--rule:#232329;--quiet:#d0cbc7;--bar:#141417;--track:#1b1b20;--other:#d9d5d1;--good:#4fd3a0;--badge:#12382b;--badge-text:#6fe3b6;
---second:color-mix(in srgb,var(--accent) 35%,var(--other));--playing:var(--accent);--backlog:#e6c34a;--completed:#3fbf8f;--wish:#7aa7ff}
+--second:color-mix(in srgb,var(--accent) 35%,var(--other));--playing:var(--accent);--backlog:#9a86e8;--hold:#e6c34a;--unplayed:#7f8499;--beaten:#8fc46b;--abandoned:#c0696d;--played:#6ba3b8;--completed:#3fbf8f;--wish:#7aa7ff}
 :root.light{color-scheme:light;--bg:#f4f4f6;--card:#fff;--field:#e7e7ec;--line:#d5d5dc;--soft:#a83f0d;--text:#19181b;--muted:#57545b;--dim:#625f67;
 --pill:#e3b9a5;--rule:#e2e2e7;--quiet:#3c3a40;--bar:#fff;--track:#dfdfe5;--other:#8b8791;--good:#0b7350;--badge:#d3f1e4;--badge-text:#0b5f43;
---backlog:#b58a00;--completed:#1c9468;--wish:#3f73dd}
+--backlog:#6f55cf;--hold:#b58a00;--unplayed:#70758a;--beaten:#5d8f2f;--abandoned:#a8474c;--played:#2f7f96;--completed:#1c9468;--wish:#3f73dd}
 /* theme colours; orange is the default above */
 [data-accent=orange]{--accent:#ec6a35}
 [data-accent=red]{--accent:#f0525a;--deep:#b91c2b}
 [data-accent=pink]{--accent:#f071ae;--deep:#ad1f69}
 [data-accent=blue]{--accent:#5a9bfa;--deep:#1a58b8}
-[data-accent=purple]{--accent:#a784f7;--deep:#6639cb}
+[data-accent=purple]{--accent:#a784f7;--deep:#6639cb;--backlog:#d98ac4}
 [data-accent=omen]{--accent:#ff4655;--deep:#c01f34}
 [data-accent=gta]{--accent:#f0509b;--deep:#b91468}
 :root[data-accent]:not([data-accent=orange]){--on:#0c0a10;--soft:color-mix(in srgb,var(--accent) 82%,#fff);--pill:color-mix(in srgb,var(--accent) 24%,var(--bg))}
@@ -49,11 +49,6 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .filter{flex:1;width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-size:13px;font-weight:500;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .filter.on{border-color:var(--accent);color:var(--soft)}
 .sort{display:flex;align-items:center;gap:7px;height:44px;margin:4px 0 -12px auto;padding:0 4px;font-size:13px;font-weight:500;color:var(--muted)}
-.ends{display:flex;justify-content:flex-end}
-.ends .sort{margin-left:auto}
-#fClear{color:var(--text);margin-left:0}
-#fStatus,#fPlatform,#fSource,#fFormat,#fGenre{flex:1 1 30%}
-.wrap{flex-wrap:wrap}
 .sort svg{width:16px;height:16px}
 .sort b{font-weight:600;color:var(--soft)}
 #picker{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -71,7 +66,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 #note button{margin-left:8px;color:var(--soft);font-weight:600}
 .empty{text-align:center;color:var(--muted);padding:34px 20px;background:var(--card);border-radius:14px;margin-top:18px}
 /* library + wishlist */
-.group{display:flex;gap:10px;margin:22px 0 6px}
+.group{display:flex;align-items:center;gap:9px;margin:18px 0 4px}
 /* With Game Pass or PS Plus on, the count also picks which games are shown. The tap area is larger than it looks. */
 .views{position:relative;display:flex;align-items:center;gap:6px}
 .views:disabled{opacity:1;cursor:default}
@@ -85,7 +80,7 @@ h1{font-size:32px;font-weight:700;line-height:1.2}
 .choose select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .choose option{background:var(--card);color:var(--text)}
 .choose svg{position:absolute;right:12px;top:13px;width:18px;height:18px;color:var(--muted);pointer-events:none}
-html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card));color:var(--text)}
+html .badge.leaving{background:color-mix(in srgb,var(--hold) 24%,var(--card));color:var(--text)}
 #passMore{width:100%;margin-top:12px}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;font-size:16px;font-weight:500;cursor:pointer}
 .switch input{appearance:none;flex:none;position:relative;width:52px;height:30px;margin:0;border-radius:15px;background:var(--track);cursor:pointer;transition:background .15s}
@@ -94,24 +89,83 @@ html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card))
 .switch input:checked::before{translate:22px}
 .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .switch input:disabled{opacity:.5}
-.group i{width:3px;border-radius:2px;background:var(--c)}
-.group h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.group small{display:block;font-size:13px;color:var(--dim)}
-.line-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
-.open{display:flex;gap:14px;align-items:center;flex:1;min-width:0;text-align:left;align-self:stretch}
-.open .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--c)}
-.open .art{width:60px;height:80px;padding:5px;font-size:9px}
-.words{display:flex;flex-direction:column;gap:4px;min-width:0}
-.words strong{font-size:18px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
-.words small{font-size:13px;color:var(--muted)}
-.words em{display:flex;align-items:center;gap:6px;font-size:12px;font-style:normal;color:var(--quiet)}
-.words em::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+.group i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.group h2{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.group small{font-size:13px;color:var(--dim)}
+.line-item{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0}
+.open{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-align:left;align-self:stretch}
+.open .art{width:45px;height:60px;padding:4px;border-radius:5px;font-size:7px}
+.words{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.words strong{font-size:16px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.words small{font-size:13px;line-height:1.3;color:var(--muted)}
+.words .badge{margin-top:2px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none;font-size:13px;text-align:right}
+.side b{font-size:15px;font-weight:600}
+.side b.nil{color:var(--dim);font-weight:500}
+.side em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:500;color:color-mix(in srgb,var(--c) 82%,var(--text))}
+.side em::before,.dot{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.side .badge{align-self:flex-end}
+.side .btn{position:relative;height:30px;padding:0 11px;border-radius:9px;font-size:13px}
+.side .btn::after{content:'';position:absolute;inset:-7px 0}
+/* compact toolbar */
+.find{display:flex;align-items:center;gap:12px;height:46px;margin-top:6px;border-bottom:1px solid var(--line);color:var(--muted)}
+.find:focus-within{border-color:var(--accent)}
+.find svg{width:19px;height:19px}
+.find input{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;color:var(--text)}
+.tools{display:flex;gap:2px;margin:0 -10px;border-bottom:1px solid var(--rule)}
+.ico{position:relative;width:46px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.ico svg{width:21px;height:21px}
+.ico[aria-pressed=true]{color:var(--text)}
+.ico[aria-pressed=true]::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:2px;background:var(--accent)}
+.ico.on{color:var(--soft)}
+.ico b{position:absolute;right:3px;top:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--on);font-size:11px;line-height:16px}
+.ico b:empty{display:none}
+.tools .ico:nth-child(3){margin-left:auto}
+.picked{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.picked:empty{display:none}
+.picked button{display:flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 10px;border-radius:10px;background:var(--pill);font-size:13px;font-weight:500}
+.picked button:last-child{background:none;color:var(--muted)}
+.picked svg{width:13px;height:13px}
+/* sheets */
+.sheet.panel>div{display:flex;flex-direction:column;overflow:hidden;padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}
+.panel header{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;min-height:68px;border-bottom:1px solid var(--line);flex:none}
+.panel header h2{grid-column:2;text-align:center;font-size:20px!important;margin:0!important}
+.panel header button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--muted);grid-row:1}
+.panel header button:last-child{grid-column:3}
+.panel header svg{width:18px;height:18px}
+.panel .in{overflow-y:auto;padding:14px 0;flex:0 1 auto;min-height:0}
+.panel footer{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:14px;flex:none}
+.panel footer:empty{display:none}
+.panel footer .main{flex:1}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-bottom:8px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.opt:last-child{margin-bottom:0}
+.opt>span{flex:1;min-width:0}
+.opt small{font-size:13px;font-weight:400;color:var(--muted);max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt small.on{color:var(--soft)}
+.opt svg{width:17px;height:17px;color:var(--muted)}
+.opt:has(:checked:not([role=switch])){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.opt input:not([role=switch]){width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.opt input[type=radio]{appearance:none;border:2px solid var(--line);border-radius:50%}
+.opt input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 45%,#0000 50%)}
+.opt input[type=radio]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel .in>.label:first-child{margin-top:2px}
+#dPrices{padding-top:16px}
+#dAdd svg{width:22px;height:22px}
+#dCopies .copy:last-child{margin:0}
+#dPrices>.label:first-child{margin-top:0}
+#tiles .card:first-child:nth-last-child(odd){grid-column:1/-1}
+.desktop #tiles .card:first-child{grid-column:auto}
+.opt.switch input:not(:checked){background:var(--track)}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0}
+.order .opt{justify-content:center;margin:0;font-size:15px;text-align:center}
+.order .opt[aria-pressed=true]{border-color:var(--accent);color:var(--soft);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.sheet textarea{width:100%;min-height:130px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font:inherit;resize:vertical;outline:none}
+.sheet textarea:focus{border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:8px}
 .tile{display:flex;flex-direction:column;gap:5px;text-align:left;min-width:0}
 .tile .art{width:100%;height:auto;aspect-ratio:3/4;padding:9px;border-radius:10px;font-size:14px}
 .tile strong{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .tile small{font-size:11px;color:var(--muted)}
-#wishViewToggle,#viewToggle{width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center;flex:none}
 /* details */
 .back{width:44px;height:44px;border-radius:12px;background:var(--field);display:grid;place-items:center}
 .hero{display:flex;gap:18px;align-items:center;margin-top:16px}
@@ -120,6 +174,85 @@ html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card))
 .hero div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .hero small{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .hero b{font-size:14px;font-weight:600;color:var(--soft);text-transform:uppercase}
+/* game page */
+#dTop{position:relative;height:228px;margin:-22px -18px 0;overflow:hidden;background:var(--field)}
+#dTop img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+#dTop.soft img{filter:blur(20px) brightness(.75);transform:scale(1.2)}
+#dTop::after{content:'';position:absolute;inset:60% 0 0;background:linear-gradient(#0000,var(--bg))}
+#detail{position:relative}
+.float{position:absolute;z-index:1;top:16px;width:44px;height:44px;border-radius:13px;background:#1a191ddb;color:#f5f3f1;display:grid;place-items:center}
+#dBack{left:-8px}#dMore{right:-8px}
+#dMore svg,.mini svg{stroke-width:3}
+.game{display:flex;gap:16px;margin-top:14px}
+.game .art{width:86px;height:118px;border-radius:7px;padding:7px;font-size:12px;border:1px solid var(--line)}
+.game>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1}
+.game h1{font-size:25px;line-height:1.1;overflow-wrap:anywhere}
+.game small{font-size:14px;color:var(--muted)}
+.marks{display:flex;flex-wrap:wrap;gap:6px}
+.marks:empty{display:none}
+.mark{border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:12px;color:var(--muted)}
+.state{display:flex;align-items:center;gap:9px;min-height:44px;margin:-6px 0;padding-right:12px;font-size:17px;font-weight:600;color:color-mix(in srgb,var(--c) 85%,var(--text))}
+.state .dot{width:10px;height:10px}
+.state svg{width:15px;height:15px;rotate:90deg}
+.facts{display:grid;grid-template-columns:1.25fr 1.12fr .72fr;margin-top:18px;padding:13px 0;border-block:1px solid var(--rule)}
+.facts>*{text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding-left:14px;border-left:1px solid var(--line);min-width:0}
+.facts>:first-child{padding:0 8px 0 0;border:0}
+.facts span{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.facts b{font-size:17px;font-weight:600;line-height:1.3}
+.facts>:first-child b{font-size:29px;line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.facts span svg{width:13px;height:13px;margin-left:6px;vertical-align:-1px;color:var(--soft)}
+.time{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;margin-bottom:10px;font-size:15px}
+.time label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.time input{width:100%;min-width:0;height:46px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:right;outline:none;color:var(--text)}
+.time input:focus{border-color:var(--accent)}
+.time small{display:block;font-size:13px;color:var(--muted)}
+.facts i{font-style:normal;color:var(--dim)}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:14px;padding:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.acts>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:48px;font-size:14px;font-weight:600;color:inherit;text-decoration:none}
+.acts>*+*{border-left:1px solid var(--line)}
+.acts svg{color:var(--muted)}
+.acts .hot,.acts .hot svg{color:var(--soft)}
+.tabs{position:sticky;top:62px;z-index:2;display:flex;margin:8px -18px 0;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{position:relative;flex:1;height:50px;font-size:16px;font-weight:500;color:var(--muted)}
+.tabs [aria-selected=true]{color:var(--text)}
+.tabs [aria-selected=true]::after{content:'';position:absolute;inset:auto 14% -1px;height:3px;border-radius:2px;background:var(--accent)}
+#detail .pane{min-height:60vh}
+.mini{position:fixed;z-index:3;top:0;left:0;right:0;max-width:640px;height:62px;margin:auto;padding:0 8px;display:flex;align-items:center;gap:8px;background:var(--bg);visibility:hidden}
+.mini.on{visibility:visible}
+.mini>button{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.mini .art{width:33px;height:45px;padding:2px;font-size:5px;border-radius:4px}
+.mini div{flex:1;min-width:0}
+.mini strong{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini small{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+.drop{position:absolute;z-index:4;right:-8px;top:68px;width:236px;padding:6px 0;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 14px 40px #000a}
+.drop.low{position:fixed;top:60px;right:max(10px,calc(50vw - 310px))}
+.drop button{display:block;width:100%;min-height:48px;padding:6px 16px;text-align:left;font-size:16px;font-weight:500}
+.drop small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.drop .bad{border-top:1px solid var(--line);color:#f2686a}
+.light .drop .bad{color:#b3262b}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.turn{display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:600;color:var(--soft)}
+.turn svg{width:15px;height:15px;rotate:90deg}
+.turn.up svg{rotate:-90deg}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -18px 0;padding:0 18px;scroll-padding:0 18px;scrollbar-width:none}
+.shots img{height:130px;width:auto;border-radius:10px;scroll-snap-align:start;flex:none}
+.beat{display:grid;grid-template-columns:104px minmax(0,1fr) 46px;gap:12px;align-items:center;min-height:32px;font-size:14px;color:var(--muted)}
+.beat b{text-align:right;font-weight:600;font-size:15px;color:var(--text)}
+.beat i{display:block;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.beat i::before{content:'';display:block;height:100%;width:var(--w);border-radius:4px;background:var(--c)}
+.titled{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.titled .label{margin:0}
+.pen{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;color:var(--soft)}
+.pen svg{width:19px;height:19px}
+#dNote{width:100%;text-align:left;font-size:15px;line-height:1.5;color:var(--quiet);white-space:pre-line}
+#dNote.nil{font-style:italic;color:var(--dim)}
+.pair{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--rule);font-size:16px;font-weight:500}
+.pair>span:first-child{font-size:14px;font-weight:400;color:var(--muted)}
+.pair>span{padding:10px 0}
+.pair a,.pair span button{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:4px;padding:4px 0;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:4px 22px}
+.links a{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--soft);font-weight:500;text-decoration:none}
+.links svg{width:13px;height:13px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dAbout{font-size:15px;line-height:1.5;color:var(--quiet)}
 .words u{font-size:12px;text-decoration:none;color:var(--soft)}
@@ -131,13 +264,9 @@ html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card))
 .copy{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px}
 .copy span{flex:1;min-width:0;font-size:14px}
 .copy .btn{height:36px;padding:0 12px;font-size:13px}
-#dAdd{width:100%}
-#dRelease,#pMeta{white-space:pre-line}
-#dRelease{color:var(--muted);text-transform:none;font-weight:500}
+#pMeta{white-space:pre-line}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tags span{background:var(--field);border-radius:10px;padding:8px 12px;font-size:13px}
-#dScore{display:inline-flex;align-items:center;align-self:flex-start;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:4px 10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-#dScore b{font-size:16px;color:var(--soft)}
 .watch{display:flex;gap:10px;margin-top:18px}
 .watch a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
 .watch a.main{color:var(--on)}
@@ -284,18 +413,16 @@ html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card))
 #mChips button{flex:0 0 auto}
 .sect.month{margin:22px 0 0;font-size:15px;font-weight:600;color:var(--soft)}
 /* settings */
-.fold{padding:0;overflow:hidden}
-.fold summary{display:flex;align-items:center;gap:14px;min-height:70px;padding:12px 16px;cursor:pointer;list-style:none}
-.fold summary::-webkit-details-marker{display:none}
-.fold summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:14px}
-.fold summary i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--pill);color:var(--soft);flex:none}
-.fold summary span{flex:1;min-width:0}
-.fold strong{display:block;font-size:17px;font-weight:600}
-.fold small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.chev{color:var(--muted);transition:rotate .2s}
-.fold[open] .chev{rotate:180deg}
-.fold>div{padding:0 16px 16px}
-.fold .label:first-child{margin-top:6px}
+#settings .label{margin:26px 0 2px}
+.set{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:9px 0;border-bottom:1px solid var(--rule);text-align:left;color:inherit;text-decoration:none}
+.set.end{border:0}
+.set>.dot{--c:var(--dim);width:9px;height:9px}
+.set>.dot.on{--c:var(--good)}
+.set>span{flex:1;min-width:0}
+.set strong{display:block;font-size:17px;font-weight:600}
+.set small{display:block;font-size:14px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.set>svg{width:18px;height:18px;color:var(--muted)}
+#settings .hint{margin-top:10px}
 .menu{display:flex;flex-direction:column}
 .menu>*{display:flex;align-items:center;height:52px;text-align:left;font-size:16px;border-top:1px solid var(--rule);color:inherit;text-decoration:none}
 .menu>a{color:var(--soft)}
@@ -371,14 +498,15 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 .desktop nav button:hover,.desktop nav [aria-current=page]{background:var(--field)}
 .desktop #add i{width:28px;height:28px}
 .desktop #add svg{width:18px;height:18px}
-.desktop #library,.desktop #wishlist{display:flex;flex-wrap:wrap;column-gap:12px}
-.desktop #library>:is(.head,#news),.desktop #wishlist>.head,.desktop #sections,.desktop #wishes{width:100%}
-.desktop #library>.row,.desktop #wishlist>.row{flex:1 1 380px;align-items:center}
 .desktop .row .filter{height:48px;font-size:14px}
 .desktop .sort{margin:14px 0 0 auto}
-.desktop .ends{margin-left:auto}
-.desktop .wrap{flex-wrap:nowrap}
-.desktop .wrap .filter{flex:1}
+.desktop #detail{max-width:760px}
+.desktop #dTop{margin:0;height:300px;border-radius:22px}
+.desktop .float{top:12px}
+.desktop #dBack{left:12px}
+.desktop #dMore{right:12px}
+.desktop .drop:not(.low){top:64px;right:12px}
+.desktop .mini{left:200px;max-width:none}
 .desktop #qBar{bottom:0}
 .desktop #sections,.desktop #wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));column-gap:36px;margin-top:12px}
 .desktop #sections>:is(.group,.grid,.empty,#passMore),.desktop #wishes>:is(.grid,.empty){grid-column:1/-1}
@@ -393,16 +521,16 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
    A card behind something that has none in the other themes is drawn with ::before, which takes no space.
    :where keeps these rules as weak as the ones they replace, so order alone decides. */
 :root[data-accent=omen]{--p1:#1b1d2d;--p2:#141522;--card:#1b1d2d;--field:#23253a;--line:#2c2f45;--rule:#26283b;--edge-line:#ffffff0d;--bar:#191825;--track:#262940;--text:#f6f6fa;--muted:#a9acc0;--dim:#8f93aa;--quiet:#cfd1de;--good:#3fd6b0;--badge:#17463f;--badge-text:#7cf0d2;
---teal:#25b89a;--sky:#2f9fd0;--violet:#9a4fd0;--gold:#d9942a;--indigo:#3f49d8;--backlog:#e0a53a;--completed:#25b89a;--wish:#4aa8e8;--mix:34%;
+--teal:#25b89a;--sky:#2f9fd0;--violet:#9a4fd0;--gold:#d9942a;--indigo:#3f49d8;--backlog:#9a86e8;--hold:#e0a53a;--unplayed:#7f8499;--beaten:#8fc46b;--abandoned:#c0696d;--played:#6ba3b8;--completed:#25b89a;--wish:#4aa8e8;--mix:34%;
 --second:var(--teal)}
-:root.light[data-accent=omen]{--p1:#fff;--p2:#f7f7fc;--card:#fff;--field:#e6e7f1;--line:#d3d5e3;--rule:#e1e3ee;--edge-line:#1b1d2d14;--bar:#fff;--track:#dfe1ee;--text:#171826;--muted:#51546a;--dim:#5e6178;--quiet:#383a4d;--good:#08705a;--badge:#c9f1e7;--badge-text:#075948;--backlog:#c98612;--completed:#17947b;--wish:#2b84c8;--mix:26%}
+:root.light[data-accent=omen]{--p1:#fff;--p2:#f7f7fc;--card:#fff;--field:#e6e7f1;--line:#d3d5e3;--rule:#e1e3ee;--edge-line:#1b1d2d14;--bar:#fff;--track:#dfe1ee;--text:#171826;--muted:#51546a;--dim:#5e6178;--quiet:#383a4d;--good:#08705a;--badge:#c9f1e7;--badge-text:#075948;--backlog:#6f55cf;--hold:#c98612;--unplayed:#70758a;--beaten:#5d8f2f;--abandoned:#a8474c;--played:#2f7f96;--completed:#17947b;--wish:#2b84c8;--mix:26%}
 :root[data-accent=gta]{--bg:#0b0812;--p1:#1b132b;--p2:#130d20;--card:#1b132b;--field:#261c3b;--line:#3a2a57;--rule:#2b2040;--edge-line:#3a2a57;--bar:#171024;--track:#2d2145;--text:#fbf7ff;--muted:#b3a6c9;--dim:#998bb2;--quiet:#d9cfe8;--good:#4ade9c;--badge:#123f30;--badge-text:#7af0bd;
---teal:#34d399;--sky:#38a8f5;--violet:#a855f7;--gold:#f7b731;--indigo:#7c4dff;--backlog:#f7b731;--completed:#34d399;--wish:#38a8f5;--mix:16%;--glow:#3a1470;--ink:#1a0616;
+--teal:#34d399;--sky:#38a8f5;--violet:#a855f7;--gold:#f7b731;--indigo:#7c4dff;--backlog:#9a86e8;--hold:#f7b731;--unplayed:#7f8499;--beaten:#8fc46b;--abandoned:#c0696d;--played:#6ba3b8;--completed:#34d399;--wish:#38a8f5;--mix:16%;--glow:#3a1470;--ink:#1a0616;
 --neon:linear-gradient(100deg,#ff5fa8,#b65cff 55%,#4f8dff);--hot:linear-gradient(120deg,#ff6bb0,#b472ff);
 --second:var(--sky);
 --scene:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%233b1478'/%3E%3Cstop offset='.42' stop-color='%23b52a9c'/%3E%3Cstop offset='.72' stop-color='%23f2487f'/%3E%3Cstop offset='1' stop-color='%23ff9a52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23s)' d='M0 0h600v200H0z'/%3E%3Ccircle cx='300' cy='150' r='46' fill='%23ffc16b'/%3E%3Cg fill='%238a2a8c'%3E%3Cpath d='M0 117h28v83h-28z'/%3E%3Cpath d='M33 108h21v92h-21z'/%3E%3Cpath d='M57 128h25v72h-25z'/%3E%3Cpath d='M86 124h23v76h-23z'/%3E%3Cpath d='M112 133h29v67h-29z'/%3E%3Cpath d='M141 153h26v47h-26z'/%3E%3Cpath d='M171 139h20v61h-20z'/%3E%3Cpath d='M194 169h28v31h-28z'/%3E%3Cpath d='M228 174h20v26h-20z'/%3E%3Cpath d='M255 178h19v22h-19z'/%3E%3Cpath d='M278 171h27v29h-27z'/%3E%3Cpath d='M310 175h19v25h-19z'/%3E%3Cpath d='M333 163h25v37h-25z'/%3E%3Cpath d='M364 153h27v47h-27z'/%3E%3Cpath d='M398 167h16v33h-16z'/%3E%3Cpath d='M414 164h30v36h-30z'/%3E%3Cpath d='M449 163h21v37h-21z'/%3E%3Cpath d='M470 141h26v59h-26z'/%3E%3Cpath d='M500 125h30v75h-30z'/%3E%3Cpath d='M537 110h23v90h-23z'/%3E%3Cpath d='M565 134h20v66h-20z'/%3E%3Cpath d='M586 113h19v87h-19z'/%3E%3C/g%3E%3Cg fill='%232b0f45'%3E%3Cpath d='M0 115h33v85h-33z'/%3E%3Cpath d='M34 158h24v42h-24z'/%3E%3Cpath d='M64 142h27v58h-27z'/%3E%3Cpath d='M91 127h38v73h-38z'/%3E%3Cpath d='M131 117h27v83h-27z'/%3E%3Cpath d='M158 173h20v27h-20z'/%3E%3Cpath d='M178 159h37v41h-37z'/%3E%3Cpath d='M215 146h25v54h-25z'/%3E%3Cpath d='M244 152h28v48h-28z'/%3E%3Cpath d='M277 181h36v19h-36z'/%3E%3Cpath d='M318 181h33v19h-33z'/%3E%3Cpath d='M355 171h27v29h-27z'/%3E%3Cpath d='M389 156h28v44h-28z'/%3E%3Cpath d='M417 161h36v39h-36z'/%3E%3Cpath d='M460 130h26v70h-26z'/%3E%3Cpath d='M490 99h31v101h-31z'/%3E%3Cpath d='M524 157h40v43h-40z'/%3E%3Cpath d='M571 116h31v84h-31z'/%3E%3C/g%3E%3Cg fill='%23ffb866'%3E%3Cpath d='M5 181h2v3h-2z'/%3E%3Cpath d='M24 184h2v3h-2z'/%3E%3Cpath d='M20 182h2v3h-2z'/%3E%3Cpath d='M26 157h2v3h-2z'/%3E%3Cpath d='M48 177h2v3h-2z'/%3E%3Cpath d='M37 187h2v3h-2z'/%3E%3Cpath d='M41 187h2v3h-2z'/%3E%3Cpath d='M41 178h2v3h-2z'/%3E%3Cpath d='M85 160h2v3h-2z'/%3E%3Cpath d='M71 173h2v3h-2z'/%3E%3Cpath d='M72 158h2v3h-2z'/%3E%3Cpath d='M74 167h2v3h-2z'/%3E%3Cpath d='M100 147h2v3h-2z'/%3E%3Cpath d='M121 169h2v3h-2z'/%3E%3Cpath d='M108 191h2v3h-2z'/%3E%3Cpath d='M121 133h2v3h-2z'/%3E%3Cpath d='M145 173h2v3h-2z'/%3E%3Cpath d='M139 125h2v3h-2z'/%3E%3Cpath d='M139 144h2v3h-2z'/%3E%3Cpath d='M138 165h2v3h-2z'/%3E%3Cpath d='M168 182h2v3h-2z'/%3E%3Cpath d='M162 183h2v3h-2z'/%3E%3Cpath d='M169 191h2v3h-2z'/%3E%3Cpath d='M166 184h2v3h-2z'/%3E%3Cpath d='M206 181h2v3h-2z'/%3E%3Cpath d='M205 177h2v3h-2z'/%3E%3Cpath d='M190 189h2v3h-2z'/%3E%3Cpath d='M183 172h2v3h-2z'/%3E%3Cpath d='M221 153h2v3h-2z'/%3E%3Cpath d='M223 190h2v3h-2z'/%3E%3Cpath d='M218 162h2v3h-2z'/%3E%3Cpath d='M231 166h2v3h-2z'/%3E%3Cpath d='M254 185h2v3h-2z'/%3E%3Cpath d='M264 165h2v3h-2z'/%3E%3Cpath d='M253 183h2v3h-2z'/%3E%3Cpath d='M247 183h2v3h-2z'/%3E%3Cpath d='M298 189h2v3h-2z'/%3E%3Cpath d='M281 190h2v3h-2z'/%3E%3Cpath d='M302 191h2v3h-2z'/%3E%3Cpath d='M304 192h2v3h-2z'/%3E%3Cpath d='M332 191h2v3h-2z'/%3E%3Cpath d='M321 190h2v3h-2z'/%3E%3Cpath d='M336 192h2v3h-2z'/%3E%3Cpath d='M329 192h2v3h-2z'/%3E%3Cpath d='M362 186h2v3h-2z'/%3E%3Cpath d='M363 188h2v3h-2z'/%3E%3Cpath d='M370 178h2v3h-2z'/%3E%3Cpath d='M371 184h2v3h-2z'/%3E%3Cpath d='M396 183h2v3h-2z'/%3E%3Cpath d='M393 186h2v3h-2z'/%3E%3Cpath d='M406 189h2v3h-2z'/%3E%3Cpath d='M397 175h2v3h-2z'/%3E%3Cpath d='M423 188h2v3h-2z'/%3E%3Cpath d='M432 180h2v3h-2z'/%3E%3Cpath d='M447 170h2v3h-2z'/%3E%3Cpath d='M444 174h2v3h-2z'/%3E%3Cpath d='M467 149h2v3h-2z'/%3E%3Cpath d='M477 144h2v3h-2z'/%3E%3Cpath d='M463 173h2v3h-2z'/%3E%3Cpath d='M471 174h2v3h-2z'/%3E%3Cpath d='M514 160h2v3h-2z'/%3E%3Cpath d='M493 124h2v3h-2z'/%3E%3Cpath d='M498 185h2v3h-2z'/%3E%3Cpath d='M512 138h2v3h-2z'/%3E%3Cpath d='M539 181h2v3h-2z'/%3E%3Cpath d='M535 170h2v3h-2z'/%3E%3Cpath d='M536 177h2v3h-2z'/%3E%3Cpath d='M530 177h2v3h-2z'/%3E%3Cpath d='M596 151h2v3h-2z'/%3E%3Cpath d='M582 147h2v3h-2z'/%3E%3Cpath d='M576 174h2v3h-2z'/%3E%3Cpath d='M575 184h2v3h-2z'/%3E%3C/g%3E%3Cg fill='%2312061f'%3E%3Cpath d='M56 200Q57 140 46 80Q63 140 65 200z'/%3E%3Cpath d='M46 80Q15 57 -10 91Q15 71 46 80z'/%3E%3Cpath d='M46 80Q22 39 2 77Q22 53 46 80z'/%3E%3Cpath d='M46 80Q35 26 26 66Q35 39 46 80z'/%3E%3Cpath d='M46 80Q57 26 66 66Q57 39 46 80z'/%3E%3Cpath d='M46 80Q71 40 91 78Q71 54 46 80z'/%3E%3Cpath d='M46 80Q77 59 102 93Q77 73 46 80z'/%3E%3Cpath d='M46 80Q77 81 102 109Q77 94 46 80z'/%3E%3Cpath d='M46 80Q15 77 -11 106Q15 90 46 80z'/%3E%3Cpath d='M155 200Q160 159 170 118Q165 159 162 200z'/%3E%3Cpath d='M170 118Q148 101 130 126Q148 111 170 118z'/%3E%3Cpath d='M170 118Q153 89 138 116Q153 99 170 118z'/%3E%3Cpath d='M170 118Q162 79 156 108Q162 89 170 118z'/%3E%3Cpath d='M170 118Q178 79 184 108Q178 89 170 118z'/%3E%3Cpath d='M170 118Q188 90 203 117Q188 99 170 118z'/%3E%3Cpath d='M170 118Q192 103 210 127Q192 113 170 118z'/%3E%3Cpath d='M170 118Q192 118 210 139Q192 128 170 118z'/%3E%3Cpath d='M170 118Q148 116 129 137Q148 126 170 118z'/%3E%3Cpath d='M541 200Q548 135 559 70Q554 135 550 200z'/%3E%3Cpath d='M559 70Q527 46 501 81Q527 60 559 70z'/%3E%3Cpath d='M559 70Q534 28 513 67Q534 42 559 70z'/%3E%3Cpath d='M559 70Q548 13 539 56Q548 28 559 70z'/%3E%3Cpath d='M559 70Q570 13 579 56Q570 28 559 70z'/%3E%3Cpath d='M559 70Q585 29 606 68Q585 43 559 70z'/%3E%3Cpath d='M559 70Q591 48 617 83Q591 63 559 70z'/%3E%3Cpath d='M559 70Q591 71 617 100Q591 85 559 70z'/%3E%3Cpath d='M559 70Q527 67 500 97Q527 81 559 70z'/%3E%3Cpath d='M443 200Q444 161 434 122Q448 161 449 200z'/%3E%3Cpath d='M434 122Q413 106 396 129Q413 116 434 122z'/%3E%3Cpath d='M434 122Q418 94 404 120Q418 104 434 122z'/%3E%3Cpath d='M434 122Q427 85 421 113Q427 94 434 122z'/%3E%3Cpath d='M434 122Q441 85 447 113Q441 94 434 122z'/%3E%3Cpath d='M434 122Q451 95 465 121Q451 104 434 122z'/%3E%3Cpath d='M434 122Q455 108 472 131Q455 117 434 122z'/%3E%3Cpath d='M434 122Q455 122 472 142Q455 132 434 122z'/%3E%3Cpath d='M434 122Q413 120 395 140Q413 129 434 122z'/%3E%3C/g%3E%3C/svg%3E")}
 :root.light[data-accent=gta]{--bg:#f7f1fb;--p1:#fff;--p2:#fdf8ff;--card:#fff;--field:#f0e6f7;--line:#dfcfec;--rule:#eadff2;--edge-line:#dfcfec;--bar:#fff;--track:#eadff2;--text:#1d1029;--muted:#5d4d70;--dim:#695a7c;--quiet:#43345a;--good:#08704b;--badge:#cdf3e1;--badge-text:#075a3d;
---teal:#12a871;--sky:#1c7fd0;--gold:#9a6500;--backlog:#c98500;--completed:#12a871;--wish:#1c7fd0;--mix:12%;--glow:#e9c8ff;--neon:linear-gradient(100deg,#d81b74,#8a35dd 55%,#2b62d9)}
+--teal:#12a871;--sky:#1c7fd0;--gold:#9a6500;--backlog:#6f55cf;--hold:#c98500;--unplayed:#70758a;--beaten:#5d8f2f;--abandoned:#a8474c;--played:#2f7f96;--completed:#12a871;--wish:#1c7fd0;--mix:12%;--glow:#e9c8ff;--neon:linear-gradient(100deg,#d81b74,#8a35dd 55%,#2b62d9)}
 :where(:root:is([data-accent=omen],[data-accent=gta])){
 .card,.empty,.offer,.copy,.narrow button,#picker>div,#link>form,.sheet>div{--h:var(--indigo);background:linear-gradient(135deg,var(--p1) 38%,color-mix(in srgb,var(--h) var(--mix),var(--p2)));box-shadow:inset 0 0 0 1px var(--edge-line)}
 .line-item,.hero,.soon,.lane,#charts>div{position:relative;isolation:isolate;border-color:transparent}
@@ -420,7 +548,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 .offer:has(.good,.badge){--h:var(--teal)}
 .copy{--h:var(--sky)}
 .total{--h:var(--gold)}
-.input,.filter,.back,#viewToggle,#wishViewToggle,.round{background:var(--p1)}
+.input,.filter,.back,.round{background:var(--p1)}
 .copy .btn{background:#0000002e}
 &.light .copy .btn{background:#ffffffb0}
 #tiles b,.total b{color:var(--text)}
@@ -448,7 +576,6 @@ h1{font-family:Anton,Impact,Outfit,sans-serif;font-weight:400;letter-spacing:.01
 .btn.main,.watch a.main{color:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 74%,#1a1024),color-mix(in srgb,var(--accent) 44%,#1a1430));box-shadow:inset 3px 0 var(--accent)}
 .btn.line{color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,var(--p1));background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,var(--p1)),color-mix(in srgb,var(--accent) 10%,var(--p1)))}
 .chips button[aria-pressed=true],.makers button[aria-pressed=true]{color:var(--text);background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 56%,var(--p1)),color-mix(in srgb,var(--accent) 18%,var(--field)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,var(--p1))}
-#dChips button[aria-pressed=true]{background:linear-gradient(120deg,color-mix(in srgb,var(--now) 56%,var(--p1)),color-mix(in srgb,var(--now) 18%,var(--field)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now) 45%,var(--p1))}
 .filter.on{color:var(--text);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 34%,var(--p1)),var(--p1))}
 .slide .round,.promo .round.on,#add i{color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,#1a1024),color-mix(in srgb,var(--accent) 45%,#1a1430))}
 }
@@ -475,7 +602,7 @@ h1{width:fit-content;color:#0000;background:var(--neon);-webkit-background-clip:
 #libValue,#libValue .label,#libValue b{color:#fff}
 #libValue{background:linear-gradient(90deg,#12061fb3,#12061f40),var(--scene) 50% 100%/cover}
 /* neon pills */
-.btn,.input,.filter,.chips button,.back,#viewToggle,#wishViewToggle,.makers button{border-radius:24px}
+.btn,.input,.filter,.chips button,.back,.makers button{border-radius:24px}
 .btn.main,.watch a.main,.chips button[aria-pressed=true],.makers button[aria-pressed=true],.slide .round,.promo .round.on,#add i{color:#1a0616;background:var(--hot)}
 .btn.line{color:var(--text);border-color:transparent;background:linear-gradient(var(--p1),var(--p1)) padding-box,var(--neon) border-box}
 .line-item .btn.line{border-color:color-mix(in srgb,var(--accent) 60%,var(--p1));background:color-mix(in srgb,var(--accent) 12%,var(--p1))}
@@ -518,18 +645,18 @@ addEventListener('resize', applyLook);
 <section id="library">
   <div class="head"><h1>Library</h1><button type="button" class="pill views" id="libCount" aria-haspopup="dialog"></button></div>
   <button type="button" id="news" hidden><span></span><b>Review</b></button>
-  <div class="row"><input id="search" class="input" type="search" placeholder="Search games..." aria-label="Search games" autocomplete="off"><button id="viewToggle"></button></div>
-  <div class="row wrap"><button type="button" class="filter" id="fStatus" aria-haspopup="dialog"></button><button type="button" class="filter" id="fPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="fSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="fFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="fGenre" aria-haspopup="dialog"></button></div>
-  <div class="ends"><button type="button" class="sort" id="fClear" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear filters</button><button type="button" class="sort" id="libSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button></div>
+  <label class="find"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.500 16.500L21 21"/></svg><input id="search" type="search" placeholder="Search games..." aria-label="Search games" autocomplete="off"></label>
+  <div class="tools"><button type="button" class="ico" id="libRows" aria-label="Show as rows"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" class="ico" id="libGrid" aria-label="Show as grid"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button type="button" class="ico" id="libFilter" aria-haspopup="dialog" aria-label="Filters"><svg viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h9M18 18h3M16 3.500v5M9 9.500v5M15 15.500v5"/></svg><b></b></button><button type="button" class="ico" id="libSort" aria-haspopup="dialog" aria-label="Sort"><svg viewBox="0 0 24 24"><path d="M6 4v16M2.500 16.500L6 20l3.500-3.500M13 6h8M13 11h6M13 16h4"/></svg></button></div>
+  <div class="picked" id="libPicked"></div>
   <div id="sections"></div>
   <p class="hint" id="passNote" hidden></p>
 </section>
 
 <section id="wishlist" hidden>
   <div class="head"><h1>Wishlist</h1><span class="pill" id="wishCount"></span></div>
-  <div class="row"><input id="wSearch" class="input" type="search" placeholder="Search wishlist..." aria-label="Search wishlist" autocomplete="off"><button id="wishViewToggle"></button></div>
-  <div class="row"><button type="button" class="filter" id="wPlatform" aria-haspopup="dialog"></button><button type="button" class="filter" id="wSource" aria-haspopup="dialog"></button><button type="button" class="filter" id="wFormat" aria-haspopup="dialog"></button><button type="button" class="filter" id="wRelease" aria-haspopup="dialog"></button></div>
-  <button type="button" class="sort" id="wishSort" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>Sort: <b></b></span></button>
+  <label class="find"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.500 16.500L21 21"/></svg><input id="wSearch" type="search" placeholder="Search wishlist..." aria-label="Search wishlist" autocomplete="off"></label>
+  <div class="tools"><button type="button" class="ico" id="wishRows" aria-label="Show as rows"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" class="ico" id="wishGrid" aria-label="Show as grid"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button type="button" class="ico" id="wishFilter" aria-haspopup="dialog" aria-label="Filters"><svg viewBox="0 0 24 24"><path d="M3 6h10M19 6h2M3 12h3M12 12h9M3 18h9M18 18h3M16 3.500v5M9 9.500v5M15 15.500v5"/></svg><b></b></button><button type="button" class="ico" id="wishSort" aria-haspopup="dialog" aria-label="Sort"><svg viewBox="0 0 24 24"><path d="M6 4v16M2.500 16.500L6 20l3.500-3.500M13 6h8M13 11h6M13 16h4"/></svg></button></div>
+  <div class="picked" id="wishPicked"></div>
   <div id="wishes"></div>
 </section>
 
@@ -558,17 +685,18 @@ addEventListener('resize', applyLook);
 </section>
 
 <section id="detail" hidden>
-  <div class="head"><button class="back" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="btn main" id="dEdit">Edit</button></div>
-  <div class="cols"><div>
-  <div class="hero"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><b id="dStatus"></b><b id="dRelease"></b><span id="dScore"><b></b>Critics</span></div></div>
-  <div class="watch"><a class="btn main" id="dTrailer" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Trailer</a><a class="btn" id="dPlay" target="_blank" rel="noopener">Gameplay</a></div>
-  <h2 class="label">Status</h2><div class="chips two" id="dChips"></div>
-  <h2 class="label" id="dCopiesLabel">Copies</h2><div id="dCopies"></div><button class="btn line" id="dAdd">Add another copy</button>
-  </div><div>
-  <div id="dPrices"></div>
-  <h2 class="label" id="dAboutLabel">About</h2><p id="dAbout"></p>
-  <div class="tags" id="dTags"></div>
-  </div></div>
+  <div id="dTop"></div>
+  <button class="float" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="float" id="dMore" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+  <div class="mini" id="dMini"><button id="dBack2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span id="dArt2"></span><div><strong id="dName2"></strong><small id="dState2"></small></div><button id="dMore2" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
+  <div class="drop" id="dMenu" role="menu" hidden></div>
+  <div class="game" id="dGame"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><div class="marks" id="dMarks"></div><button type="button" class="state" id="dState" aria-haspopup="dialog"></button></div></div>
+  <div class="facts" id="dFacts"></div>
+  <div class="acts" id="dActs"></div>
+  <div class="tabs" role="tablist" id="dTabs"></div>
+  <div class="pane" id="dOverview"><div id="dFirst"></div>
+    <div class="titled"><h2 class="label" id="dCopiesLabel"></h2><button type="button" class="pen" id="dAdd" aria-label="Add another copy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="dCopies"></div>
+    <div id="dRest"></div></div>
+  <div class="pane" id="dPrices"></div>
 </section>
 
 <section id="review" hidden>
@@ -596,38 +724,20 @@ addEventListener('resize', applyLook);
 </section>
 
 <section id="settings" hidden>
-  <h1>Settings</h1>
-  <details class="card fold" id="setVisual"><summary><i><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s.8-1.500 2-1.500h2a4 4 0 0 0 4-4c0-4.500-4-8-9-8zM7.500 12h.01M9.500 7.500h.01M14.500 7.500h.01"/></svg></i><span><strong>Visual</strong><small id="sumVisual"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
-    <h2 class="label">Screen size</h2><div class="chips" id="setView"></div>
-    <p class="hint">Auto picks the layout that fits your screen.</p>
-    <h2 class="label">Size</h2><div class="chips" id="setSize"></div>
-    <p class="hint">Changes the text, buttons and pictures together.</p>
-    <h2 class="label">Colours</h2><div class="chips" id="setTheme"></div>
-    <h2 class="label">Theme</h2><div class="chips" id="setAccent"></div>
-    <p class="hint">These choices are saved on this device only.</p>
-  </div></details>
-  <details class="card fold" id="setAccount"><summary><i><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></i><span><strong>Account</strong><small id="who">Not signed in</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
-    <div class="menu"><a id="signout" href="/cdn-cgi/access/logout">Sign out</a></div>
-  </div></details>
-  <details class="card fold" id="setPlaynite"><summary><i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.700L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.700L3 16M3 21v-5h5"/></svg></i><span><strong>Playnite</strong><small id="sumPlaynite"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div id="playnite"></div></details>
-  <details class="card fold" id="setPass"><summary><i><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v3a3 3 0 0 1-5.500 1.700L15 15H9l-1.500 1.700A3 3 0 0 1 2 15v-3a5 5 0 0 1 5-5zM7 10v3M5.500 11.500h3M16 11.500h.01"/></svg></i><span><strong>Game Pass</strong><small id="sumPass"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
-    <label class="switch"><span>I have Xbox Game Pass</span><input type="checkbox" role="switch" id="passOn"></label>
-    <div id="passSet"><label class="choose">Your plan<span><select id="passPlan"></select><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></label>
-    <div id="passPlayField"><h2 class="label">Where you play</h2><div class="chips" id="passPlay"></div></div>
-    <button type="button" class="btn main" id="passGo" style="width:100%;margin-top:16px"></button></div>
-    <p class="hint" id="passHint"></p>
-  </div></details>
-  <details class="card fold" id="setPlus"><summary><i><svg viewBox="0 0 24 24"><path d="M12 3l4 6.500H8zM3.500 15h6v6h-6zM15 15l6 6M21 15l-6 6"/></svg></i><span><strong>PS Plus</strong><small id="sumPlus"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
-    <label class="switch"><span>I have PS Plus</span><input type="checkbox" role="switch" id="plusOn"></label>
-    <div id="plusSet"><label class="choose">Your plan<span><select id="plusPlan"></select><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></label>
-    <div id="plusPlayField"><h2 class="label">Your console</h2><div class="chips" id="plusPlay"></div></div>
-    <button type="button" class="btn main" id="plusGo" style="width:100%;margin-top:16px"></button></div>
-    <p class="hint" id="plusHint"></p>
-  </div></details>
-  <details class="card fold" id="setBackup"><summary><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg></i><span><strong>Backup</strong><small>Save or restore your games</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div>
-    <div class="menu"><button type="button" id="export">Save backup</button><button type="button" id="import">Restore backup</button></div>
-    <p id="msg" class="hint" role="status"></p>
-  </div></details>
+  <h1>Settings</h1><p class="hint" id="who" style="margin:0">Not signed in</p>
+  <h2 class="label">Connections</h2>
+  <button type="button" class="set" id="goPlaynite" aria-haspopup="dialog"><i class="dot" id="dotPlaynite"></i><span><strong>Playnite</strong><small id="sumPlaynite"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" class="set" id="goPass" aria-haspopup="dialog"><i class="dot" id="dotPass"></i><span><strong>Game Pass</strong><small id="sumPass"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" class="set end" id="goPlus" aria-haspopup="dialog"><i class="dot" id="dotPlus"></i><span><strong>PS Plus</strong><small id="sumPlus"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <h2 class="label">Appearance</h2>
+  <button type="button" class="set" id="goTheme" aria-haspopup="dialog"><span><strong>Theme</strong><small id="sumTheme"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" class="set end" id="goSize" aria-haspopup="dialog"><span><strong>Layout and size</strong><small id="sumSize"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <h2 class="label">Your data</h2>
+  <button type="button" class="set" id="export"><span><strong>Save backup</strong><small>Download all your games as a file</small></span><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg></button>
+  <button type="button" class="set end" id="import"><span><strong>Restore backup</strong><small>Bring games back from a saved file</small></span><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3"/></svg></button>
+  <p id="msg" class="hint" role="status"></p>
+  <h2 class="label">Account</h2>
+  <a class="set end" id="signout" href="/cdn-cgi/access/logout"><span><strong>Sign out</strong><small>Your games stay saved</small></span><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></a>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </section>
 
@@ -674,6 +784,47 @@ addEventListener('resize', applyLook);
   <div class="actions"><button type="button" class="btn main" id="fixDone">Done</button></div>
 </div></div>
 
+<div id="setPlaynite" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-label="Playnite">
+  <header><h2>Playnite</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in"><div id="playnite"></div></div>
+</div></div>
+
+<div id="setPass" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-label="Game Pass">
+  <header><h2>Game Pass</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in">
+    <label class="switch"><span>I have Xbox Game Pass</span><input type="checkbox" role="switch" id="passOn"></label>
+    <div id="passSet"><label class="choose">Your plan<span><select id="passPlan"></select><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></label>
+    <div id="passPlayField"><h2 class="label">Where you play</h2><div class="chips" id="passPlay"></div></div>
+    <button type="button" class="btn main" id="passGo" style="width:100%;margin-top:16px"></button></div>
+    <p class="hint" id="passHint"></p></div>
+</div></div>
+
+<div id="setPlus" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-label="PS Plus">
+  <header><h2>PS Plus</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in">
+    <label class="switch"><span>I have PS Plus</span><input type="checkbox" role="switch" id="plusOn"></label>
+    <div id="plusSet"><label class="choose">Your plan<span><select id="plusPlan"></select><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></label>
+    <div id="plusPlayField"><h2 class="label">Your console</h2><div class="chips" id="plusPlay"></div></div>
+    <button type="button" class="btn main" id="plusGo" style="width:100%;margin-top:16px"></button></div>
+    <p class="hint" id="plusHint"></p></div>
+</div></div>
+
+<div id="setThemes" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-label="Theme">
+  <header><h2>Theme</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in">    <h2 class="label">Colours</h2><div class="chips" id="setTheme"></div>
+    <h2 class="label">Theme</h2><div class="chips" id="setAccent"></div>
+    <p class="hint">These choices are saved on this device only.</p></div>
+</div></div>
+
+<div id="setSizes" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-label="Layout and size">
+  <header><h2>Layout and size</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in">
+    <h2 class="label">Screen size</h2><div class="chips" id="setView"></div>
+    <p class="hint">Auto picks the layout that fits your screen.</p>
+    <h2 class="label">Size</h2><div class="chips" id="setSize"></div>
+    <p class="hint">Changes the text, buttons and pictures together.</p>
+</div>
+</div></div>
+
+<div id="panel" class="sheet panel" hidden><div role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <header><button type="button" id="panelBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 id="panelTitle"></h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in" id="panelIn"></div><footer id="panelFoot"></footer>
+</div></div>
+
 <div id="picker" hidden><div role="dialog" aria-modal="true" aria-labelledby="pickTitle">
   <h2 id="pickTitle"></h2><div id="pickList"></div>
   <div class="actions"><button type="button" class="btn" id="pickClear">Clear</button><button type="button" class="btn main" id="pickDone">Done</button></div>
@@ -692,11 +843,11 @@ addEventListener('resize', applyLook);
 const $ = id => document.getElementById(id);
 const PLATS = ['PC','PS5','PS4','Xbox','Switch'], FORMS = ['Physical','Digital'];
 const EXTRAS = {PC: ['Steam','Xbox','GOG','Epic','Ubisoft','EA','Battle.net','Cracked','Other'], Switch: ['Switch 1','Switch 2']};
-const STATUS = {playing: ['Playing','var(--playing)'], backlog: ['Backlog','var(--backlog)'], completed: ['Completed','var(--completed)'], wish: ['Wishlist','var(--wish)'], pass: ['Not started','var(--dim)']};     // pass: in a subscription, without a status
-const GROUPS = [['playing','Currently playing','Pick up where you left off.'], ['backlog','Backlog','Waiting for their turn.'], ['completed','Completed','Finished and done.']];
-const ICONS = {rows:'M4 6h16M4 12h16M4 18h16', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};
+// backlog is shown as Plan to play. pass: in a subscription, without a status.
+const STATUS = {playing: ['Playing','var(--playing)'], hold: ['On hold','var(--hold)'], backlog: ['Plan to play','var(--backlog)'], unplayed: ['Not played','var(--unplayed)'], played: ['Played','var(--played)'], beaten: ['Beaten','var(--beaten)'], completed: ['Completed','var(--completed)'], abandoned: ['Abandoned','var(--abandoned)'], wish: ['Wishlist','var(--wish)'], pass: ['Not started','var(--dim)']};
+const OWNED = ['playing','hold','backlog','unplayed','played','beaten','completed','abandoned'];      // in the order the Library lists them
 const extraOf = g => EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '';
-const statusOf = g => g.list === 'wish' ? 'wish' : STATUS[g.status] && g.status !== 'wish' ? g.status : 'backlog';
+const statusOf = g => g.list === 'wish' ? 'wish' : OWNED.includes(g.status) || g.status === 'pass' ? g.status : 'backlog';
 // "Phantom" is shown as "Phantom Edition"; "Ultimate Pack" stays as it is.
 const editionOf = g => !g.edition ? '' : /\b(edition|pack|bundle|version|cut|collection)$/i.test(g.edition) ? g.edition : g.edition + ' Edition';
 const meta = g => isSub(g) ? [...playedOn(g), ...subsOf(g)].join(' · ') : [g.platform === 'PC' ? 'PC' : extraOf(g) || g.platform, g.platform === 'PC' && extraOf(g), editionOf(g), g.format].filter(Boolean).join(' · ');
@@ -710,18 +861,27 @@ let tab = 'library', stack = [];          // stack: screens opened on top of a t
 let cur = '', draft = null, sure = false;
 let layout = 'rows';
 try { layout = localStorage.getItem('layout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
-const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','fGenre','sPlatform','sStore','sGenre','wPlatform','wSource','wFormat','wRelease','xPlatform','qStore','qPlayed'].map(id => [id, []]));
+const filters = Object.fromEntries(['fStatus','fPlatform','fSource','fFormat','fGenre','fYear','fTime','fPlayed','sPlatform','sStore','sGenre','wPlatform','wSource','wFormat','wRelease','wSale','xPlatform','qStore','qPlayed'].map(id => [id, []]));
 const choices = {};
 let wishLayout = 'rows';
 try { wishLayout = localStorage.getItem('wishLayout') === 'grid' ? 'grid' : 'rows'; } catch (e) {}
 // Sort order of each list, remembered on this device.
-const SORTS = {
-  libSort: [['name', 'A to Z'], ['newest', 'Release date, newest first'], ['oldest', 'Release date, oldest first'], ['played', 'Playtime, most first']],
-  wishSort: [['name', 'A to Z'], ['soonest', 'Release date, soonest first'], ['cheapest', 'Price, lowest first'], ['drop', 'Biggest price drop']],
-  dealSort: [['popular', 'Most popular'], ['cheapest', 'Price, lowest first'], ['cut', 'Biggest discount'], ['newest', 'Release date, newest first'], ['name', 'A to Z']]
+const SORTS = {dealSort: [['popular', 'Most popular'], ['cheapest', 'Price, lowest first'], ['cut', 'Biggest discount'], ['newest', 'Release date, newest first'], ['name', 'A to Z']]};
+// Library and Wishlist: [name, first order, second order, value]. Games without a value go last either way.
+const FIELDS = {
+  libSort: {name: ['Name', 'A to Z', 'Z to A'], played: ['Playtime', 'Most first', 'Least first', x => -playedOf(x) || null], newest: ['Release date', 'Newest first', 'Oldest first', x => -dateOf(x.face) || null],
+    score: ['Critics score', 'Highest first', 'Lowest first', x => -scoreOf(x.face) || null]},
+  // Upcoming games by how soon they arrive, then games already out, latest first.
+  wishSort: {name: ['Name', 'A to Z', 'Z to A'], soonest: ['Release date', 'Soonest first', 'Latest first', x => !dateOf(x.face) ? null : released(x.face) ? 1e12 - dateOf(x.face) : dateOf(x.face)],
+    cheapest: ['Price', 'Lowest first', 'Highest first', x => freeGame(x) ? 0 : gameBest(x) || null], drop: ['Price drop', 'Biggest first', 'Smallest first', x => -gameDrop(x) || null]}
 };
-const sorts = {libSort: 'name', wishSort: 'name', dealSort: 'popular'};
-for (const id in sorts) try { const v = localStorage.getItem(id); if (SORTS[id].some(x => x[0] === v)) sorts[id] = v; } catch (e) {}
+const sorts = {libSort: 'name', wishSort: 'name', dealSort: 'popular'}, flips = {libSort: false, wishSort: false};
+for (const id in sorts) try {
+  const v = localStorage.getItem(id);
+  if (FIELDS[id] ? FIELDS[id][v] : SORTS[id].some(x => x[0] === v)) sorts[id] = v;
+  if (id in flips) flips[id] = localStorage.getItem(id + 'Flip') === '1';
+  if (v === 'oldest') { sorts[id] = 'newest'; flips[id] = true; }      // saved before the order had its own buttons
+} catch (e) {}
 
 // ---- pictures ----
 function picture(url, fail){
@@ -760,7 +920,9 @@ function cleanInfo(i){
   const score = v => Number.isInteger(v) && v > 0 && v <= 100 ? v : 0;
   const int = v => Number.isInteger(v) ? v : 0;
   return {igdb: int(i.igdb), released: int(i.released), date: str(i.date, 20), group: str(i.group, 40), solo: i.solo === true, source: str(i.source, 8), genres: list(i.genres), tags: list(i.tags), critics: score(i.critics), players: score(i.players),
-    metacritic: score(i.metacritic), trailer: /^[\w-]{11}$/.test(i.trailer) ? i.trailer : ''};
+    metacritic: score(i.metacritic), trailer: /^[\w-]{11}$/.test(i.trailer) ? i.trailer : '',
+    full: i.full === true, wide: isUrl(i.wide) ? i.wide : '', shots: Array.isArray(i.shots) ? i.shots.filter(isUrl).slice(0, 6) : [], maker: str(i.maker, 80), publisher: str(i.publisher, 80),
+    beat: Array.isArray(i.beat) && i.beat.length === 3 ? i.beat.map(int) : []};
 }
 // Old RAWG screenshots are swapped for real box art; other pictures are left alone.
 const betterImage = (old, next) => next && (!old || old.startsWith('https://media.rawg.io/')) ? next : old;
@@ -925,7 +1087,7 @@ function subGames(s){
     const p = subFor(s, g);
     if (p) { used.add(p); return [{...g, spots: p.spots, soon: p.soon, ends: p.ends}]; }
     // It has left the list. Kept when it's still yours to play, when you played it, and while the list isn't there to compare with.
-    return !s.ready || s.claimed?.includes(g.id) ? [g] : g.status !== 'backlog' || g.minutes ? [{...g, left: true}] : [];
+    return !s.ready || s.claimed?.includes(g.id) ? [g] : !['backlog','unplayed'].includes(g.status) || timeIn(g) ? [{...g, left: true}] : [];
   });
   s.rows.push(...s.games.filter(p => !used.has(p) && !owned.has(passKey(p.name))).map(p => {
     const id = s.prefix + p.ids[0], more = passInfo[id];
@@ -989,6 +1151,7 @@ function drawSub(s){
   at('On').checked = s.on; at('On').disabled = !store || saving;
   at('Set').hidden = !s.on;
   $(s.list === 'pass' ? 'sumPass' : 'sumPlus').textContent = !s.on ? 'Off' : s.plans[s.plan] + (s.ready ? ' · ' + count(n) : '');
+  $(s.list === 'pass' ? 'dotPass' : 'dotPlus').classList.toggle('on', s.on);
   at('Plan').value = s.plan; at('Plan').disabled = !store || saving;
   at('PlayField').hidden = s.plan === 'pc';
   at('Play').replaceChildren(...s.spots.map(v => {
@@ -1007,7 +1170,7 @@ for (const s of subs) {
   at('Plan').append(...Object.entries(s.plans).map(([v, label]) => { const o = el('option', '', label); o.value = v; return o; }));
   at('Plan').onchange = () => setSub(s, {plan: at('Plan').value});
   at('On').onchange = () => setSub(s, {on: at('On').checked});
-  at('Go').onclick = () => { clearLibrary(); libView = s.list; home('library'); };
+  at('Go').onclick = () => closeThen(() => { clearLibrary(); libView = s.list; home('library'); });
 }
 
 // ---- Playnite ----
@@ -1017,7 +1180,9 @@ for (const s of subs) {
 const edits = {};                          // changes made on the review list, by item
 let sync = null, unticked = new Set(), showSkipped = false, fixing = null;
 const playtime = m => !m ? '' : m < 60 ? m + ' min played' : Math.round(m / 60).toLocaleString('en-US') + ' h played';
-const playedOf = x => x.copies.reduce((n, c) => n + (c.minutes || 0), 0);
+// minutes come from Playnite, typed from you. The higher one counts; they are never added together.
+const timeIn = c => Math.max(c.minutes || 0, c.typed || 0);
+const playedOf = x => x.copies.reduce((n, c) => n + timeIn(c), 0);
 const ago = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 const waiting = () => sync?.items.filter(i => !i.skipped) || [];
 function takeSync(data){
@@ -1038,6 +1203,7 @@ let dropping = false;
 function drawPlaynite(){
   const box = $('playnite'), button = (text, cls, run) => { const b = el('button', 'btn ' + cls, text); b.type = 'button'; b.disabled = !store; b.onclick = run; return b; };
   const n = waiting().length, skipped = sync ? sync.items.length - n : 0;
+  $('dotPlaynite').classList.toggle('on', !!sync?.connected);
   $('sumPlaynite').textContent = !sync?.connected ? 'Bring in the games you own' : n ? count(n).replace(' game', ' new game') + ' to review' : sync.last ? 'Last sync ' + ago(sync.last) : 'Waiting for the first sync';
   if (!sync?.connected) {
     box.replaceChildren(el('p', '', 'Bring in every game you own from Playnite on your PC. New games wait for you to approve them.'), button('Connect Playnite', 'main', connect));
@@ -1045,7 +1211,8 @@ function drawPlaynite(){
   }
   box.replaceChildren(el('p', 'on', sync.last ? 'Connected. Last sync ' + ago(sync.last) + '.' : 'Waiting for the first sync from your PC.'),
     ...(sync.last ? [el('p', '', 'Syncs when Playnite updates its library. Playtime updates by itself.')] : []),
-    button('New from Playnite' + (n ? ' (' + n + ')' : ''), n ? 'main' : '', () => openReview()),
+    button('New from Playnite' + (n ? ' (' + n + ')' : ''), n ? 'main' : '', () => closeThen(() => openReview())),
+    button('Update add-on', '', () => { const a = el('a'); a.href = 'gametracktor.pext'; a.download = ''; a.click(); note('Open the downloaded file on your PC, then restart Playnite. Your key stays the same.'); }),
     button(dropping ? 'Tap again to disconnect' : 'Disconnect', '', async () => {
       if (!dropping) { dropping = true; drawPlaynite(); return; }
       dropping = false; await sendSync('DELETE');
@@ -1055,10 +1222,12 @@ async function connect(){
   try {
     const data = await api('sync', 'POST', {connect: true});
     $('pairKey').textContent = data.key; $('pairCopy').textContent = 'Copy key';
-    takeSync(data); openSheet('pair');
+    takeSync(data); closeThen(() => openSheet('pair'));
   } catch (e) { note('Couldn’t make a key. Please try again.'); }
 }
 function openSheet(id){ $(id).hidden = false; history.pushState({d: stack.length, picker: true}, ''); }
+// Closes the open sheet, then goes on, so the sheet doesn't stay in the phone's Back history.
+function closeThen(run){ addEventListener('popstate', () => run(), {once: true}); history.back(); }
 $('pairDone').onclick = $('fixDone').onclick = () => history.back();
 $('fix').onclick = e => { if (e.target === $('fix')) history.back(); };
 $('pairCopy').onclick = async () => {
@@ -1144,7 +1313,7 @@ function drawFix(){
   $('xHaveField').hidden = !sub;
   chips($('xHave'), [...(sub ? [[sub.list, sub.name]] : []), ['owned', 'I own it']], listOf(i), v => set('list', v));
   $('xStatusField').hidden = !!ownedTwin(i);
-  chips($('xStatus'), ['playing','backlog','completed'].map(k => [k, STATUS[k][0]]), i.status, v => set('status', v));
+  chips($('xStatus'), OWNED.map(k => [k, STATUS[k][0]]), i.status, v => set('status', v));
 }
 $('news').onclick = () => openReview();
 $('qBack').onclick = () => history.back();
@@ -1169,6 +1338,7 @@ function options(id, name, values){
   filters[id] = filters[id].filter(v => values.some(x => x[0] === v));
   choices[id] = {name, values};
   const picked = filters[id];
+  if (!b) return;      // in the Filters sheet, without a button of its own
   b.textContent = !picked.length ? (stats ? 'All' : name) : picked.length === 1 ? values.find(x => x[0] === picked[0])[1] : picked.length + ' picked';
   b.setAttribute('aria-label', name + ': ' + (picked.length ? picked.join(', ') : 'all'));
   b.classList.toggle('on', picked.length > 0);
@@ -1184,7 +1354,7 @@ function grouped(rows){
   for (const g of rows) { const k = keyOf(g); if (!map.has(k)) map.set(k, copiesOf(g)); }
   return [...map.values()].map(copies => {
     const face = copies.find(c => c.image) || copies[0];
-    const status = face.list === 'wish' ? 'wish' : ['playing','completed','backlog'].find(s => copies.some(c => statusOf(c) === s));
+    const status = face.list === 'wish' ? 'wish' : ['playing','hold','completed','beaten','played','backlog','abandoned','unplayed'].find(s => copies.some(c => statusOf(c) === s));
     return {face, copies, status};
   }).sort((a, b) => byName(a.face, b.face));
 }
@@ -1198,16 +1368,20 @@ function releaseText(g){
   return !when || when === 'TBD' ? 'Release date: TBD' : (released(g) ? 'Released ' : 'Releases ') + when;
 }
 
-function item(x, bar){
+const hours = m => m && m < 60 ? m + 'm' : Math.round((m || 0) / 60).toLocaleString('en-US') + 'h';
+function item(x){
   const [label, color] = STATUS[x.status];
   const b = el('button', 'open'), words = el('span', 'words');
   b.style.setProperty('--c', color);
   words.append(el('strong', '', x.face.name), el('small', '', metas(x)));
-  if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)), ...costText(x));
-  if (bar && sorts.libSort === 'played' && playedOf(x)) words.append(el('small', '', playtime(playedOf(x))));
+  if (x.status === 'wish') words.append(el('u', '', releaseText(x.face)));
   words.append(...badgeOf(x));
-  if (bar) { words.append(el('em', '', label)); b.append(el('span', 'bar')); }
   b.append(art(x.face), words);
+  if (x.status !== 'wish') {
+    const side = el('span', 'side'), n = playedOf(x), time = el('b', n ? '' : 'nil', hours(n));
+    time.setAttribute('aria-label', playtime(n) || 'No playtime');
+    side.append(time, el('em', '', label)); b.append(side);
+  }
   b.onclick = () => openDetail(x.face.id);
   return b;
 }
@@ -1222,35 +1396,34 @@ function tile(x){
 const byName = (a, b) => a.name.localeCompare(b.name);
 // Release time, or 0 when the game is shown as TBD.
 const dateOf = g => g.info?.date === 'TBD' ? 0 : g.info?.released || 0;
-// Games without a date go last; games on the same date stay alphabetical.
-const ORDER = {
-  newest: (a, b) => dateOf(b) - dateOf(a),
-  oldest: (a, b) => dateOf(a) - dateOf(b),
-  // Upcoming games by how soon they arrive, then games already out, latest first.
-  soonest: (a, b) => released(a) - released(b) || (released(a) ? dateOf(b) - dateOf(a) : dateOf(a) - dateOf(b))
-};
 function sorted(id, list){
-  $(id).querySelector('b').textContent = SORTS[id].find(x => x[0] === sorts[id])[1];
-  // Games without a price, or without a drop, go last.
-  if (sorts[id] === 'cheapest') {
-    const rank = x => freeGame(x) ? 0 : gameBest(x) || 1e9;
-    return list.sort((x, y) => rank(x) - rank(y));
-  }
-  if (sorts[id] === 'drop') return list.sort((x, y) => gameDrop(y) - gameDrop(x));
-  if (sorts[id] === 'played') return list.sort((x, y) => playedOf(y) - playedOf(x));
-  const order = ORDER[sorts[id]];
-  return order ? list.sort((x, y) => !dateOf(x.face) - !dateOf(y.face) || order(x.face, y.face) || byName(x.face, y.face)) : list;
+  const get = FIELDS[id][sorts[id]][3], way = flips[id] ? -1 : 1;
+  if (!get) return list.sort((a, b) => way * byName(a.face, b.face));
+  const at = new Map(list.map(x => [x, get(x)]));
+  return list.sort((a, b) => { const x = at.get(a), y = at.get(b); return (x === null) - (y === null) || way * (x - y) || byName(a.face, b.face); });
 }
 const count = n => n + (n === 1 ? ' game' : ' games');
 const is = (id, v) => !filters[id].length || filters[id].includes(v);
 const sources = rows => same(EXTRAS.PC.filter(s => rows.some(g => g.platform === 'PC' && g.extra === s)));
-function toggle(id, now){
-  const other = now === 'grid' ? 'rows' : 'grid';
-  $(id).innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[other] + '"/></svg>';
-  $(id).setAttribute('aria-label', 'Show as ' + other);
+// The compact toolbar: rows or grid, how many filters are on, and a chip for each so it can be taken off.
+function toolbar(p, now, ids, redraw){
+  $(p + 'Rows').setAttribute('aria-pressed', now === 'rows'); $(p + 'Grid').setAttribute('aria-pressed', now === 'grid');
+  const on = ids.flatMap(id => filters[id].map(v => [id, v]));
+  $(p + 'Filter').classList.toggle('on', !!on.length); $(p + 'Filter').querySelector('b').textContent = on.length || '';
+  const f = FIELDS[p + 'Sort'][sorts[p + 'Sort']], order = f[flips[p + 'Sort'] ? 2 : 1];
+  $(p + 'Sort').setAttribute('aria-label', 'Sort: ' + f[0] + ', ' + order);
+  $(p + 'Picked').replaceChildren(...on.map(([id, v]) => {
+    const b = el('button', '', TOGGLES[id] || choices[id].values.find(x => x[0] === v)[1]); b.type = 'button'; b.append(icon('cross'));
+    b.setAttribute('aria-label', 'Remove filter ' + b.textContent);
+    b.onclick = () => { filters[id] = filters[id].filter(x => x !== v); redraw(); };
+    return b;
+  }), ...(on.length ? [(b => { b.type = 'button'; b.onclick = () => { for (const id of ids) filters[id] = []; redraw(); }; return b; })(el('button', '', 'Clear all'))] : []));
 }
-
-const LIB_FILTERS = ['fStatus','fPlatform','fSource','fFormat','fGenre'];
+const TOGGLES = {fPlayed: 'Has playtime', wSale: 'Price drop or lowest ever'};
+const WISH_FILTERS = ['wSale','wPlatform','wSource','wFormat','wRelease'];
+const LIB_FILTERS = ['fPlayed','fStatus','fPlatform','fSource','fFormat','fGenre','fYear','fTime'];
+const yearOf = g => dateOf(g) ? String(new Date(dateOf(g) * 1000).getUTCFullYear()) : 'TBD';
+const timeOf = x => { const h = playedOf(x) / 60; return !h ? 'none' : h < 10 ? 'short' : h < 50 ? 'mid' : 'long'; };
 function clearLibrary(){ for (const id of LIB_FILTERS) filters[id] = []; $('search').value = ''; }
 // Opens the Library from Stats, on top of it so Back returns. Keeps the Stats filters and adds the tapped one.
 function showGames(id, value){
@@ -1281,48 +1454,57 @@ function noteOwned(id, on, view){
   const n = on ? ownedInSubs(inView(view)) : 0;
   $(id).hidden = !n; $(id).textContent = n + (n === 1 ? ' more is' : ' more are') + ' already in your own games.';
 }
-function drawLibrary(){
-  drawNews();
-  const only = !!SUBS[libView], shownSubs = inView(libView), waits = shownSubs.find(s => !s.ready), owned = only ? [] : games.filter(g => g.list === 'owned'), passed = viewGames(libView);
-  options('fStatus', 'Status', [...GROUPS.map(x => x[0]), ...(passed.length ? ['pass'] : [])].map(k => [k, STATUS[k][0]]));
-  const subNames = shownSubs.filter(s => passed.some(g => subsOf(g).includes(s.name))).map(s => s.name);
-  options('fPlatform', 'Platform', same(only ? spotsIn(libView) : PLATS));
-  // Every subscription game is digital and from one store.
-  options('fSource', 'Source', only ? [] : [...sources(owned), ...same(subNames)]);
-  options('fFormat', 'Format', only ? [] : same(FORMS));
-  $('fSource').hidden = $('fFormat').hidden = only;
-  options('fGenre', 'Genre', same([...new Set([...owned, ...passed].flatMap(genresOf))].sort()));
-  toggle('viewToggle', layout);
-  const q = $('search').value.trim().toLowerCase();
-  const fits = g => is('fFormat', g.format) && (!filters.fGenre.length || genresOf(g).some(x => filters.fGenre.includes(x))) && g.name.toLowerCase().includes(q);
+function libraryGames(){
+  const only = !!SUBS[libView], owned = only ? [] : games.filter(g => g.list === 'owned'), passed = viewGames(libView), q = $('search').value.trim().toLowerCase();
+  const fits = g => is('fFormat', g.format) && is('fYear', yearOf(g)) && (!filters.fGenre.length || genresOf(g).some(x => filters.fGenre.includes(x))) && g.name.toLowerCase().includes(q);
   const copies = owned.filter(g => is('fPlatform', g.platform) && is('fSource', g.platform === 'PC' ? g.extra : '') && fits(g));
   const extra = passed.filter(g => playedOn(g).some(s => is('fPlatform', s)) && fromSub('fSource', g) && fits(g))
     .map(g => ({face: g, copies: [g], status: statusOf(g)}));
-  const shown = sorted('libSort', [...grouped(copies), ...extra].filter(x => is('fStatus', x.status)).sort((a, b) => byName(a.face, b.face)));
+  const shown = sorted('libSort', [...grouped(copies), ...extra].filter(x => is('fStatus', x.status) && is('fTime', timeOf(x)) && (!filters.fPlayed.length || playedOf(x))));
+  return {q, owned, passed, copies, extra, shown};
+}
+function drawLibrary(){
+  drawNews();
+  const only = !!SUBS[libView], shownSubs = inView(libView), waits = shownSubs.find(s => !s.ready), all = [...(only ? [] : games.filter(g => g.list === 'owned')), ...viewGames(libView)], subsIn = all.filter(isSub);
+  options('fStatus', 'Status', [...OWNED, ...(subsIn.length ? ['pass'] : [])].map(k => [k, STATUS[k][0]]));
+  const subNames = shownSubs.filter(s => subsIn.some(g => subsOf(g).includes(s.name))).map(s => s.name);
+  options('fPlatform', 'Platform', same(only ? spotsIn(libView) : PLATS));
+  // Every subscription game is digital and from one store.
+  options('fSource', 'Source', only ? [] : [...sources(all.filter(g => !isSub(g))), ...same(subNames)]);
+  options('fFormat', 'Format', only ? [] : same(FORMS));
+  options('fGenre', 'Genre', same([...new Set(all.flatMap(genresOf))].sort()));
+  options('fYear', 'Release year', same([...new Set(all.map(yearOf))].sort((a, b) => b.localeCompare(a))));
+  options('fTime', 'Playtime', [['none', 'None yet'], ['short', 'Under 10 hours'], ['mid', '10 to 50 hours'], ['long', 'Over 50 hours']]);
+  toolbar('lib', layout, LIB_FILTERS, drawLibrary);
+  const {q, owned, passed, copies, extra, shown} = libraryGames();
   // While filtered, count what is listed. Stats counts copies, so show those too when they differ.
   const narrowed = !!q || LIB_FILTERS.some(id => filters[id].length), keys = new Set(shown.map(x => keyOf(x.face))), n = [...copies, ...extra.map(x => x.face)].filter(g => keys.has(keyOf(g))).length;
   const total = count(shown.length) + (narrowed && n !== shown.length ? ' · ' + n + ' copies' : '');
   $('libCount').replaceChildren(...(subsOn().length ? viewPill(libView, total) : [total]));
   $('libCount').disabled = !subsOn().length;
-  $('fClear').hidden = !narrowed;
   noteOwned('passNote', only && !waits && !narrowed, libView);
-  const groups = GROUPS.map(([key, name, sub]) => [key, name, sub, shown.filter(x => x.status === key)]), rest = shown.filter(x => x.status === 'pass');
+  const groups = OWNED.map(key => [key, key === 'playing' ? 'Currently playing' : STATUS[key][0], '', shown.filter(x => x.status === key)]), rest = shown.filter(x => x.status === 'pass');
   groups.push(['pass', 'Leaving soon', 'Play these before they leave Game Pass.', rest.filter(x => x.face.soon)], ['pass', 'More on ' + nameOfSubs(shownSubs), shownSubs.length > 1 ? 'Included with your plans.' : 'Included with your plan.', rest.filter(x => !x.face.soon)]);
   $('sections').replaceChildren(...groups.flatMap(([key, name, sub, list], at) => {
     if (!list.length) return [];
-    const head = el('div', 'group'), words = el('div'), hidden = at === 4 ? list.length - passLimit : 0;
+    const head = el('div', 'group'), total = list.length, hidden = at === OWNED.length + 1 ? total - passLimit : 0;
+    head.title = sub;
     if (hidden > 0) list = list.slice(0, passLimit);      // hundreds of games, so a part at a time
     head.style.setProperty('--c', STATUS[key][1]);
-    words.append(el('h2', '', name), el('small', '', sub));
-    head.append(el('i'), words);
+    head.append(el('i'), el('h2', '', name), el('small', '', total));
     const more = hidden > 0 ? [el('button', 'btn', 'Show more (' + hidden + ')')] : [];
     for (const b of more) { b.id = 'passMore'; b.onclick = () => { passLimit += 120; drawLibrary(); }; }
     if (layout === 'grid') { const grid = el('div', 'grid'); grid.append(...list.map(tile)); return [head, grid, ...more]; }
-    return [head, ...list.map(x => { const row = el('div', 'line-item'); row.style.setProperty('--c', STATUS[key][1]); row.append(item(x, true)); return row; }), ...more];
+    return [head, ...list.map(x => { const row = el('div', 'line-item'); row.style.setProperty('--c', STATUS[key][1]); row.append(item(x)); return row; }), ...more];
   }));
   if (!shown.length && loaded) $('sections').append(el('p', 'empty', only && waits ? waits.state || 'Getting the ' + waits.name + ' list…' : owned.length || passed.length ? 'No games match these filters.' : 'No games yet. Tap + to add your first one.'));
 }
 
+function wishGames(){
+  const q = $('wSearch').value.trim().toLowerCase();
+  return sorted('wishSort', grouped(games.filter(g => g.list === 'wish' && is('wPlatform', g.platform) && is('wSource', g.platform === 'PC' ? g.extra : '') && is('wFormat', g.format)
+    && is('wRelease', released(g) ? 'out' : 'soon') && g.name.toLowerCase().includes(q))).filter(x => !filters.wSale.length || gameDrop(x) || x.copies.some(c => isLow(offerOf(c)))));
+}
 function drawWishlist(){
   const wish = games.filter(g => g.list === 'wish');
   $('wishCount').textContent = count(grouped(wish).length);
@@ -1330,21 +1512,24 @@ function drawWishlist(){
   options('wSource', 'Source', sources(wish));
   options('wFormat', 'Format', same(FORMS));
   options('wRelease', 'Release', [['out', 'Out now'], ['soon', 'Upcoming']]);
-  toggle('wishViewToggle', wishLayout);
-  const q = $('wSearch').value.trim().toLowerCase();
-  const shown = sorted('wishSort', grouped(wish.filter(g => is('wPlatform', g.platform) && is('wSource', g.platform === 'PC' ? g.extra : '') && is('wFormat', g.format)
-    && is('wRelease', released(g) ? 'out' : 'soon') && g.name.toLowerCase().includes(q))));
+  toolbar('wish', wishLayout, WISH_FILTERS, drawWishlist);
+  const shown = wishGames();
   const buy = x => {
-    const b = el('button', 'btn line', 'Bought it'); b.style.flex = 'none';
+    const b = el('button', 'btn line', 'Bought it');
     b.onclick = () => openForm(x.face, true);
     return b;
   };
+  // Price above the button, at the end of a row.
+  const end = x => { const side = el('div', 'side'), [cost] = costText(x), low = cost?.className.includes('good') && !freeGame(x);
+    if (cost) { cost.textContent = cost.textContent.replace(' · Lowest ever', ''); side.append(cost); }
+    if (low) side.append(el('span', 'badge', 'Lowest ever'));
+    side.append(buy(x)); return side; };
   const wrap = wishLayout === 'grid' ? el('div', 'grid') : null;
   const cells = shown.map(x => {
     const box = el('div', wrap ? 'cell' : 'line-item');
     // Omen and GTA colours: teal for a price drop, indigo for games already out, violet for upcoming ones.
     box.style.setProperty('--c', gameDrop(x) ? 'var(--teal)' : released(x.face) ? 'var(--indigo)' : 'var(--violet)');
-    box.append(wrap ? tile(x) : item(x), buy(x));
+    box.append(wrap ? tile(x) : item(x), wrap ? buy(x) : end(x));
     return box;
   });
   if (wrap) wrap.append(...cells);
@@ -1382,7 +1567,7 @@ function drawStats(){
   $('statCount').hidden = !subsOn().length; $('statCount').replaceChildren(...viewPill(statView, count(unique.length)));
   noteOwned('statNote', only && !waits && !['sPlatform','sGenre'].some(id => filters[id].length), statView);
   if (waits) { $('statNote').hidden = false; $('statNote').textContent = waits.state || 'Getting the ' + waits.name + ' list…'; }
-  $('tiles').replaceChildren(...[['Games', unique.length], ...['completed','playing','backlog'].map(k => [STATUS[k][0], unique.filter(x => x.status === k).length, k])].map(([name, n, status]) => {
+  $('tiles').replaceChildren(...[['Games', unique.length], ...['completed','playing','backlog','hold','beaten','played','unplayed','abandoned'].map(k => [STATUS[k][0], unique.filter(x => x.status === k).length, k]).filter((t, n) => n < 3 || t[1])].map(([name, n, status]) => {
     const d = el('button', 'card'); d.type = 'button'; d.append(el('b', '', n), name, ...(n ? [icon('chev')] : []));
     d.disabled = !n; d.onclick = () => showGames(status && 'fStatus', status);
     return d;
@@ -1416,7 +1601,7 @@ const LOGOS = {
 };
 let makerPick = '';       // the logo picked in Deals, or '' for every platform
 let found = null, moreKind = 'trending', dealCut = '', peeked = 0;
-const PATHS = {chev: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', tick: 'M5 12.500l4.500 4.500L19 7.500', filter: 'M4 7h16M7 12h10M10 17h4'};
+const PATHS = {cross: 'M6 6l12 12M18 6L6 18', play: 'M7 4l13 8-13 8z', video: 'M4 6h16v12H4zM10 9.500l5 2.500-5 2.500z', copy: 'M4 6h11M4 11h8M4 16h6M17 11v8M13 15h8', bag: 'M5 8h14l1 13H4zM8 8a4 4 0 0 1 8 0', out: 'M7 17L17 7M9 7h8v8', pen: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', up: 'M18 20V4M14.500 7.500L18 4l3.500 3.500M3 6h8M3 11h6M3 16h4', down: 'M6 4v16M2.500 16.500L6 20l3.500-3.500M13 6h8M13 11h6M13 16h4', chev: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', tick: 'M5 12.500l4.500 4.500L19 7.500', filter: 'M4 7h16M7 12h10M10 17h4'};
 const icon = name => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', PATHS[name]); s.append(p); return s; };
 const makerOf = spot => /^PS/.test(spot) ? 'PlayStation' : platformOf(spot);
 const logo = maker => { const s = icon('plus'); s.setAttribute('class', 'logo'); s.setAttribute('aria-hidden', 'true'); s.firstChild.setAttribute('d', LOGOS[maker]); return s; };
@@ -1599,33 +1784,110 @@ function drawPeek(){
 $('mBack').onclick = $('pBack').onclick = () => history.back();
 
 // ---- details ----
+let pane = 'Overview', wholeAbout = false, allFacts = false;
+async function setStatus(x, v){
+  const g = x.face;
+  if (v === x.status) return;
+  if (isSub(g)) {
+    // Only games with a status are saved; "Not started" forgets it again.
+    if (v !== 'pass') return write(g.id, {...g, status: v});
+    const s = SUBS[g.list], p = subFor(s, g);
+    cur = p ? s.prefix + p.ids[0] : '';
+    if (!await write(g.id, null)) cur = g.id; else if (!p) history.back();
+    return;
+  }
+  for (const c of x.copies) if (!await write(c.id, {...c, list: v === 'wish' ? 'wish' : 'owned', status: v === 'wish' ? 'backlog' : v})) break;
+}
+function gameMenu(x){
+  const g = x.face, many = x.copies.length > 1, low = $('dMini').classList.contains('on'), box = $('dMenu');
+  const go = (label, run, cls, sub) => { const b = el('button', cls, label); b.type = 'button'; b.setAttribute('role', 'menuitem'); if (sub) b.append(el('small', '', sub)); b.onclick = () => { box.hidden = true; run(); }; return b; };
+  box.classList.toggle('low', low);
+  box.replaceChildren(
+    ...(many ? [] : [go('Edit game', () => openForm(g))]),
+    ...(g.list === 'wish' ? [] : [go('Edit playtime', () => openTime(x))]),
+    go('Add another copy', addCopy),
+    ...(many ? [] : [go('Wrong game?', () => { openForm(g); lookup(); }, '', 'Choose the right game')]),
+    ...(g.list === 'wish' ? [] : [go('Move to Wishlist', () => setStatus(x, 'wish'))]),
+    go('Remove from ' + (g.list === 'wish' ? 'Wishlist' : 'Library'), () => openRemove(x), 'bad'));
+  box.hidden = false; box.firstChild.focus({preventScroll: true});
+}
+addEventListener('pointerdown', e => { if (!$('dMenu').hidden && !$('dMenu').contains(e.target)) { $('dMenu').hidden = true; } });
+const part = (name, ...kids) => [el('h2', 'label', name), ...kids];
+const turn = (label, up, run) => { const b = el('button', up ? 'turn up' : 'turn', label); b.type = 'button'; b.append(icon('chev')); b.onclick = run; return b; };
+function drawOverview(g, x){
+  const i = g.info || {}, out = [], mins = playedOf(x);
+  if (g.about) {
+    const p = el('p', wholeAbout ? '' : 'clamp', g.about); p.id = 'dAbout';
+    out.push(...part('About', p));
+    if (g.about.length > 130) out.push(turn(wholeAbout ? 'Read less' : 'Read more', wholeAbout, () => { wholeAbout = !wholeAbout; render(); }));
+  }
+  if (i.shots?.length) { const box = el('div', 'shots'); box.tabIndex = 0; box.setAttribute('aria-label', 'Screenshots'); box.append(...i.shots.map(u => picture(u))); out.push(box); }
+  $('dFirst').replaceChildren(...out.splice(0));
+  if (i.beat?.some(Boolean)) {
+    const top = Math.max(...i.beat, mins);
+    out.push(...part('Time to beat', ...[['Your time', mins, 'var(--accent)'], ['Main story', i.beat[0], '#b9a54c'], ['With extras', i.beat[1], '#c8763c'], ['Everything', i.beat[2], '#4f9465']].filter(r => r[1]).map(([name, n, c]) => {
+      const line = el('div', 'beat'), bar = el('i'); bar.style.setProperty('--w', n / top * 100 + '%'); bar.style.setProperty('--c', c);
+      line.append(el('span', '', name), bar, el('b', '', hours(n))); return line;
+    })));
+  }
+  const pen = (label, run) => { const b = el('button', 'pen'); b.type = 'button'; b.append(icon('pen')); b.setAttribute('aria-label', label); b.onclick = run; b.disabled = !store; return b; };
+  if (!isNew(g)) {
+    const head = el('div', 'titled'), text = el('button', g.note ? '' : 'nil', g.note || 'Tap to add a note...'); text.id = 'dNote'; text.type = 'button'; text.disabled = !store;
+    text.onclick = () => openNote(g); head.append(el('h2', 'label', 'Your notes'), pen('Edit your notes', () => openNote(g))); out.push(head, text);
+  }
+  const row = (name, value) => { if (!value) return []; const d = el('div', 'pair'), v = el('span'); v.append(...[value].flat()); d.append(el('span', '', name), v); return [d]; };
+  const genres = genresOf(g).filter(v => v !== 'Unknown').flatMap((v, n) => { const b = el('button', '', v); b.type = 'button'; b.onclick = () => { clearLibrary(); libView = 'owned'; filters.fGenre = [v]; open('library'); }; return n ? [', ', b] : [b]; });
+  out.push(...part('Details',
+    ...row('Developer', i.maker), ...row('Released', dateOf(g) ? releaseText(g).replace(/^Release[sd] /, '') : 'TBD'), ...row('Genres', genres.length && genres),
+    ...(allFacts ? [...row('Publisher', i.publisher), ...row('Themes', (i.tags || []).join(', '))] : []),
+    ...(!i.publisher && !i.tags?.length ? [] : [turn(allFacts ? 'Fewer details' : 'More details', allFacts, () => { allFacts = !allFacts; render(); })])));
+  const q = encodeURIComponent(g.name), links = el('div', 'links');
+  links.append(...[['HowLongToBeat', 'https://howlongtobeat.com/?q=' + q], ['IGDB', 'https://www.igdb.com/search?q=' + q], ['GG.deals', 'https://gg.deals/games/?title=' + q]].map(([name, url]) => { const a = el('a', '', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(icon('out')); return a; }));
+  out.push(...part('Links', links));
+  $('dRest').replaceChildren(...out);
+}
 function drawDetail(){
   const g = gameOf(cur);
   if (!g) return;
-  const a = art(g); a.id = 'dArt'; $('dArt').replaceWith(a);
-  const onPass = isSub(g), x = onPass ? {face: g, copies: [g], status: statusOf(g)} : grouped([g])[0], many = x.copies.length > 1, wished = g.list === 'wish';
-  $('dName').textContent = g.name; $('dMeta').textContent = many ? x.copies.length + ' copies' : meta(g); $('dStatus').textContent = STATUS[x.status][0]; $('detail').style.setProperty('--now', STATUS[x.status][1]);
+  for (const id of ['dArt', 'dArt2']) { const a = art(g); a.id = id; $(id).replaceWith(a); }
+  const onPass = isSub(g), x = onPass ? {face: g, copies: [g], status: statusOf(g)} : grouped([g])[0], many = x.copies.length > 1, wished = g.list === 'wish', i = g.info || {};
+  const [label, color] = STATUS[x.status], mins = playedOf(x), wide = i.wide || g.image;
+  $('detail').style.setProperty('--now', color); $('detail').style.setProperty('--c', color);
+  $('dTop').className = i.wide ? '' : 'soft'; $('dTop').replaceChildren(...(wide ? [picture(wide)] : [])); $('dTop').style.background = $('dArt').style.background;
+  $('dName').textContent = $('dName2').textContent = g.name;
+  $('dMeta').textContent = [i.maker, dateOf(g) ? yearOf(g) : 'TBD'].filter(Boolean).join(' · ');
   const leaves = g.left ? 'Left ' + SUBS[g.list].name : g.soon ? 'Leaves ' + SUBS[g.list].name + ' ' + (g.ends ? new Date(g.ends * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : 'soon') : '';
   const badge = onText(x.copies);
-  $('dRelease').hidden = !wished && !leaves && !badge; $('dRelease').textContent = leaves || [wished && releaseText(g), badge].filter(Boolean).join('\n');
-  chips($('dChips'), ['playing','completed','backlog', onPass ? 'pass' : 'wish'].map(k => [k, STATUS[k][0]]), x.status, async v => {
-    if (v === x.status) return;
-    if (onPass) {
-      // Only games with a status are saved; "Not started" forgets it again.
-      if (v !== 'pass') await write(g.id, {...g, status: v});
-      else {
-        const s = SUBS[g.list], p = subFor(s, g);
-        cur = p ? s.prefix + p.ids[0] : '';
-        if (!await write(g.id, null)) cur = g.id; else if (!p) history.back();
-      }
-      return;
-    }
-    for (const c of x.copies) if (!await write(c.id, {...c, list: v === 'wish' ? 'wish' : 'owned', status: v === 'wish' ? 'backlog' : v})) break;
-  });
+  $('dMarks').replaceChildren(...(many ? [el('span', 'mark', x.copies.length + ' copies')] : [el('span', 'mark', meta(g))]), ...(leaves ? [el('span', 'badge leaving', leaves)] : []), ...(badge ? [el('span', 'badge', badge)] : []));
+  $('dState').replaceChildren(el('i', 'dot'), label, icon('chev')); $('dState').disabled = !store;
+  $('dState').setAttribute('aria-label', 'Status: ' + label + '. Change'); $('dState').onclick = () => openStatus(x);
+  $('dState2').replaceChildren(el('i', 'dot'), label + (wished ? '' : ' · ' + hours(mins)));
+  $('dMore').hidden = $('dMore2').hidden = onPass || !store; $('dMore').onclick = $('dMore2').onclick = () => gameMenu(x);
+  const fact = (name, ...v) => { const d = el('div'), b = el('b'); b.append(...v); d.append(el('span', '', name), b); return d; };
+  const last = Math.max(0, ...x.copies.map(c => c.last || 0)), price = wished && gameBest(x);
+  $('dFacts').replaceChildren(
+    wished ? fact('Best price', freeGame(x) ? 'Free' : price ? zl(price) : '–') : fact('Played', Math.floor(mins / 60).toLocaleString('en-US') + 'h ', el('i', '', String(mins % 60).padStart(2, '0') + 'm')),
+    wished ? fact('Release', releaseText(g).replace(/^Release[sd]? (date: )?/, '')) : fact('Last played', last ? new Date(last * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : mins ? '–' : 'Never'),
+    fact('Critics', scoreOf(g) || '–'));
+  // Tap the playtime to type it in.
+  if (!wished && !isNew(g) && store) { const d = $('dFacts').firstChild, b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Edit playtime'); b.append(...d.childNodes); b.querySelector('span').append(icon('pen')); b.onclick = () => openTime(x); d.replaceWith(b); }
+  const act = (tag, ic, text, cls) => { const e = el(tag, cls); e.append(icon(ic), text); return e; };
+  const clip = (ic, text, url, cls) => { const a = act('a', ic, text, cls); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const yt = t => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(g.name + ' ' + t);
+  const main = onPass || wished ? act('button', 'bag', onPass ? 'I bought it' : 'Bought it', 'hot') : act('button', 'copy', 'Add copy'); main.type = 'button'; main.disabled = !store;
+  main.onclick = onPass || wished ? () => openForm(g, true) : addCopy;
+  const clips = [clip('play', 'Trailer', i.trailer ? 'https://www.youtube.com/watch?v=' + i.trailer : yt('trailer'), onPass || wished ? '' : 'hot'), clip('video', 'Gameplay', yt(g.platform + ' gameplay'))];
+  $('dActs').replaceChildren(...(onPass || wished ? [main, ...clips] : [...clips, main]));
+  const panes = ['Overview', ...(onPass || !pricesOn ? [] : ['Prices'])];
+  $('dTabs').hidden = panes.length < 2; $('dCopiesLabel').textContent = onPass ? 'Your copy' : many ? 'Copies (' + x.copies.length + ')' : wished ? 'Wanted copy' : 'Your copy';
+  if (!panes.includes(pane)) pane = 'Overview';
+  $('dTabs').replaceChildren(...panes.map(p => { const b = el('button', '', p); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', p === pane); b.onclick = () => { pane = p; render(); if ($('dMini').classList.contains('on')) $('dActs').scrollIntoView({block: 'end'}); [...$('dTabs').children][panes.indexOf(p)].focus({preventScroll: true}); }; return b; }));
+  $('dOverview').hidden = pane !== 'Overview'; $('dPrices').hidden = pane !== 'Prices';
+  drawOverview(g, x);
   const action = (label, run) => { const b = el('button', 'btn', label); b.disabled = !store; b.onclick = run; return b; };
   $('dCopies').replaceChildren(...x.copies.map(c => {
     const row = el('div', 'copy');
-    const about = el('span', '', meta(c)); if (c.minutes) about.append(el('small', '', playtime(c.minutes)));
+    const about = el('span', '', meta(c)); if (timeIn(c)) about.append(el('small', '', playtime(timeIn(c)) + (c.typed > c.minutes ? ', typed in' : '')));
     row.append(about);
     if (wished && many) row.append(action('Bought it', () => { cur = c.id; openForm(c, true); }));
     if (onPass) { row.append(action('I bought it', () => openForm(g, true))); return row; }
@@ -1638,19 +1900,8 @@ function drawDetail(){
     return row;
   }));
   if (onPass) $('dPrices').replaceChildren(); else drawPrices(g, x);
-  $('dCopiesLabel').textContent = onPass ? 'Your copy' : 'Copies'; $('dAdd').hidden = onPass;
-  $('dChips').querySelectorAll('button').forEach(b => b.disabled = !store);
-  $('dEdit').disabled = $('dAdd').disabled = !store;
-  $('dEdit').hidden = many || onPass;
-  $('dAboutLabel').hidden = $('dAbout').hidden = !g.about;
-  $('dAbout').textContent = g.about || '';
-  const i = g.info || {};
-  $('dTags').replaceChildren(...[...genresOf(g).filter(x => x !== 'Unknown'), ...(i.tags || [])].map(t => el('span', '', t)));
-  $('dScore').hidden = !scoreOf(g);
-  $('dScore').firstChild.textContent = scoreOf(g) || '';
-  $('dTrailer').hidden = !i.trailer;
-  if (i.trailer) $('dTrailer').href = 'https://www.youtube.com/watch?v=' + i.trailer;
-  $('dPlay').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(g.name + ' ' + g.platform + ' gameplay');
+  $('dAdd').hidden = onPass;
+  $('dAdd').disabled = !store;
 }
 
 // ---- add / edit form ----
@@ -1680,7 +1931,7 @@ function drawForm(){
     chips($('pExtra'), same(extras), draft.extra, v => set('extra', draft.extra === v ? '' : v));
   }
   chips($('pForm'), same(FORMS), draft.format, v => set('format', v));
-  const keys = draft.buying ? ['playing','backlog','completed'] : ['playing','backlog','completed','wish'];
+  const keys = draft.buying ? OWNED : [...OWNED, 'wish'];
   chips($('pStatus'), keys.map(k => [k, STATUS[k][0]]), draft.status, v => { draft.picked = true; set('status', v); });
 }
 function drawMatches(){
@@ -1712,7 +1963,8 @@ function lookup(){
 function drawSettings(){
   for (const [id, box] of [['view', 'setView'], ['size', 'setSize'], ['theme', 'setTheme'], ['accent', 'setAccent']])
     chips($(box), LOOKS[id], look[id], v => { look[id] = v; try { localStorage.setItem(id, v); } catch (e) {} applyLook(); drawSettings(); });
-  $('sumVisual').textContent = ['theme', 'accent', 'size'].map(id => LOOKS[id].find(x => x[0] === look[id])[1]).join(' · ');
+  const chosen = ids => ids.map(id => LOOKS[id].find(x => x[0] === look[id])[1]).join(' · ');
+  $('sumTheme').textContent = chosen(['theme', 'accent']); $('sumSize').textContent = chosen(['view', 'size']);
   // Each theme button shows its own colour.
   $('setAccent').querySelectorAll('button').forEach((b, n) => { const dot = el('i'); dot.dataset.accent = LOOKS.accent[n][0]; b.prepend(dot); });
 }
@@ -1747,13 +1999,13 @@ function home(next){
   if (n) { addEventListener('popstate', () => setTimeout(() => scrollTo(0, 0), 50), {once: true}); history.go(-n); }
 }
 addEventListener('popstate', e => {
-  $('picker').hidden = $('link').hidden = $('pair').hidden = $('fix').hidden = true;
+  document.querySelectorAll('#picker,#link,.sheet').forEach(s => s.hidden = true); $('dMenu').hidden = true;
   stack = stack.slice(0, e.state?.d || 0);
   if (current() !== 'form') draft = null;
   if (current() === 'detail' && !gameOf(cur)) stack.pop();
   render();
 });
-function openDetail(id){ cur = id; open('detail'); const g = gameOf(id); if (!g) return; if (isNew(g)) return lookPass(g); enrich(g); if (!isSub(g)) loadGamePrices(id); }
+function openDetail(id){ cur = id; pane = 'Overview'; wholeAbout = allFacts = false; open('detail'); const g = gameOf(id); if (!g) return; if (isNew(g)) return lookPass(g); enrich(g); if (complete(g) && !g.info.full) fullFacts(g.info.igdb); if (!isSub(g)) loadGamePrices(id); }
 // A new copy of a game that is already saved: same details, its own platform and format.
 async function addCopy(){
   let g = games.find(x => x.id === cur);
@@ -1843,6 +2095,16 @@ async function refreshDetails(){
     await new Promise(done => setTimeout(done, 700));
   }
 }
+const FULL = ['full', 'wide', 'shots', 'maker', 'publisher', 'beat'];
+async function fullFacts(id){
+  try {
+    const {info} = await details('i' + id);
+    if (!info.full) return false;
+    for (const now of games.filter(g => complete(g) && g.info.igdb === id && !g.info.full))
+      if (!await write(now.id, {...now, info: {...now.info, ...Object.fromEntries(FULL.map(k => [k, info[k]]))}})) return false;
+    return true;
+  } catch (e) { return false; }
+}
 // Games added earlier get the new details filled in, one at a time.
 let filling = false;
 async function fillIn(){
@@ -1855,22 +2117,29 @@ async function fillIn(){
     if (await enrich(g) === 'unknown') { misses[g.id] = Date.now(); try { localStorage.setItem('matchChecks', JSON.stringify(misses)); } catch (e) {} }
     await new Promise(done => setTimeout(done, 700));       // IGDB allows 4 requests a second
   }
+  // Games saved before pictures, developer and time to beat were kept get them once.
+  for (const id of [...new Set(games.filter(g => complete(g) && !g.info.full && !(Date.now() - misses['i' + g.info.igdb] < 7 * 864e5)).map(g => g.info.igdb))]) {
+    if (!store) break;
+    if (!await fullFacts(id)) { misses['i' + id] = Date.now(); try { localStorage.setItem('matchChecks', JSON.stringify(misses)); } catch (e) {} }
+    await new Promise(done => setTimeout(done, 700));
+  }
   await refreshDetails();
   filling = false;
 }
 
 $('add').onclick = () => { if (current() !== 'form') openForm(); };
-$('cancel').onclick = $('dBack').onclick = () => history.back();
-$('dEdit').onclick = () => openForm(games.find(g => g.id === cur));
+$('cancel').onclick = $('dBack').onclick = $('dBack2').onclick = () => history.back();
+// The small title bar takes over once the title has scrolled away.
+new IntersectionObserver(([e]) => $('dMini').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0), {rootMargin: '-62px 0px 0px'}).observe($('dGame'));
 $('dAdd').onclick = addCopy;
 $('wSearch').oninput = drawWishlist;
-$('wishViewToggle').onclick = () => { wishLayout = wishLayout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('wishLayout', wishLayout); } catch (e) {} drawWishlist(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && (stack.length || !$('picker').hidden || !$('link').hidden || !$('pair').hidden || !$('fix').hidden)) history.back(); });
+for (const v of ['Rows', 'Grid']) $('wish' + v).onclick = () => { wishLayout = v.toLowerCase(); try { localStorage.setItem('wishLayout', wishLayout); } catch (e) {} drawWishlist(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dMenu').hidden) $('dMenu').hidden = true;
+  else if (e.key === 'Escape' && (stack.length || document.querySelector('#picker:not([hidden]),#link:not([hidden]),.sheet:not([hidden])'))) history.back(); });
 document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; home(b.dataset.tab); });
 $('search').oninput = drawLibrary;
 $('libCount').onclick = () => openView(libView, v => { libView = v; passLimit = 60; });
 $('statCount').onclick = () => openView(statView, v => { statView = v; });
-$('fClear').onclick = () => { clearLibrary(); drawLibrary(); };
 function openPicker(id){
   const {name, values} = choices[id];
   $('pickTitle').textContent = name;
@@ -1900,10 +2169,93 @@ function showPicker(clear){
   $('picker').hidden = false;
   history.pushState({d: stack.length, picker: true}, '');       // so the phone's Back button closes it
 }
+// ---- sheets ----
+// One sheet for filters, sorting, status, notes and removing. draw fills it and runs again after each change; nothing is kept until the main button is pressed.
+const press = (cls, text, run) => { const b = el('button', 'btn ' + cls, text); b.type = 'button'; b.onclick = run; return b; };
+function fill(title, body, foot, back){
+  $('panelTitle').textContent = title; $('panelBack').hidden = !back; $('panelBack').onclick = back || null;
+  $('panelIn').replaceChildren(...body); $('panelFoot').replaceChildren(...foot);
+}
+function choice(type, label, on, pick, color){
+  const row = el('label', 'opt'), box = el('input'); box.type = type; box.name = 'choice'; box.checked = on; box.onchange = () => pick(box.checked);
+  row.append(box); if (color) { const d = el('i', 'dot'); d.style.setProperty('--c', color); row.append(d); }
+  row.append(el('span', '', label)); return row;
+}
+function openFilters(ids, list){
+  let now = Object.fromEntries(ids.map(id => [id, [...filters[id]]])), at = '';
+  const tally = () => { const was = ids.map(id => filters[id]); for (const id of ids) filters[id] = now[id]; const n = list().length; ids.forEach((id, k) => filters[id] = was[k]); return n; };
+  const show = () => press('main', 'Show ' + count(tally()), () => { for (const id of ids) filters[id] = now[id]; history.back(); });
+  const draw = () => {
+    const keep = $('panelIn').scrollTop;
+    if (at) {
+      const {name, values} = choices[at];
+      fill(name, values.map(([v, label]) => choice('checkbox', label, now[at].includes(v), on => { now[at] = on ? [...now[at], v] : now[at].filter(x => x !== v); $('panelFoot').lastChild.replaceWith(show()); })),
+        [press('', 'Clear', () => { now[at] = []; draw(); }), show()], () => { at = ''; draw(); });
+    } else fill('Filters', ids.filter(id => TOGGLES[id] || choices[id].values.length > 0).map(id => {
+      if (TOGGLES[id]) {
+        const row = el('label', 'opt switch'), box = el('input'); box.type = 'checkbox'; box.setAttribute('role', 'switch'); box.checked = now[id].length > 0;
+        box.onchange = () => { now[id] = box.checked ? ['yes'] : []; $('panelFoot').lastChild.replaceWith(show()); };
+        row.append(el('span', '', TOGGLES[id]), box); return row;
+      }
+      const row = el('button', 'opt'), on = now[id].map(v => choices[id].values.find(x => x[0] === v)?.[1]).filter(Boolean); row.type = 'button';
+      row.append(el('span', '', choices[id].name), el('small', on.length ? 'on' : '', on.join(', ') || 'Any'), icon('chev')); row.onclick = () => { at = id; draw(); $('panelIn').scrollTop = 0; };
+      return row;
+    }), [press('', 'Clear all', () => { now = Object.fromEntries(ids.map(id => [id, []])); draw(); }), show()]);
+    $('panelIn').scrollTop = keep;
+  };
+  draw(); openSheet('panel');
+}
+function openOrder(id){
+  let by = sorts[id], flip = flips[id];
+  const draw = () => {
+    const order = el('div', 'order');
+    order.append(...[false, true].map(v => { const b = el('button', 'opt'); b.type = 'button'; b.setAttribute('aria-pressed', flip === v); b.append(icon(v ? 'up' : 'down'), FIELDS[id][by][v ? 2 : 1]); b.onclick = () => { flip = v; draw(); }; return b; }));
+    fill('Sort by', [...Object.entries(FIELDS[id]).map(([k, f]) => choice('radio', f[0], by === k, () => { by = k; flip = false; draw(); })), el('h2', 'label', 'Order'), order],
+      [press('main', 'Apply', () => { sorts[id] = by; flips[id] = flip; try { localStorage.setItem(id, by); localStorage.setItem(id + 'Flip', flip ? '1' : ''); } catch (e) {} history.back(); })]);
+  };
+  draw(); openSheet('panel');
+}
+function openStatus(x){
+  let now = x.status;
+  const keys = isSub(x.face) ? [...OWNED.filter(k => k !== 'unplayed'), 'pass'] : x.status === 'wish' ? ['wish', ...OWNED] : OWNED;
+  fill('Change status', keys.map(k => choice('radio', STATUS[k][0], now === k, () => { now = k; }, STATUS[k][1])), [press('main', 'Update', () => closeThen(() => setStatus(x, now)))]);
+  openSheet('panel');
+}
+function openNote(g){
+  const box = el('textarea'); box.maxLength = 1000; box.value = g.note; box.setAttribute('aria-label', 'Your notes'); box.placeholder = 'Where you stopped, what to try next...';
+  // Kept on every copy, so it stays when one is removed.
+  fill('Your notes', [box], [press('main', 'Save', () => closeThen(async () => { for (const c of isSub(g) ? [g] : copiesOf(g)) if (!await write(c.id, {...c, note: box.value})) break; }))]);
+  openSheet('panel'); box.focus();
+}
+function openTime(x){
+  const rows = x.copies.map(c => {
+    const row = el('div', 'time'), words = el('span', '', meta(c)), now = timeIn(c);
+    if (c.minutes) words.append(el('small', '', 'Playnite: ' + playtime(c.minutes)));
+    const field = (unit, label, value, max) => { const l = el('label'), f = el('input'); f.type = 'text'; f.inputMode = 'numeric'; f.maxLength = 5; f.value = value || ''; f.placeholder = '0'; f.setAttribute('aria-label', label + ', ' + meta(c)); f.oninput = () => { f.value = f.value.replace(/\D/g, ''); if (max && +f.value > max) f.value = max; }; l.append(f, unit); return [l, f]; };
+    const [h, hf] = field('h', 'Hours', Math.floor(now / 60)), [m, mf] = field('m', 'Minutes', now % 60, 59);
+    row.append(words, h, m);
+    return {c, row, value: () => +hf.value * 60 + +mf.value};
+  });
+  fill('Playtime', [...rows.map(r => r.row), el('p', '', 'If Playnite has more time than you type, Playnite’s number is shown. The two are never added together.')], [press('main', 'Save', () => closeThen(async () => {
+    for (const {c, value} of rows) { const now = gameOf(c.id), n = value(), typed = n === now?.minutes ? 0 : n; if (now && typed !== (now.typed || 0) && n !== timeIn(now) && !await write(c.id, {...now, typed})) return; }
+  }))]);
+  openSheet('panel');
+}
+function openRemove(x){
+  const n = x.copies.length;
+  fill('Remove game?', [el('p', '', x.face.name + (n > 1 ? ' and all ' + n + ' of its copies' : '') + ' will be deleted, with its playtime and notes.')], [press('', 'Cancel', () => history.back()),
+    press('main', 'Remove', () => closeThen(async () => { for (const c of x.copies) if (!await write(c.id, null)) return; home(); }))]);
+  openSheet('panel');
+}
+document.querySelectorAll('.sheet.panel').forEach(s => { s.querySelector('.shut').onclick = () => history.back(); s.onclick = e => { if (e.target === s) history.back(); }; });
+$('libFilter').onclick = () => openFilters(LIB_FILTERS, () => libraryGames().shown);
+$('wishFilter').onclick = () => openFilters(WISH_FILTERS, wishGames);
+for (const id in FIELDS) $(id).onclick = () => openOrder(id);
+for (const [b, id] of [['goPlaynite', 'setPlaynite'], ['goPass', 'setPass'], ['goPlus', 'setPlus'], ['goTheme', 'setThemes'], ['goSize', 'setSizes']]) $(b).onclick = () => openSheet(id);
 for (const id in SORTS) $(id).onclick = () => openSort(id);
 for (const id in filters) if ($(id)) $(id).onclick = () => openPicker(id);
 $('picker').onclick = e => { if (e.target === $('picker')) history.back(); };
-$('viewToggle').onclick = () => { layout = layout === 'grid' ? 'rows' : 'grid'; try { localStorage.setItem('layout', layout); } catch (e) {} drawLibrary(); };
+for (const v of ['Rows', 'Grid']) $('lib' + v).onclick = () => { layout = v.toLowerCase(); try { localStorage.setItem('layout', layout); } catch (e) {} drawLibrary(); };
 $('name').oninput = () => { if (!draft) return; Object.assign(draft, {name: $('name').value, image: '', genre: '', about: '', info: null, rid: null}); lookup(); };
 $('edition').oninput = () => { if (draft) draft.edition = $('edition').value; };
 $('form').onsubmit = async e => {
@@ -1951,8 +2303,8 @@ $('del').onclick = async () => {
 const CACHE_KEY = 'games-cache';
 const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish','pass','plus'].includes(g.list);
 const clean = g => ({id: g.id, name: g.name, list: g.list, platform: g.platform, format: g.format, image: isUrl(g.image) ? g.image : '', extra: extraOf(g),
-  status: ['playing','backlog','completed'].includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info), edition: str(g.edition, 40).trim(),
-  minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0});
+  status: OWNED.includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info), edition: str(g.edition, 40).trim(),
+  minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0, note: str(g.note, 1000).trim(), last: Number.isInteger(g.last) && g.last > 0 ? g.last : 0, typed: Number.isInteger(g.typed) && g.typed > 0 ? g.typed : 0});
 const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
 const forget = () => { try { localStorage.removeItem(CACHE_KEY); for (const s of subs) localStorage.removeItem(s.cache); } catch (e) {} };
 function note(text, retry){

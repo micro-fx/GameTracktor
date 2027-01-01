@@ -1,6 +1,6 @@
 // Network first, so updates arrive; cached copy when offline.
 // Change the number to make phones save a fresh copy; older copies are then deleted.
-const PREFIX = 'gametracktor-', CACHE = 'gametracktor-v17';
+const PREFIX = 'gametracktor-', CACHE = 'gametracktor-v18';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
