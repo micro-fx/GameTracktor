@@ -38,7 +38,7 @@ const move = (db, user, ids, from, to) => db.prepare(`UPDATE sync_items SET stat
 
 async function add(db, user, picked) {
   const waiting = new Map((await db.prepare(`SELECT id, minutes, last FROM sync_items WHERE user = ? AND state = 'new'`).bind(user).all()).results.map(r => [r.id, r]));
-  const {results: games} = await db.prepare('SELECT id, name, list, platform, status, image, genre, about, info, edition, note, typed, last FROM games WHERE user = ?').bind(user).all();
+  const {results: games} = await db.prepare('SELECT id, name, list, platform, status, image, genre, about, info, edition, note, typed, last, psn FROM games WHERE user = ?').bind(user).all();
   const wished = new Map(), known = new Map(), passed = new Map();
   for (const g of games) {
     if (g.list === 'pass' || g.list === 'plus') passed.set(g.list + norm(g.name), g);
@@ -59,7 +59,7 @@ async function add(db, user, picked) {
     // Details are copied from the same game on another platform, which also shows the two together.
     const g = {id: wish?.id || mine?.id || crypto.randomUUID(), name: p.name, list: pass ? p.list : 'owned', platform: p.platform, format: p.format, extra: EXTRAS[p.platform]?.includes(p.extra) ? p.extra : '',
       status: mine?.status || (STATUSES.includes(p.status) ? p.status : 'backlog'), minutes: minutes(item.minutes) || 0, image: twin?.image || '', genre: twin?.genre || '', about: twin?.about || '', info: twin?.info || '', edition: (wish || mine)?.edition || '',
-      note: (wish || mine)?.note || '', typed: (wish || mine)?.typed || 0, last: Math.max(item.last, mine?.last || 0)};
+      note: (wish || mine)?.note || '', typed: (wish || mine)?.typed || 0, last: Math.max(item.last, mine?.last || 0), psn: mine?.psn || 0};
     if (!valid(g)) continue;
     // PS4 and PS5 versions of a PS Plus game become one entry, with their playtime together.
     const twice = p.list === 'plus' && rows.find(r => r.id === g.id);
@@ -68,7 +68,7 @@ async function add(db, user, picked) {
     rows.push({...g, name: g.name.trim(), more: [p.id]});
   }
   if (!rows.length) return;
-  const columns = ['id', 'name', 'list', 'platform', 'format', 'image', 'extra', 'status', 'genre', 'about', 'info', 'minutes', 'edition', 'note', 'typed', 'last'];
+  const columns = ['id', 'name', 'list', 'platform', 'format', 'image', 'extra', 'status', 'genre', 'about', 'info', 'minutes', 'edition', 'note', 'typed', 'last', 'psn'];
   await db.batch(chunks(rows, 300).flatMap(list => [
     db.prepare(`INSERT OR REPLACE INTO games (user, ${columns.join(', ')}) SELECT ?, ${columns.map(c => `json_extract(value, '$.${c}')`).join(', ')} FROM json_each(?)`).bind(user, JSON.stringify(list)),
     db.prepare(`UPDATE sync_items SET state = 'added', game = t.game FROM (SELECT json_extract(value, '$[0]') AS id, json_extract(value, '$[1]') AS game FROM json_each(?2)) AS t
