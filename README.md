@@ -31,7 +31,7 @@ Each person signs in with an email code and has their own library, synced across
 
 **Game pages**
 - A large picture, screenshots, developer and time to beat from IGDB, your own notes, and a menu to edit, fix or remove the game
-- Playtime and when you last played, from Playnite and Nintendo. You can also type playtime in; the highest number is shown, never the sum
+- Playtime and when you last played, from Playnite, Nintendo and PlayStation. You can also type playtime in; the highest number is shown, never the sum
 - Description, genres, themes and game modes, with box art matched by title from IGDB (RAWG as fallback)
 - Critics score from IGDB, or Metacritic when IGDB has none; trailer and gameplay links
 - Prices from GG.deals in PLN for every platform, DLC and edition
@@ -57,12 +57,18 @@ Each person signs in with an email code and has their own library, synced across
 - New games wait in a list where you pick Digital or Physical, then add or skip them
 - Shows your total hours, first game, most played game and the last 7 days. Updates once a day, or with **Sync now**
 
+**PlayStation sync**, one way, from your PlayStation account to the app
+- Brings in the PS4 and PS5 games you've bought online or played, with hours and when you last played. It works without a PC
+- Games you already have, typed in or from Playnite, are matched instead of added twice, and keep their status, notes and format
+- New games wait in a list where you check Digital or Physical, then add or skip them. Games that came with PS Plus are marked
+- Updates once a day, or with **Sync now**
+
 **Settings**, as a list where each line opens a sheet
 - **Theme, and Layout and size:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
 - **Account:** who is signed in, and sign out
 - **Playnite:** connect or disconnect, review new games, and get the newest add-on
-- **Nintendo:** connect or disconnect, sync now, and review new games
-- **Game Pass and PS Plus:** switch on the ones you have and pick your plan. Their games show in the Library and Stats, apart from the ones you own. Both lists are for Poland and update every day.
+- **Nintendo and PlayStation:** connect or disconnect, sync now, and review new games
+- **Subscriptions, Game Pass and PS Plus:** switch on the ones you have and pick your plan. Their games show in the Library and Stats, apart from the ones you own. Both lists are for Poland and update every day.
 - **Backup:** save the whole collection to a JSON file, and restore it
 
 **Offline:** your last loaded list can still be browsed without a connection.
@@ -105,8 +111,9 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    | `IGDB_CLIENT_SECRET` (secret) | That app's client secret |
    | `GGDEALS_KEY` (secret) | Optional, for prices: your API key from [GG.deals](https://gg.deals/api/) |
    | `NINTENDO_KEY` (secret) | Optional, for Connect Nintendo: any random text of at least 32 characters. It encrypts the Nintendo sign-ins, so if you change it, everyone has to connect again |
+   | `PLAYSTATION_KEY` (secret) | Optional, for Connect PlayStation: another random text of at least 32 characters. It works the same way for the PlayStation sign-ins |
 
-Merging to `main` redeploys the app. A timer runs every 10 minutes to update Nintendo hours once a day and keep Discover up to date: Trending every Monday, upcoming games every day, games coming to Game Pass (from Microsoft's catalogue) and PS Plus (from PlayStation Blog announcements) every 2 days, and prices every 3 days, a few at a time. The first deals take a few hours.
+Merging to `main` redeploys the app. A timer runs every 10 minutes to update Nintendo and PlayStation hours once a day and keep Discover up to date: Trending every Monday, upcoming games every day, games coming to Game Pass (from Microsoft's catalogue) and PS Plus (from PlayStation Blog announcements) every 2 days, and prices every 3 days, a few at a time. The first deals take a few hours.
 
 ## Connect Playnite
 For Playnite 10. Each person does steps 2 and 3 with their own key.
@@ -121,6 +128,11 @@ Add `NINTENDO_KEY` in Cloudflare once (see Setup). Then each person opens Settin
 
 Nintendo has no official service for this. The app reads the same play history as Nintendo's own Store app, so it can stop working when Nintendo changes something. Games you never started, or have hidden on Nintendo, and 3DS and Wii U games are left out.
 
+## Connect PlayStation
+Add `PLAYSTATION_KEY` in Cloudflare once (see Setup). Then each person opens Settings → **PlayStation** and follows the three steps: sign in on PlayStation's website, open Sony's page with the sign-in code (NPSSO) and copy it, and paste it in the app. It lasts about two months, and the app says when it's time to do it again.
+
+The code works like a password, so never share it. The app uses it once and doesn't save it. Sony has no official service for this and doesn't support it. The app reads the same lists as Sony's own phone app, so it can stop working when Sony changes something. Sony doesn't know which discs you own, so a disc game shows up once you've played it. PS3 and PS Vita games are left out.
+
 ## Add a setting or theme
 - **Setting:** add it to the matching sheet (`setPlaynite`, `setPass`, `setPlus`, `setThemes`, `setSizes`) in `public/index.html`. For a new one, copy a sheet and a `class="set"` line in the `settings` section, and add the pair to the list that opens them.
 - **Theme:** add it to `LOOKS.accent`, then give it an `--accent` colour (and `--deep` for light mode) in a `[data-accent=…]` rule. Special themes only change colours and lettering, so sizes stay the same everywhere.
@@ -129,6 +141,6 @@ Nintendo has no official service for this. The app reads the same play history a
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Playnite sync sends game names, platforms, stores, status, playtime and when you last played, never your store sign-ins; only a scrambled copy of the sync key is stored. Connect Nintendo stores your nickname, played games, hours and dates, and the sign-in Nintendo gives, encrypted with `NINTENDO_KEY`, which is not in the database. Disconnect deletes the sign-in and the day by day history. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Playnite sync sends game names, platforms, stores, status, playtime and when you last played, never your store sign-ins; only a scrambled copy of the sync key is stored. Connect Nintendo stores your nickname, played games, hours and dates, and the sign-in Nintendo gives, encrypted with `NINTENDO_KEY`, which is not in the database. Disconnect deletes the sign-in and the day by day history. Connect PlayStation stores your PSN name, games, hours and dates, and the sign-in Sony gives, encrypted with `PLAYSTATION_KEY`. Disconnect deletes that sign-in. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
 
 Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io). Prices from [GG.deals](https://gg.deals).

@@ -4,6 +4,7 @@
 import {table as gamesTable, minutes} from './games.js';
 import {norm} from './prices.js';
 import {chunks} from './playnite.js';
+import {strong, lock, unlock, b64, sha} from './vault.js';
 
 const CLIENT = '5c38e31cd085304b', ACCOUNTS = 'https://accounts.nintendo.com/connect/1.0.0/', HISTORY = 'https://app-api.znej.nintendo.com/api/v2.0/users/me/play_histories';
 const AGENT = 'com.nintendo.znej/3.0.3 (iOS/26.0.1)', DAY = 864e5;
@@ -26,19 +27,8 @@ export async function tables(db) {
   ].map(q => db.prepare(q)));
 }
 
-// ---- the sign-in, encrypted with a key that is not in the database ----
-export const ready = env => typeof env.NINTENDO_KEY === 'string' && env.NINTENDO_KEY.trim().length >= 32;
-const b64 = bytes => btoa(String.fromCharCode(...bytes)), url64 = bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-const bytes = s => new TextEncoder().encode(s), sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(s)));
-const keyOf = async env => crypto.subtle.importKey('raw', await sha(env.NINTENDO_KEY.trim()), 'AES-GCM', false, ['encrypt', 'decrypt']);
-async function lock(env, user, text) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  return b64(iv) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: bytes(user)}, await keyOf(env), bytes(text))));
-}
-async function unlock(env, user, saved) {
-  const [iv, data] = saved.split('.').map(s => Uint8Array.from(atob(s), c => c.charCodeAt(0)));
-  return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv, additionalData: bytes(user)}, await keyOf(env), data));
-}
+export const ready = env => strong(env.NINTENDO_KEY);
+const url64 = bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 
 // ---- Nintendo ----
 async function ask(url, options, ms) {
@@ -79,7 +69,7 @@ export async function connect(env, user, link) {
   if (!token) throw fail('Nintendo’s answer was not what we expected. Please try again later.');
   const now = Date.now();
   await env.DB.batch([env.DB.prepare('DELETE FROM nintendo_pairs WHERE user = ?').bind(user),
-    env.DB.prepare('INSERT OR REPLACE INTO nintendo (user, token, tried) VALUES (?,?,?)').bind(user, await lock(env, user, token), now)]);
+    env.DB.prepare('INSERT OR REPLACE INTO nintendo (user, token, tried) VALUES (?,?,?)').bind(user, await lock(env.NINTENDO_KEY, user, token), now)]);
   await fetchGames(env, user, token);
 }
 
@@ -90,7 +80,7 @@ export async function sync(env, user) {
   await env.DB.prepare('UPDATE nintendo SET tried = ? WHERE user = ?').bind(Date.now(), user).run();
   let token;
   // The key in Cloudflare was changed, so the saved sign-in can't be read any more.
-  try { token = await unlock(env, user, row.token); } catch (e) { await env.DB.prepare(`UPDATE nintendo SET token = '' WHERE user = ?`).bind(user).run(); throw fail('Please connect Nintendo again.', 400, true); }
+  try { token = await unlock(env.NINTENDO_KEY, user, row.token); } catch (e) { await env.DB.prepare(`UPDATE nintendo SET token = '' WHERE user = ?`).bind(user).run(); throw fail('Please connect Nintendo again.', 400, true); }
   await fetchGames(env, user, token);
 }
 

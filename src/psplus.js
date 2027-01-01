@@ -1,6 +1,7 @@
 // The PlayStation Plus list for Poland, from playstation.com. It needs no key, but isn't documented, so it may change.
 // It renews once a day in small steps, like the Game Pass list, while someone has PS Plus switched on.
 import {title, key} from './gamepass.js';
+import {tables as playstationTables} from './playstation.js';
 
 const DAY = 864e5;
 export const PLANS = ['essential', 'extra', 'premium'], PLAY = ['PS5', 'PS4'];
@@ -76,13 +77,14 @@ export async function tick(env) {
 }
 
 // What the app shows. The games are left out when the app already has this version of the list.
-// claimed: saved games that Playnite says came from PS Plus. They stay yours to play when they leave the list.
+// claimed: saved games that Playnite or PlayStation says came from PS Plus. They stay yours to play when they leave the list.
 export async function view(db, user, have) {
-  await tables(db);
+  await tables(db); await playstationTables(db);
   const me = await db.prepare('SELECT active, plan, play FROM psplus_users WHERE user = ?').bind(user).first();
   const out = {on: !!me?.active, plan: me?.plan || 'extra', play: [me?.play || 'PS5'], ready: false, tag: '', claimed: [], games: []};
   if (!out.on) return out;
-  out.claimed = (await db.prepare(`SELECT DISTINCT game FROM sync_items WHERE user = ? AND plus = 1 AND state = 'added' AND game != ''`).bind(user).all()).results.map(r => r.game);
+  out.claimed = (await db.prepare(`SELECT game FROM sync_items WHERE user = ?1 AND plus = 1 AND state = 'added' AND game != ''
+    UNION SELECT game FROM playstation_items WHERE user = ?1 AND plus = 1 AND state = 'added' AND game != ''`).bind(user).all()).results.map(r => r.game);
   const at = (await db.prepare(`SELECT at FROM psplus WHERE name = 'catalog'`).first())?.at;
   if (!at) return out;
   out.ready = true; out.tag = [at, out.plan, out.play].join('|');
