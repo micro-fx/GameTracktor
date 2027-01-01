@@ -182,6 +182,10 @@ html .badge.leaving{background:color-mix(in srgb,var(--hold) 24%,var(--card));co
 #detail{position:relative}
 .float{position:absolute;z-index:1;top:16px;width:44px;height:44px;border-radius:13px;background:#1a191ddb;color:#f5f3f1;display:grid;place-items:center}
 #dBack{left:-8px}#dMore{right:-8px}
+#dEdit{right:44px;width:auto;padding:0 15px 0 12px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+#dEdit[hidden]{display:none}
+#dEdit svg{width:18px;height:18px}
+#dCopiesLabel{scroll-margin-top:84px}
 #dMore svg,.mini svg{stroke-width:3}
 .game{display:flex;gap:16px;margin-top:14px}
 .game .art{width:86px;height:118px;border-radius:7px;padding:7px;font-size:12px;border:1px solid var(--line)}
@@ -557,6 +561,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 .desktop .float{top:12px}
 .desktop #dBack{left:12px}
 .desktop #dMore{right:12px}
+.desktop #dEdit{right:64px}
 .desktop .drop:not(.low){top:64px;right:12px}
 .desktop .mini{left:200px;max-width:none}
 .desktop #qBar{bottom:0}
@@ -738,8 +743,8 @@ addEventListener('resize', applyLook);
 
 <section id="detail" hidden>
   <div id="dTop"></div>
-  <button class="float" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="float" id="dMore" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
-  <div class="mini" id="dMini"><button id="dBack2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span id="dArt2"></span><div><strong id="dName2"></strong><small id="dState2"></small></div><button id="dMore2" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
+  <button class="float" id="dBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button type="button" class="float" id="dEdit"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Edit</button><button class="float" id="dMore" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+  <div class="mini" id="dMini"><button id="dBack2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span id="dArt2"></span><div><strong id="dName2"></strong><small id="dState2"></small></div><button type="button" id="dEdit2" aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><button id="dMore2" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
   <div class="drop" id="dMenu" role="menu" hidden></div>
   <div class="game" id="dGame"><span id="dArt"></span><div><h1 id="dName"></h1><small id="dMeta"></small><div class="marks" id="dMarks"></div><button type="button" class="state" id="dState" aria-haspopup="dialog"></button></div></div>
   <div class="facts" id="dFacts"></div>
@@ -2062,6 +2067,9 @@ function drawDetail(){
   $('dState').setAttribute('aria-label', 'Status: ' + label + '. Change'); $('dState').onclick = () => openStatus(x);
   $('dState2').replaceChildren(el('i', 'dot'), label + (wished ? '' : ' · ' + hours(mins)));
   $('dMore').hidden = $('dMore2').hidden = onPass || !store; $('dMore').onclick = $('dMore2').onclick = () => gameMenu(x);
+  // With several copies, Edit goes to the list of them, where each has its own button.
+  $('dEdit').hidden = $('dEdit2').hidden = onPass || !store;
+  $('dEdit').onclick = $('dEdit2').onclick = () => { if (!many) return openForm(g); pane = 'Overview'; render(); $('dCopiesLabel').scrollIntoView(); $('dCopies').querySelector('.copy button')?.focus({preventScroll: true}); };
   const fact = (name, ...v) => { const d = el('div'), b = el('b'); b.append(...v); d.append(el('span', '', name), b); return d; };
   const last = Math.max(0, ...x.copies.map(c => c.last || 0)), price = wished && gameBest(x);
   $('dFacts').replaceChildren(
