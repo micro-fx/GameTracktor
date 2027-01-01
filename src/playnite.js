@@ -61,9 +61,13 @@ async function merge(db, user, sent, out) {
     // So is a PS Plus game, for PS4 and PS5.
     else if (g.list === 'plus') { put({...g, platform: 'PS5', extra: ''}); put({...g, platform: 'PS4', extra: ''}); } else put(g); }
   // A game you had already typed in yourself, on the same platform and store, is linked instead of suggested.
+  const names = new Map();
+  for (const g of sent) names.set(g.platform + norm(g.name), (names.get(g.platform + norm(g.name)) || 0) + 1);
   const mine = g => {
     const list = (free.get(g.platform + norm(g.name)) || []).filter(x => !linked.has(x.id));
-    const n = [list.findIndex(x => x.extra === g.extra), list.findIndex(x => !x.extra || !g.extra)].find(i => i >= 0) ?? -1;
+    const n = [list.findIndex(x => x.extra === g.extra), list.findIndex(x => !x.extra || !g.extra),
+      // Playnite often can't tell Switch 1 from Switch 2. With one such game in Playnite, it is the same one.
+      g.platform === 'Switch' && names.get(g.platform + norm(g.name)) === 1 && list.length ? 0 : -1].find(i => i >= 0) ?? -1;
     if (n < 0) return '';
     linked.add(list[n].id);
     return list[n].id;

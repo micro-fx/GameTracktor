@@ -9,10 +9,12 @@ import * as discover from './api/discover.js';
 import * as sync from './api/sync.js';
 import * as gamepass from './api/gamepass.js';
 import * as psplus from './api/psplus.js';
+import * as nintendo from './api/nintendo.js';
 import {receive} from './playnite.js';
 import {tick} from './discover.js';
 import {step} from './gamepass.js';
 import {tick as plusTick} from './psplus.js';
+import {tick as nintendoTick} from './nintendo.js';
 
 export default {
   async fetch(request, env) {
@@ -31,6 +33,7 @@ export default {
       else if (pathname === '/api/sync') handlers = sync;
       else if (pathname === '/api/gamepass') handlers = gamepass;
       else if (pathname === '/api/psplus') handlers = psplus;
+      else if (pathname === '/api/nintendo') handlers = nintendo;
       else if (id) { handlers = game; params.id = id[1]; }
       const name = 'onRequest' + request.method[0] + request.method.slice(1).toLowerCase();
       if (!handlers?.[name]) return Response.json({error: 'Not found'}, {status: 404});
@@ -38,10 +41,11 @@ export default {
     };
     return auth({request, env, data, next});
   },
-  // The timer that keeps the Game Pass list, the PS Plus list and Discover up to date. One of them at a time, to stay within Cloudflare's limits.
+  // The timer that keeps Nintendo hours, the Game Pass list, the PS Plus list and Discover up to date. One of them at a time, to stay within Cloudflare's limits.
   async scheduled(event, env) {
     let busy = false;
-    if (env.DB) try { busy = await step(env); } catch (e) { console.log(e.message); }
+    if (env.DB) try { busy = await nintendoTick(env); } catch (e) { console.log(e.message); }
+    if (env.DB && !busy) try { busy = await step(env); } catch (e) { console.log(e.message); }
     if (env.DB && !busy) try { busy = await plusTick(env); } catch (e) { console.log(e.message); }
     if (!busy) await tick(env);
   }
