@@ -34,16 +34,16 @@ export function title(name) {
 export const key = name => title(name).replace(/[\s:–(-]+(goty|game of the year|((digital )?deluxe|ultimate|gold|premium|complete|goty|game of the year|special|anniversary|legacy|elite|celebration|juggernaut|voidheart|marching fire|ea play|year \d|20\d\d) edition\)?)$/i, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 // Microsoft's genres, by the names IGDB uses for the rest of the library.
-const GENRES = {'Action & adventure': 'Adventure', 'Role playing': 'Role-playing (RPG)', Simulation: 'Simulator', Platformer: 'Platform', 'Racing & flying': 'Racing', Sports: 'Sport',
+export const GENRES = {'Action & adventure': 'Adventure', 'Role playing': 'Role-playing (RPG)', Simulation: 'Simulator', Platformer: 'Platform', 'Racing & flying': 'Racing', Sports: 'Sport',
   'Puzzle & trivia': 'Puzzle', 'Card & board': 'Card & Board Game', 'Multi-Player Online Battle Arena': 'MOBA', Shooter: 'Shooter', Strategy: 'Strategy', Fighting: 'Fighting', Music: 'Music'};
 
-async function ask(path, body) {
+export async function ask(path, body) {
   const r = await fetch(CATALOG + path, {signal: AbortSignal.timeout(20000), ...(body && {method: 'POST', body: JSON.stringify(body),
     headers: {'Content-Type': 'application/json', 'calling-app-name': 'web', 'calling-app-version': '1', 'MS-CV': 'AAAAAAAAAAAAAAAA.1'}})});
   if (!r.ok) throw new Error('game pass ' + r.status);
   return r.json();
 }
-const list = async path => (await ask(path + `&language=en-us&market=${MARKET}`)).map(x => x.id).filter(Boolean);
+export const list = async path => (await ask(path + `&language=en-us&market=${MARKET}`)).map(x => x.id).filter(Boolean);
 const save = (db, name, data) => db.prepare('INSERT OR REPLACE INTO gamepass (name, data, at) VALUES (?,?,?)').bind(name, JSON.stringify(data), Date.now()).run();
 
 async function buildLists(db) {
@@ -60,13 +60,16 @@ async function buildLists(db) {
   await save(db, 'lists', games);
 }
 
+export function poster(p) {
+  const image = String(p.posterImage?.uri || p.tileImage?.uri || '').replace(/^\/\//, 'https://');
+  return image.startsWith('https://store-images.s-microsoft.com/') ? image + '?w=360' : '';
+}
 // What is kept of one product, or null when it is an add-on or unknown.
 function tidy(p) {
   if (!p?.name || p.productKind !== 'GAME') return null;
-  const image = String(p.posterImage?.uri || p.tileImage?.uri || '').replace(/^\/\//, 'https://');
   const released = Math.floor(Date.parse(p.releaseDate) / 1000) || 0;
   const ends = Object.values(p.passDataByProductId || {}).map(x => Math.floor(Date.parse(x.exitDateUtc) / 1000) || 0).filter(t => t * 1000 > Date.now());
-  return {name: title(p.name), image: image.startsWith('https://store-images.s-microsoft.com/') ? image + '?w=360' : '',
+  return {name: title(p.name), image: poster(p),
     genres: [...new Set((p.categories || []).map(c => GENRES[c]).filter(Boolean))], released: released < 4e9 && released > 0 ? released : 0, ends: ends.length ? Math.min(...ends) : 0};
 }
 
