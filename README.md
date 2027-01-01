@@ -35,6 +35,7 @@ Each person signs in with an email code and has their own library, synced across
 - Prices from GG.deals in PLN for every platform, DLC and edition
 
 **Discover**
+- Games coming to Xbox Game Pass and PS Plus in the next 3 months, with dates and plans. The full list adds later ones and those without a date
 - Trending games each week, upcoming releases, critics' picks, and Wishlist games that are out, coming or on sale
 - Deals by platform, with quick filters (under 50 zł, lowest ever, 75%+ off, critics 80+) and sorting by popularity, price, discount, release date or title
 
@@ -95,7 +96,7 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. No build step.
    | `IGDB_CLIENT_SECRET` (secret) | That app's client secret |
    | `GGDEALS_KEY` (secret) | Optional, for prices: your API key from [GG.deals](https://gg.deals/api/) |
 
-Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Discover up to date: Trending every Monday, upcoming games every day, and prices every 3 days, a few at a time. The first deals take a few hours.
+Merging to `main` redeploys the app. A timer runs every 10 minutes to keep Discover up to date: Trending every Monday, upcoming games every day, games coming to Game Pass (from Microsoft's catalogue) and PS Plus (from PlayStation Blog announcements) every 6 hours, and prices every 3 days, a few at a time. The first deals take a few hours.
 
 ## Connect Playnite
 For Playnite 10. Each person does steps 2 and 3 with their own key.

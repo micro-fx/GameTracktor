@@ -132,7 +132,7 @@ html .badge.leaving{background:color-mix(in srgb,var(--backlog) 24%,var(--card))
 .copy span{flex:1;min-width:0;font-size:14px}
 .copy .btn{height:36px;padding:0 12px;font-size:13px}
 #dAdd{width:100%}
-#dRelease,#pMeta{white-space:pre-line}
+#dRelease,#pMeta,#pRelease{white-space:pre-line}
 #dRelease{color:var(--muted);text-transform:none;font-weight:500}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tags span{background:var(--field);border-radius:10px;padding:8px 12px;font-size:13px}
@@ -1407,6 +1407,7 @@ function drawStats(){
 
 // ---- discover ----
 // From the server: {games: {id: game}, hero, trending, soon, deals, critics: [id]}. A game is
+// pass and plus hold what joins Game Pass and PS Plus: [{id, on, plan, spots}], where on is the day, or 0 when not announced.
 // {id, name, image, wide, spots, released, date, genre, line, about, critics, waiting, deals: [{now, was, low, spot, url}]}, with one deal per platform.
 const LOGOS = {
   PC: 'M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623',
@@ -1442,7 +1443,15 @@ const cutOf = p => p?.was > p?.now ? Math.round((1 - p.now / p.was) * 100) : 0;
 const platformOf = spot => spot.startsWith('Switch') ? 'Switch' : spot;
 const pool = kind => (found?.[kind] || []).map(id => found.games[id]).filter(d => d && (!filters.xPlatform.length || d.spots.some(s => filters.xPlatform.includes(platformOf(s)))));
 const CUTS = {cheap: ['Under 50 zł', p => p.now < 50], low: ['Lowest ever', p => p.low], half: ['75%+ off', p => cutOf(p) >= 75], good: ['Critics 80+', (p, d) => d.critics >= 80]};
-const LISTS = {trending: 'Trending', soon: 'Coming soon', deals: 'Deals', critics: 'Critics’ picks'};
+const LISTS = {trending: 'Trending', soon: 'Coming soon', deals: 'Deals', critics: 'Critics’ picks', pass: 'Coming to Game Pass', plus: 'Coming to PS Plus'};
+
+// Games on their way to a subscription, with the platforms they join on. The page shows the next three months; the full list has the rest.
+const joining = kind => (found?.[kind] || []).filter(x => found.games[x.id] && (!filters.xPlatform.length || x.spots.some(s => filters.xPlatform.includes(platformOf(s))))).map(x => ({...found.games[x.id], joins: x}));
+const nextMonths = list => { const end = new Date(); end.setMonth(end.getMonth() + 3); return list.filter(d => d.joins.on && d.joins.on * 1000 <= end); };
+const joinText = d => ['pass', 'plus'].flatMap(k => (found[k] || []).filter(x => x.id === d.id).map(x => LISTS[k] + (x.on ? ' ' + dayOf({released: x.on}) : ', no date yet'))).join('\n');
+// Joins on the day it comes out, so one date says it all.
+const onDayOne = d => ['pass', 'plus'].some(k => found[k]?.some(x => x.id === d.id && x.on && !d.date && x.on === d.released));
+const fromIgdb = d => typeof d.id === 'number';
 
 // Plus adds a game to the Wishlist; a tick means you already have or want it, and opens it.
 function wantButton(d){
@@ -1468,8 +1477,8 @@ function want(d){
     history.back();
     // The full facts, as when a game is added by hand; the basics when they can't be fetched.
     let more = null;
-    try { more = await details('i' + d.id); } catch (e) {}
-    const info = more?.info || {source: 'igdb', igdb: d.id, released: d.released, date: d.date || '', genres: [d.genre].filter(Boolean), tags: [], critics: d.critics || 0};
+    if (fromIgdb(d)) try { more = await details('i' + d.id); } catch (e) {}
+    const info = more?.info || {...(fromIgdb(d) && {source: 'igdb', igdb: d.id}), released: d.released, date: d.date || '', genres: [d.genre].filter(Boolean), tags: [], critics: d.critics || 0};
     for (const s of picked) await write(Date.now().toString(36) + Math.random().toString(36).slice(2, 7), {name: d.name, image: d.image, list: 'wish', status: 'backlog', format: 'Digital',
       platform: platformOf(s), extra: s.startsWith('Switch') ? s : '', genre: more?.genre || d.genre, about: more?.about || d.about, info});
   };
@@ -1491,9 +1500,9 @@ function section(kind, name, side, strip){
 }
 const stripOf = (key, cells) => { const s = el('div', 'strip'); s.dataset.keep = key; s.append(...(cells.length ? cells : [el('p', 'empty', 'Nothing here for these platforms.')])); return s; };
 function soonRow(d){
-  const row = el('div', 'soon'), when = el('span', 'when'), words = el('span', 'words'), t = new Date(d.released * 1000);
-  if (d.date) when.append(el('b', '', d.date)); else when.append(t.toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'}), el('b', '', t.getUTCDate()));
-  words.append(el('strong', '', d.name), el('small', '', d.spots.join(', ') + (d.waiting ? ' · ' + d.waiting.toLocaleString('en-GB') + ' waiting' : '')));
+  const row = el('div', 'soon'), when = el('span', 'when'), words = el('span', 'words'), j = d.joins, t = new Date((j ? j.on : d.released) * 1000);
+  if (j && !j.on) when.append('No date'); else if (d.date && !j) when.append(el('b', '', d.date)); else when.append(t.toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'}), el('b', '', t.getUTCDate()));
+  words.append(el('strong', '', d.name), el('small', '', j ? j.spots.join(', ') + (j.plan ? ' · ' + j.plan : '') : d.spots.join(', ') + (d.waiting ? ' · ' + d.waiting.toLocaleString('en-GB') + ' waiting' : '')));
   row.append(tap('open', d, art(d), when, words), wantButton(d));
   return row;
 }
@@ -1536,21 +1545,25 @@ function drawDiscover(){
   box.querySelectorAll('[data-keep]').forEach(s => { was[s.dataset.keep] = s.scrollLeft; });
   const plats = filters.xPlatform.length ? filters.xPlatform.join(', ') : 'All platforms';
   const trending = stripOf('trending', pool('trending').slice(0, 15).map((d, n) => tap('tile rank', d, el('i', '', n + 1), art(d), el('strong', '', d.name), el('small', '', d.genre))));
-  const coming = pool('soon').slice(0, 24), columns = [];
-  for (let n = 0; n < coming.length; n += 4) { const c = el('div', 'stackcol'); c.append(...coming.slice(n, n + 4).map(soonRow)); columns.push(c); }
-  const soon = stripOf('soon', columns), all = onSale();
+  // Rows in columns of four, to swipe through.
+  const stacks = (key, list) => { const columns = []; for (let n = 0; n < list.length; n += 4) { const c = el('div', 'stackcol'); c.append(...list.slice(n, n + 4).map(soonRow)); columns.push(c); } return stripOf(key, columns); };
+  const joins = ['pass', 'plus'].flatMap(k => { const list = nextMonths(joining(k)), strip = stacks(k, list);
+    if (!list.length) strip.firstChild.textContent = joining(k).length ? 'No dates in the next 3 months. Tap the title for the rest.' : filters.xPlatform.length ? 'Nothing here for these platforms.' : 'Nothing announced right now.';
+    return [section(k, LISTS[k], list.length ? count(list.length) : '', strip), strip]; });
+  const soon = stacks('soon', pool('soon').slice(0, 24)), all = onSale();
   const deals = stripOf('deals', all.slice(0, 24).map(d => { const a = wideArt(d); if (cutOf(d.price)) a.append(el('span', 'cut', '−' + cutOf(d.price) + '%')); return tap('tile deal', d, a, el('strong', '', d.name), priceNow(d), where(d.price)); }));
   const narrow = el('div', 'narrow');
   if (!all.length) deals.firstChild.textContent = makerPick || filters.xPlatform.length ? 'No deals for this platform right now.' : 'Still checking prices. The first deals show up within a few hours.';
   narrow.append(...Object.entries(CUTS).map(([k, [label, test]]) => { const b = el('button', '', label); b.append(el('b', '', all.filter(d => test(d.price, d)).length)); b.onclick = () => { moreKind = 'deals'; dealCut = k; open('more'); }; return b; }));
   const critics = stripOf('critics', pool('critics').map(d => { const a = art(d); a.append(el('span', 'cut', d.critics)); return tap('tile pick', d, a, el('strong', '', d.name)); }));
-  box.replaceChildren(promo(), section('trending', 'Trending', 'This week', trending), trending, section('soon', 'Coming soon', plats, soon), soon,
+  box.replaceChildren(promo(), section('trending', 'Trending', 'This week', trending), trending, section('soon', 'Coming soon', plats, soon), soon, ...joins,
     section('deals', 'Deals', all.length + ' on sale', deals), makers(() => { deals.scrollLeft = 0; drawDiscover(); }), deals, narrow, section('radar', 'On your radar', 'From your Wishlist'), ...radar(), section('critics', 'Critics’ picks', 'Last 6 months', critics), critics);
   box.querySelectorAll('[data-keep]').forEach(s => { s.scrollLeft = was[s.dataset.keep] || 0; });
 }
 function drawMore(){
   const kind = moreKind, deals = kind === 'deals';
-  let list = deals ? onSale() : pool(kind);
+  const joins = kind === 'pass' || kind === 'plus';
+  let list = deals ? onSale() : joins ? joining(kind) : pool(kind);
   $('mTitle').textContent = LISTS[kind];
   $('mChips').hidden = $('dealSort').hidden = !deals;
   $('mMakers').replaceChildren(...(deals ? [makers(drawMore), el('p', 'hint', 'Each price is checked every 3 days.' + (found.dealsAt ? ' Last check ' + new Date(found.dealsAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '.' : ''))] : []));
@@ -1565,10 +1578,10 @@ function drawMore(){
   $('mCount').textContent = count(list.length);
   let month = '';
   $('mList').replaceChildren(...list.flatMap((d, n) => {
-    if (kind === 'soon') {
-      const m = d.date || new Date(d.released * 1000).toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'}), row = soonRow(d);
+    if (kind === 'soon' || joins) {
+      const m = joins && !d.joins.on ? 'No date yet' : !joins && d.date || new Date((joins ? d.joins.on : d.released) * 1000).toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'}), row = soonRow(d);
       if (m === month) return [row];
-      month = m; return [el('h2', 'sect month', m === d.date ? m + ', no date yet' : m), row];
+      month = m; return [el('h2', 'sect month', !joins && m === d.date ? m + ', no date yet' : m), row];
     }
     const row = el('div', 'line-item short'), words = el('span', 'words');
     words.append(el('strong', '', (kind === 'trending' ? n + 1 + '. ' : '') + d.name), deals ? where(d.price) : el('small', '', d.genre + ' · ' + d.spots.join(', ')));
@@ -1582,11 +1595,11 @@ function drawMore(){
 function drawPeek(){
   const d = found?.games[peeked]; if (!d) return;
   const a = art(d), mine = saved(d); a.id = 'pArt'; $('pArt').replaceWith(a);
-  $('pName').textContent = d.name; $('pMeta').textContent = d.spots.join(' · ') + (onText([d]) && '\n' + onText([d])); $('pRelease').textContent = outText(d);
+  $('pName').textContent = d.name; $('pMeta').textContent = d.spots.join(' · ') + (onText([d]) && '\n' + onText([d])); $('pRelease').textContent = [d.released && !onDayOne(d) && outText(d), joinText(d)].filter(Boolean).join('\n');
   $('pWant').textContent = mine.length ? 'In your ' + (mine.some(g => g.list === 'owned') ? 'Library' : 'Wishlist') : 'Add to Wishlist';
   $('pWant').onclick = () => mine.length ? openDetail(mine[0].id) : want(d);
   $('pWant').disabled = $('pOwn').disabled = !store; $('pOwn').hidden = !!mine.length;
-  $('pOwn').onclick = () => openForm(null, false, {id: '', name: d.name, image: d.image, genre: d.genre, rid: 'i' + d.id, platform: platformOf(d.spots[0]), extra: d.spots[0].startsWith('Switch') ? d.spots[0] : '', format: 'Digital', status: 'backlog'});
+  $('pOwn').onclick = () => openForm(null, false, {id: '', name: d.name, image: d.image, genre: d.genre, rid: fromIgdb(d) ? 'i' + d.id : null, platform: platformOf(d.spots[0]), extra: d.spots[0].startsWith('Switch') ? d.spots[0] : '', format: 'Digital', status: 'backlog'});
   $('pTrailer').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(d.name + ' trailer');
   $('pPrices').replaceChildren();
   if (d.deals?.length) $('pPrices').append(el('h2', 'label', 'Prices'), ...d.deals.map(p => {

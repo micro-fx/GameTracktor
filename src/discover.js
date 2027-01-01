@@ -2,6 +2,8 @@
 // A timer (see wrangler.jsonc) rebuilds them and checks a few old prices each time it runs.
 import {hasIgdb, igdb as request, cover, names, shorten} from './igdb.js';
 import {tables as priceTables, lookup, guesses, norm, FREE, FRESH, RETRY} from './prices.js';
+import {key} from './gamepass.js';
+import {gamePass, psPlus} from './upcoming.js';
 
 // IGDB allows 4 requests a second.
 const igdb = async (...a) => { const r = await request(...a); await new Promise(done => setTimeout(done, 250)); return r; };
@@ -83,6 +85,38 @@ async function buildDay(env, trending) {
   await save(env, 'day', {soon, hero: [...new Map(mixed.map(g => [g.id, g])).values()]}).run();
 }
 
+// Every six hours: the games on their way to Game Pass and PS Plus, each with its IGDB entry when there is one.
+const JOINING = {pass: [gamePass, [169, 49, 6]], plus: [psPlus, [167, 48]]}, RENEW = 6 * 36e5;
+async function buildJoining(env, name) {
+  const [load, platforms] = JOINING[name], list = await load(), hits = new Map();
+  // IGDB writes names its own way, so its slug ("nubbys-number-factory") counts too.
+  const quote = t => '"' + t.replace(/["\\]/g, '') + '"', slug = t => t.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (list.length) for (const g of await find(env, `(${list.map(x => `name ~ ${quote(x.name)} | slug = ${quote(slug(x.name))}`).join(' | ')}) & ${KINDS} & platforms = (${platforms.join(',')}); limit 500;`).catch(e => { console.log('joining ' + name + ': ' + e.message); return []; })) {
+    const k = key(g.name); hits.set(k, [...hits.get(k) || [], g]);
+  }
+  await save(env, name, list.map(({on, plan, spots, ...x}) => {
+    // Of several games with one name, the one released closest to this one, or else the newest.
+    const near = g => x.released ? Math.abs(g.released - x.released) : -g.released;
+    const g = (hits.get(key(x.name)) || []).sort((a, b) => near(a) - near(b))[0];
+    // Without an IGDB entry, the store's own facts are enough to show it.
+    if (!spots.length) spots = g?.spots.filter(s => s.startsWith('PS')) || ['PS5'];
+    return {on, plan, spots, game: g || {id: name + '-' + key(x.name), name: x.name, image: x.image, wide: '', spots, released: x.released, date: x.released ? '' : 'TBD', genre: x.genre, line: '', about: '', critics: 0, waiting: 0}};
+  })).run();
+}
+// A source that fails keeps its old list, and is tried again with the next renewal.
+async function joining(env) {
+  const at = Object.fromEntries((await env.DB.prepare(`SELECT name, at FROM discover WHERE name IN ('pass', 'plus')`).all()).results.map(r => [r.name, r.at]));
+  for (const name of Object.keys(JOINING)) if (!(Date.now() - at[name] < RENEW)) {
+    try { await buildJoining(env, name); }
+    catch (e) {
+      console.log('joining ' + name + ': ' + e.message);
+      await env.DB.prepare(`INSERT INTO discover (name, data, at) VALUES (?, '[]', ?) ON CONFLICT (name) DO UPDATE SET at = excluded.at`).bind(name, Date.now()).run();
+    }
+    return true;
+  }
+  return false;
+}
+
 const lastMonday = () => { const d = new Date(); d.setUTCHours(4, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d > Date.now() ? d - 7 * DAY : +d; };
 const today = () => { const d = new Date(); d.setUTCHours(4, 0, 0, 0); return d > Date.now() ? d - DAY : +d; };
 
@@ -126,13 +160,14 @@ export async function tick(env) {
   if (!env.DB || !hasIgdb(env)) return;
   await tables(env.DB);
   try { if (await build(env)) return; } catch (e) { console.log('discover: ' + e.message); }
+  try { if (await joining(env)) return; } catch (e) { console.log('joining: ' + e.message); }
   if (env.GGDEALS_KEY) await price(env).catch(e => console.log('discover prices: ' + e.message));
 }
 
 // Everything the page shows.
 export async function view(env) {
   await tables(env.DB);
-  const read = async () => Object.fromEntries((await env.DB.prepare(`SELECT name, data FROM discover WHERE name IN ('week', 'day')`).all()).results.map(r => [r.name, JSON.parse(r.data)]));
+  const read = async () => Object.fromEntries((await env.DB.prepare(`SELECT name, data FROM discover WHERE name IN ('week', 'day', 'pass', 'plus')`).all()).results.map(r => [r.name, JSON.parse(r.data)]));
   let s = await read();
   if (!s.week || !s.day) { await build(env); s = await read(); }       // just installed: the timer hasn't run yet
   const now = Date.now();
@@ -156,6 +191,10 @@ export async function view(env) {
   const games = {}, ids = list => list.map(({steam, ...g}) => { games[g.id] ||= g; return g.id; });
   const out = {hero: ids(s.day.hero), trending: ids(s.week.trending), critics: ids(s.week.critics),
     soon: ids(s.day.soon.filter(g => g.released * 1000 > now)), deals: ids(s.week.pool.filter(g => offers.has(g.id)))};
+  // Soonest first, those without a date last. A game leaves once its day has passed.
+  const day = Date.parse(new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Warsaw'})) / 1000;
+  for (const name of Object.keys(JOINING)) out[name] = (s[name] || []).filter(x => !x.on || x.on >= day).sort((a, b) => (a.on || 9e9) - (b.on || 9e9))
+    .map(({game, ...x}) => ({...x, id: ids([game])[0]}));
   for (const [id, list] of offers) if (games[id]) games[id].deals = list.sort((a, b) => a.now - b.now);
   return {...out, games, dealsAt: last?.at || 0};
 }
