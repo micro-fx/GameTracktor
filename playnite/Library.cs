@@ -16,6 +16,8 @@ namespace GameTracktor
         [DataMember] public string extra;
         [DataMember] public string status;
         [DataMember] public int minutes;
+        // When it was last played, in seconds since 1970. Only sent when known.
+        [DataMember(EmitDefaultValue = false)] public long last;
         // Came with PlayStation Plus instead of being bought. Only sent when true.
         [DataMember(EmitDefaultValue = false)] public bool plus;
     }
@@ -48,8 +50,9 @@ namespace GameTracktor
                     name = game.Name.Trim(),
                     platform = place,
                     extra = place == "PC" ? Store(store) : place == "Switch" ? Console(game.Platforms) : "",
-                    status = Status(game.CompletionStatus?.Name),
+                    status = Status(game.CompletionStatus?.Name, game.Playtime > 0),
                     minutes = (int)Math.Min(game.Playtime / 60, 50000000),
+                    last = game.LastActivity is DateTime day && day.Year > 1970 ? new DateTimeOffset(day).ToUnixTimeSeconds() : 0,
                     plus = place.StartsWith("PS") && Plus(game)
                 });
             }
@@ -99,13 +102,20 @@ namespace GameTracktor
             return hit != null ? hit[1] : store.Split(' ').Contains("ea") ? "EA" : "Other";
         }
 
-        static string Status(string name)
+        // Playnite's own statuses. Without one, or with one the user made, playtime decides.
+        static string Status(string name, bool played)
         {
             switch ((name ?? "").Trim().ToLowerInvariant())
             {
                 case "playing": case "grane": case "w trakcie": return "playing";
-                case "completed": case "beaten": case "ukończone": case "ukończona": return "completed";
-                default: return "backlog";
+                case "on hold": return "hold";
+                case "plan to play": return "backlog";
+                case "not played": return "unplayed";
+                case "played": return "played";
+                case "beaten": return "beaten";
+                case "completed": case "ukończone": case "ukończona": return "completed";
+                case "abandoned": return "abandoned";
+                default: return played ? "played" : "unplayed";
             }
         }
     }

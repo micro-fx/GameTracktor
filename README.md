@@ -15,21 +15,23 @@ Each person signs in with an email code and has their own library, synced across
 |---|---|---|
 | ![Settings with the Visual box open](docs/settings.png) | ![Library in the Omen theme](docs/omen.png) | ![Library in the GTA theme](docs/gta.png) |
 
-*Screenshots use made-up games.*
+*Screenshots use made-up games, and some show the design before January 2027.*
 
 ## Features
 
 **Library and Wishlist**
 - Separate Library and Wishlist pages, with a **Bought it** button to move games across; buying another copy of a game you own keeps its status
 - One game, several copies (for example PC on Epic and Xbox), with a shared status
-- Status: playing, backlog or completed
+- The same statuses as Playnite: playing, on hold, plan to play, not played, played, beaten, completed or abandoned
 - An edition for each copy, such as Ultimate or Phantom
 - Physical or digital, PC store (Steam, Xbox, GOG, Epic, Ubisoft, EA, Battle.net, Cracked, Other), and Switch 1 or 2
-- Search, tick-box filters, and grid or rows view
-- Sort by title or release date, and the Wishlist also by price or biggest price drop since you added the game
+- Search, grid or compact rows, and a filter sheet that counts the matches as you pick
+- Sort by title, release date, playtime or critics score, and the Wishlist by price or biggest price drop since you added the game, in either order
 - Release dates on the Wishlist, or TBD
 
 **Game pages**
+- A large picture, screenshots, developer and time to beat from IGDB, your own notes, and a menu to edit, fix or remove the game
+- Playtime and when you last played, from Playnite. You can also type playtime in; the higher of the two is shown, never the sum
 - Description, genres, themes and game modes, with box art matched by title from IGDB (RAWG as fallback)
 - Critics score from IGDB, or Metacritic when IGDB has none; trailer and gameplay links
 - Prices from GG.deals in PLN for every platform, DLC and edition
@@ -48,10 +50,10 @@ Each person signs in with an email code and has their own library, synced across
 - PlayStation games that came with PS Plus are kept apart from the ones you bought
 - Playtime on each game page, with a Library sort, kept up to date by itself
 
-**Settings**, grouped in boxes that expand
-- **Visual:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
+**Settings**, as a list where each line opens a sheet
+- **Theme, and Layout and size:** mobile, desktop or automatic layout; small, medium or large text and buttons; dark or light mode; seven themes. Saved on each device.
 - **Account:** who is signed in, and sign out
-- **Playnite:** connect or disconnect, and review new games
+- **Playnite:** connect or disconnect, review new games, and get the newest add-on
 - **Game Pass and PS Plus:** switch on the ones you have and pick your plan. Their games show in the Library and Stats, apart from the ones you own. Both lists are for Poland and update every day.
 - **Backup:** save the whole collection to a JSON file, and restore it
 
@@ -106,13 +108,13 @@ For Playnite 10. Each person does steps 2 and 3 with their own key.
 Games are sent when Playnite starts, when its library updates and after you play. **Extensions → GameTracktor → Sync now** does it by hand. Hidden games are left out. A key can only send games in, and Disconnect cancels it.
 
 ## Add a setting or theme
-- **Setting:** add it to the matching box in the `settings` section of `public/index.html`, or copy a `<details class="card fold">` block for a new category.
+- **Setting:** add it to the matching sheet (`setPlaynite`, `setPass`, `setPlus`, `setThemes`, `setSizes`) in `public/index.html`. For a new one, copy a sheet and a `class="set"` line in the `settings` section, and add the pair to the list that opens them.
 - **Theme:** add it to `LOOKS.accent`, then give it an `--accent` colour (and `--deep` for light mode) in a `[data-accent=…]` rule. Special themes only change colours and lettering, so sizes stay the same everywhere.
 
 ## Install on Android
 Open the site in Chrome → menu → Add to Home screen → Install.
 
 ## Privacy
-Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Playnite sync sends game names, platforms, stores, status and playtime, never your store sign-ins; only a scrambled copy of the sync key is stored. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
+Libraries are stored in your Cloudflare D1 database, so the account owner can see them. Playnite sync sends game names, platforms, stores, status, playtime and when you last played, never your store sign-ins; only a scrambled copy of the sync key is stored. Searched titles are sent to IGDB and RAWG, and game titles to GG.deals for prices. Normal PC prices come from Steam, by game number only.
 
 Game data and images from [IGDB](https://www.igdb.com) and [RAWG](https://rawg.io). Prices from [GG.deals](https://gg.deals).
