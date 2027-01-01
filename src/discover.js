@@ -85,7 +85,7 @@ async function buildDay(env, trending) {
   await save(env, 'day', {soon, hero: [...new Map(mixed.map(g => [g.id, g])).values()]}).run();
 }
 
-// Every two days: the games on their way to Game Pass and PS Plus, each with its IGDB entry when there is one.
+// Every two days, or every day while a list is empty: the games on their way to Game Pass and PS Plus, each with its IGDB entry when there is one.
 const JOINING = {pass: [gamePass, [169, 49, 6]], plus: [psPlus, [167, 48]]}, RENEW = 2 * DAY, AGAIN = 6 * 36e5;
 async function buildJoining(env, name) {
   const [load, platforms] = JOINING[name], list = await load(), hits = new Map();
@@ -105,12 +105,14 @@ async function buildJoining(env, name) {
 }
 // A source that fails keeps its old list, and is tried again after six hours.
 async function joining(env) {
-  const at = Object.fromEntries((await env.DB.prepare(`SELECT name, at FROM discover WHERE name IN ('pass', 'plus')`).all()).results.map(r => [r.name, r.at]));
-  for (const name of Object.keys(JOINING)) if (!(Date.now() - at[name] < RENEW)) {
+  const at = Object.fromEntries((await env.DB.prepare(`SELECT name, at, data = '[]' AS empty FROM discover WHERE name IN ('pass', 'plus')`).all()).results.map(r => [r.name, r]));
+  for (const name of Object.keys(JOINING)) {
+    const wait = at[name] && !at[name].empty ? RENEW : DAY;
+    if (Date.now() - at[name]?.at < wait) continue;
     try { await buildJoining(env, name); }
     catch (e) {
       console.log('joining ' + name + ': ' + e.message);
-      await env.DB.prepare(`INSERT INTO discover (name, data, at) VALUES (?, '[]', ?) ON CONFLICT (name) DO UPDATE SET at = excluded.at`).bind(name, Date.now() - RENEW + AGAIN).run();
+      await env.DB.prepare(`INSERT INTO discover (name, data, at) VALUES (?, '[]', ?) ON CONFLICT (name) DO UPDATE SET at = excluded.at`).bind(name, Date.now() - wait + AGAIN).run();
     }
     return true;
   }

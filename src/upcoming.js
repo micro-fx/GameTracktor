@@ -66,12 +66,15 @@ export function readPost(name, published, html) {
 }
 
 export async function psPlus() {
-  const r = await fetch(BLOG, {signal: AbortSignal.timeout(20000)});
+  // The blog refuses requests without a User-Agent, and Cloudflare sends none by itself.
+  const r = await fetch(BLOG, {signal: AbortSignal.timeout(20000), headers: {'User-Agent': 'Mozilla/5.0 (compatible; RSS reader)', Accept: 'application/rss+xml'}});
   if (!r.ok) throw new Error('playstation blog ' + r.status);
   const posts = (await r.text()).split('<item>').slice(1);
   if (!posts.length) throw new Error('playstation blog: no posts');
   const games = new Map(), tag = (post, name) => post.match(new RegExp(`<${name}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${name}>`))?.[1] || '';
-  for (const post of posts) for (const g of readPost(plain(tag(post, 'title')), tag(post, 'pubDate'), tag(post, 'content:encoded'))) if (!games.has(key(g.name))) games.set(key(g.name), g);
+  // Games join within weeks of the announcement, so older posts aren't worth reading.
+  const recent = posts.filter(post => Date.now() - Date.parse(tag(post, 'pubDate')) < 45 * 864e5);
+  for (const post of recent) for (const g of readPost(plain(tag(post, 'title')), tag(post, 'pubDate'), tag(post, 'content:encoded'))) if (!games.has(key(g.name))) games.set(key(g.name), g);
   // Older posts are about games that are already there.
   return [...games.values()].filter(g => g.on * 1000 > Date.now() - 2 * 864e5);
 }
