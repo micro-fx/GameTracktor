@@ -12,7 +12,8 @@ export const table = async db => {
   catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
   for (const column of [`status TEXT NOT NULL DEFAULT 'backlog'`, `genre TEXT NOT NULL DEFAULT ''`, `about TEXT NOT NULL DEFAULT ''`, `info TEXT NOT NULL DEFAULT ''`, `minutes INTEGER NOT NULL DEFAULT 0`, `edition TEXT NOT NULL DEFAULT ''`,
     // note: your own notes. typed: minutes you typed in yourself. last: when it was last played, in seconds.
-    `note TEXT NOT NULL DEFAULT ''`, `typed INTEGER NOT NULL DEFAULT 0`, `last INTEGER NOT NULL DEFAULT 0`]) {
+    // nin: minutes played according to Nintendo.
+    `note TEXT NOT NULL DEFAULT ''`, `typed INTEGER NOT NULL DEFAULT 0`, `last INTEGER NOT NULL DEFAULT 0`, `nin INTEGER NOT NULL DEFAULT 0`]) {
     try { await db.prepare(`ALTER TABLE games ADD COLUMN ${column}`).run(); }
     catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
   }
@@ -43,14 +44,14 @@ export const valid = g => !!g && typeof g.id === 'string' && /^[\w-]{1,40}$/.tes
 
 // Minutes played come from Playnite. An app or backup from before a column existed doesn't send it, so what was saved stays.
 export const upsert = (db, user, g) => db.prepare(
-  `INSERT OR REPLACE INTO games (user, id, name, list, platform, format, image, extra, status, genre, about, info, minutes, edition, note, typed, last)
+  `INSERT OR REPLACE INTO games (user, id, name, list, platform, format, image, extra, status, genre, about, info, minutes, edition, note, typed, last, nin)
    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12, coalesce(?13, (SELECT minutes FROM games WHERE user = ?1 AND id = ?2), 0),
      coalesce(?14, (SELECT edition FROM games WHERE user = ?1 AND id = ?2), ''),
      coalesce(?15, (SELECT note FROM games WHERE user = ?1 AND id = ?2), ''), coalesce(?16, (SELECT typed FROM games WHERE user = ?1 AND id = ?2), 0),
-     coalesce(?17, (SELECT last FROM games WHERE user = ?1 AND id = ?2), 0))`
+     coalesce(?17, (SELECT last FROM games WHERE user = ?1 AND id = ?2), 0), coalesce(?18, (SELECT nin FROM games WHERE user = ?1 AND id = ?2), 0))`
 ).bind(user, g.id, g.name.trim(), g.list, g.platform, g.format,
   typeof g.image === 'string' && g.image.startsWith('https://') && g.image.length <= 500 ? g.image : '',
   EXTRAS[g.platform]?.includes(g.extra) ? g.extra : '',
   STATUSES.includes(g.status) ? g.status : 'backlog', text(g.genre, 60), text(g.about, 1200), facts(g.info), minutes(g.minutes),
   typeof g.edition === 'string' ? text(g.edition, 40).trim() : null,
-  typeof g.note === 'string' ? text(g.note, 1000).trim() : null, minutes(g.typed), moment(g.last));
+  typeof g.note === 'string' ? text(g.note, 1000).trim() : null, minutes(g.typed), moment(g.last), minutes(g.nin));

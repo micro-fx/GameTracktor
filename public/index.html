@@ -459,6 +459,58 @@ html .badge.leaving{background:color-mix(in srgb,var(--hold) 24%,var(--card));co
 #qBar .main{flex:1}
 #qSkipped{display:block;min-height:44px;margin:8px auto 0;color:var(--muted);font-size:14px;text-decoration:underline}
 .copy small{display:block;color:var(--muted);font-size:13px}
+/* nintendo */
+#nintendo h1{margin-top:14px}
+#nintendo .sub{margin:6px 0 0}
+.pairs{list-style:none;margin-top:22px}
+.pairs>li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding-bottom:26px}
+.pairs>li:not(:last-child)::before{content:'';position:absolute;left:15px;top:38px;bottom:6px;width:2px;background:var(--line)}
+.pairs>li>i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--field);border:1px solid var(--line);font-style:normal;font-weight:700;font-size:15px}
+.pairs>li.ok>i{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.pairs h2{font-size:18px;font-weight:600;line-height:32px}
+.pairs p{color:var(--muted);font-size:15px;line-height:1.45;margin:2px 0 12px}
+.pairs p b{color:var(--text);font-weight:600}
+.pairs .tip{margin:12px 0 0;font-size:14px}
+.pairs .btn{width:100%;display:grid;place-items:center;text-decoration:none}
+.pairs #nErr{margin:8px 0 10px;font-size:14px}
+#nErr.bad{color:var(--soft)}#nErr.good{color:var(--good)}
+#nAgain:empty{display:none}#nAgain{color:var(--soft);margin-top:12px}
+.pairs .btn.wait{opacity:.5;pointer-events:none}
+.mouse,.desktop .touch{display:none}.desktop .mouse{display:block}
+.demo{position:relative;border-radius:16px;background:#f1f1f3;color:#2b2b2e;padding:16px 16px 112px;font-size:14px}
+.demo .who{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:12px}
+.demo u{width:34px;height:34px;border-radius:50%;background:#c9c9d0}
+.demo .red{height:42px;border-radius:8px;background:#e60012;color:#fff;font-weight:700;display:grid;place-items:center;outline:3px solid #e6001240;outline-offset:3px}
+.demo .pop{position:absolute;right:16px;bottom:14px;width:190px;background:#fff;border-radius:12px;box-shadow:0 6px 22px #0004;overflow:hidden;font-size:13px}
+.demo .pop>*{display:block;padding:7px 14px;color:#77777d}
+.demo .pop b{background:#ffe3d6;color:#8a2f06;font-weight:700}
+#nintendo details{border-bottom:1px solid var(--rule)}
+#nintendo summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:500;list-style:none}
+#nintendo summary::-webkit-details-marker{display:none}
+#nintendo summary::after{content:'+';font-size:22px;color:var(--muted)}
+#nintendo details[open]>summary::after{content:'–'}
+#nintendo details p{color:var(--muted);font-size:15px;line-height:1.45;padding-bottom:14px}
+.sum{text-align:center;margin:26px 0 20px}
+.sum b{display:block;font-size:72px;font-weight:700;line-height:1}
+.sum p{color:var(--muted);margin:6px 0 14px}
+.sum div{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.sum .pill b{display:inline;font-size:inherit;line-height:inherit;color:var(--soft)}
+#nDone>.btn{width:100%;margin-top:8px}
+.story{list-style:none}
+.story li{position:relative;display:flex;gap:14px;padding:0 0 22px 24px}
+.story li::before{content:'';position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.story li:not(:last-child)::after{content:'';position:absolute;left:5px;top:22px;bottom:0;width:2px;background:var(--line)}
+.story .art{width:54px;height:54px;border-radius:12px;font-size:7px}
+.story small{display:block;font-size:13px;color:var(--dim)}
+.story strong{display:block;font-size:17px;font-weight:600;line-height:1.25;margin:2px 0}
+.story p{font-size:14px;line-height:1.4;color:var(--muted)}
+.story li>div:last-child{flex:1;min-width:0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;max-width:340px;margin-top:12px;font-size:12px;color:var(--muted);text-align:center}
+.week i{display:block;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--accent);margin-bottom:6px}
+.week i.nil{background:var(--line)}
+.formats{display:flex;gap:6px;margin-top:6px}
+.formats button{height:36px;padding:0 12px;border-radius:10px;background:var(--field);font-size:13px;font-weight:500}
+.formats button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 /* bottom bar */
 nav{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav button{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted);border-top:3px solid transparent}
@@ -491,7 +543,7 @@ nav [aria-current=page]{color:var(--soft);border-top-color:var(--accent)}
 .desktop .arrows{display:flex;gap:6px;margin-left:10px}
 .desktop .arrows .round{width:36px;height:36px}
 .desktop .sect small{margin-left:auto}
-.desktop #form,.desktop #settings,.desktop #review{max-width:640px;margin:auto}
+.desktop #form,.desktop #settings,.desktop #review,.desktop #nintendo{max-width:640px;margin:auto}
 .desktop nav{right:auto;top:0;width:200px;margin:0;grid-template-columns:none;align-content:start;gap:4px;padding:26px 12px;border-top:0;border-right:1px solid var(--rule)}
 .desktop nav::before{content:'GameTracktor';font-size:20px;font-weight:700;padding:0 12px 18px}
 .desktop nav button{height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px;font-size:16px;border:0;border-radius:12px}
@@ -727,6 +779,7 @@ addEventListener('resize', applyLook);
   <h1>Settings</h1><p class="hint" id="who" style="margin:0">Not signed in</p>
   <h2 class="label">Connections</h2>
   <button type="button" class="set" id="goPlaynite" aria-haspopup="dialog"><i class="dot" id="dotPlaynite"></i><span><strong>Playnite</strong><small id="sumPlaynite"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" class="set" id="goNin"><i class="dot" id="dotNin"></i><span><strong>Nintendo</strong><small id="sumNin"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <button type="button" class="set" id="goPass" aria-haspopup="dialog"><i class="dot" id="dotPass"></i><span><strong>Game Pass</strong><small id="sumPass"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <button type="button" class="set end" id="goPlus" aria-haspopup="dialog"><i class="dot" id="dotPlus"></i><span><strong>PS Plus</strong><small id="sumPlus"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <h2 class="label">Appearance</h2>
@@ -739,6 +792,34 @@ addEventListener('resize', applyLook);
   <h2 class="label">Account</h2>
   <a class="set end" id="signout" href="/cdn-cgi/access/logout"><span><strong>Sign out</strong><small>Your games stay saved</small></span><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></a>
   <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+
+<section id="nintendo" hidden>
+  <div class="head"><button class="back" id="nBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="pill" id="nWho"></span></div>
+  <div id="nPair">
+    <h1>Connect Nintendo</h1>
+    <p class="sub">Brings in the Switch games you’ve played, with your hours. It takes about a minute, and lasts about two years.</p>
+    <p class="hint" id="nAgain" role="status"></p>
+    <ol class="pairs">
+      <li id="nStep1"><i>1</i><div><h2>Sign in on Nintendo’s website</h2>
+        <p>It opens in your browser. GameTracktor never sees your password.</p>
+        <a class="btn main" id="nOpen" target="_blank" rel="noopener">Open Nintendo</a></div></li>
+      <li id="nStep2"><i>2</i><div><h2>Copy the link from the red button</h2>
+        <p class="touch">Find your profile, then <b>press and hold</b> “Select this account”. Choose <b>Copy link address</b>.</p>
+        <p class="mouse">Find your profile, then <b>right-click</b> “Select this account”. Choose <b>Copy link address</b>.</p>
+        <div class="demo" aria-hidden="true"><div class="who"><u></u><span>Your profile</span></div><div class="red">Select this account</div><div class="pop"><span>Open in new tab</span><b>Copy link address</b><span>Share link</span></div></div>
+        <p class="tip">Opening it the normal way does nothing here, so copy it instead.</p></div></li>
+      <li id="nStep3"><i>3</i><div><h2>Come back and paste it here</h2>
+        <form id="nForm" novalidate><input id="nLink" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the link" aria-label="Link from Nintendo" aria-describedby="nErr">
+        <p id="nErr" role="status"></p><button class="btn main" id="nGo">Connect</button></form></div></li>
+    </ol>
+    <h2 class="label">Questions</h2>
+    <details><summary>I tapped the button and nothing happened</summary><p>That’s fine. Stay on Nintendo’s page and press and hold the same button instead. On a computer, right-click it.</p></details>
+    <details><summary>It says the link doesn’t work</summary><p>Each link works once and only for a few minutes. Start again from step 1 to get a new one.</p></details>
+    <details><summary>What does GameTracktor read?</summary><p>Your nickname, the games you’ve played, your hours and the dates. Nintendo’s sign-in page also mentions your email address, but that isn’t read or saved. The sign-in is stored encrypted and used for nothing else. You can disconnect whenever you like.</p></details>
+    <details><summary>Is this made by Nintendo?</summary><p>No. Nintendo has no official way to do this, so it could stop working if they change something.</p></details>
+  </div>
+  <div id="nDone"></div>
 </section>
 
 <form id="form" hidden novalidate>
@@ -1178,31 +1259,33 @@ for (const s of subs) {
 // sync: {connected, last, left, items}. An item is a game with minutes played and skipped: true or false.
 // left counts games on platforms this app doesn't have.
 const edits = {};                          // changes made on the review list, by item
+let reviewing = 'Playnite';               // which connection the review list shows
 let sync = null, unticked = new Set(), showSkipped = false, fixing = null;
 const playtime = m => !m ? '' : m < 60 ? m + ' min played' : Math.round(m / 60).toLocaleString('en-US') + ' h played';
-// minutes come from Playnite, typed from you. The higher one counts; they are never added together.
-const timeIn = c => Math.max(c.minutes || 0, c.typed || 0);
+// minutes come from Playnite, nin from Nintendo, typed from you. The highest one counts; they are never added together.
+const timeIn = c => Math.max(c.minutes || 0, c.nin || 0, c.typed || 0);
 const playedOf = x => x.copies.reduce((n, c) => n + timeIn(c), 0);
 const ago = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
-const waiting = () => sync?.items.filter(i => !i.skipped) || [];
+const itemsOf = (from = reviewing) => (from === 'Nintendo' ? nin : sync)?.items || [];
+const waiting = (from = 'Playnite') => itemsOf(from).filter(i => !i.skipped);
 function takeSync(data){
   sync = {...data, items: data.items.map(i => ({...i, ...edits[i.id]}))};
   if (current() !== 'form') render();
 }
 async function loadSync(){ try { takeSync(await api('sync')); } catch (e) {} }
-async function sendSync(method, body){
-  try { takeSync(await api('sync', method, body)); return true; }
+async function sendSync(method, body, from = 'Playnite'){
+  try { const nintendo = from === 'Nintendo', data = await api(nintendo ? 'nintendo' : 'sync', method, body); nintendo ? takeNintendo(data) : takeSync(data); return true; }
   catch (e) { note('Couldn’t save that change. Please try again.'); return false; }
 }
 function drawNews(){
-  const n = waiting().length;
+  const a = waiting().length, b = waiting('Nintendo').length, n = a + b;
   $('news').hidden = !n || !store;
-  $('news').firstChild.textContent = count(n).replace(' game', ' new game') + ' from Playnite';
+  $('news').firstChild.textContent = count(n).replace(' game', ' new game') + ' from ' + (a && b ? 'Playnite and Nintendo' : b ? 'Nintendo' : 'Playnite');
 }
 let dropping = false;
 function drawPlaynite(){
   const box = $('playnite'), button = (text, cls, run) => { const b = el('button', 'btn ' + cls, text); b.type = 'button'; b.disabled = !store; b.onclick = run; return b; };
-  const n = waiting().length, skipped = sync ? sync.items.length - n : 0;
+  const n = waiting().length, skipped = itemsOf('Playnite').length - n;
   $('dotPlaynite').classList.toggle('on', !!sync?.connected);
   $('sumPlaynite').textContent = !sync?.connected ? 'Bring in the games you own' : n ? count(n).replace(' game', ' new game') + ' to review' : sync.last ? 'Last sync ' + ago(sync.last) : 'Waiting for the first sync';
   if (!sync?.connected) {
@@ -1234,7 +1317,7 @@ $('pairCopy').onclick = async () => {
   try { await navigator.clipboard.writeText($('pairKey').textContent); $('pairCopy').textContent = 'Copied'; }
   catch (e) { getSelection().selectAllChildren($('pairKey')); $('pairCopy').textContent = 'Press and hold the key to copy'; }
 };
-function openReview(skipped){ showSkipped = !!skipped; $('qSearch').value = ''; filters.qStore = []; filters.qPlayed = []; open('review'); }
+function openReview(skipped, from = 'Playnite'){ showSkipped = !!skipped; reviewing = from; $('qSearch').value = ''; filters.qStore = []; filters.qPlayed = []; open('review'); }
 // The item's games already in the app: a copy on another platform, or the same one on the wishlist.
 const twins = i => games.filter(g => norm(g.name) === norm(i.name));
 const wishOf = i => twins(i).find(g => g.list === 'wish' && g.platform === i.platform);
@@ -1249,18 +1332,18 @@ const listOf = i => { const s = maybeSub(i); return !s || i.list === 'owned' ? '
 const storeOf = i => i.platform === 'PC' ? extraOf(i) || 'Other' : i.platform;
 const shownItems = () => {
   const q = $('qSearch').value.trim().toLowerCase();
-  return sync.items.filter(i => i.skipped === showSkipped && is('qStore', storeOf(i)) && is('qPlayed', i.minutes ? 'yes' : 'no') && i.name.toLowerCase().includes(q)).sort(byName);
+  return itemsOf().filter(i => i.skipped === showSkipped && is('qStore', storeOf(i)) && is('qPlayed', i.minutes ? 'yes' : 'no') && i.name.toLowerCase().includes(q)).sort(byName);
 };
 function drawReview(){
-  if (!sync) return;
-  const all = sync.items.filter(i => i.skipped === showSkipped), have = v => all.some(i => storeOf(i) === v);
+  const all = itemsOf().filter(i => i.skipped === showSkipped), have = v => all.some(i => storeOf(i) === v);
   options('qStore', 'Store or console', same([...EXTRAS.PC, ...PLATS.slice(1)].filter((v, i, a) => a.indexOf(v) === i && have(v))));
   options('qPlayed', 'Played', [['no', 'Not played'], ['yes', 'Played']]);
-  const list = shownItems(), ticked = list.filter(i => !unticked.has(i.id)), skipped = sync.items.filter(i => i.skipped).length;
-  $('qTitle').textContent = showSkipped ? 'Skipped games' : 'New from Playnite';
+  const list = shownItems(), ticked = list.filter(i => !unticked.has(i.id)), skipped = itemsOf().filter(i => i.skipped).length, switches = reviewing === 'Nintendo';
+  $('qStore').parentNode.hidden = switches;
+  $('qTitle').textContent = showSkipped ? 'Skipped games' : 'New from ' + reviewing;
   $('qCount').textContent = count(all.length);
   $('qHelp').textContent = showSkipped ? 'These won’t be suggested again unless you put them back.'
-    : (all.length ? 'Untick anything you don’t want, then add the rest.' : '') + (sync.left ? ' ' + count(sync.left) + ' on platforms GameTracktor doesn’t have ' + (sync.left === 1 ? 'was' : 'were') + ' left out.' : '')
+    : (all.length ? 'Untick anything you don’t want, then add the rest.' : '') + (switches && all.length ? ' Nintendo doesn’t say which games are cartridges, so pick Physical for those.' : '') + (!switches && sync?.left ? ' ' + count(sync.left) + ' on platforms GameTracktor doesn’t have ' + (sync.left === 1 ? 'was' : 'were') + ' left out.' : '')
     + (!SUBS.plus.on && all.some(i => i.plus) ? ' Some came from PS Plus. Switch on PS Plus in Settings first to keep them apart from the games you own.' : '');
   $('qTicked').parentNode.hidden = $('qBar').hidden = showSkipped || !list.length;
   $('qTicked').textContent = ticked.length + ' of ' + list.length + ' ticked';
@@ -1285,8 +1368,13 @@ function drawReview(){
       label.append(box);
     }
     label.append(art(i), words);
+    if (switches && !showSkipped) {
+      const set = el('span', 'formats');
+      for (const f of ['Digital', 'Physical']) { const b = el('button', '', f); b.type = 'button'; b.setAttribute('aria-pressed', i.format === f); b.setAttribute('aria-label', f + ': ' + i.name); b.onclick = e => { e.preventDefault(); i.format = f; edits[i.id] = {...edits[i.id], format: f}; for (const x of set.children) x.setAttribute('aria-pressed', x === b); }; set.append(b); }
+      words.append(set); words.querySelector('small').textContent = [extraOf(i), playtime(i.minutes)].join(' · ');
+    }
     change.type = 'button'; change.disabled = !store; change.setAttribute('aria-label', change.textContent + ': ' + i.name);
-    change.onclick = () => showSkipped ? sendSync('POST', {back: [i.id]}) : openFix(i);
+    change.onclick = () => showSkipped ? sendSync('POST', {back: [i.id]}, reviewing) : openFix(i);
     row.append(label, change);
     return row;
   }));
@@ -1315,21 +1403,119 @@ function drawFix(){
   $('xStatusField').hidden = !!ownedTwin(i);
   chips($('xStatus'), OWNED.map(k => [k, STATUS[k][0]]), i.status, v => set('status', v));
 }
-$('news').onclick = () => openReview();
+$('news').onclick = () => openReview(false, waiting().length ? 'Playnite' : 'Nintendo');
 $('qBack').onclick = () => history.back();
 $('qSearch').oninput = () => drawReview();
 $('qSkipped').onclick = () => { showSkipped = !showSkipped; filters.qStore = []; filters.qPlayed = []; $('qSearch').value = ''; drawReview(); scrollTo(0, 0); };
 async function decide(what){
   const shown = shownItems(), picked = shown.filter(i => !unticked.has(i.id));
   $('qAdd').disabled = $('qSkip').disabled = true;
-  const ok = await sendSync('POST', {[what]: what === 'add' ? picked.map(i => ({...i, status: newStatus(i), list: listOf(i)})) : picked.map(i => i.id)});
+  const ok = await sendSync('POST', {[what]: what === 'add' ? picked.map(i => ({...i, status: newStatus(i), list: listOf(i)})) : picked.map(i => i.id)}, reviewing);
   if (ok) for (const i of shown) unticked.delete(i.id);      // what you left out is ticked next, ready to skip
   if (ok && what === 'add') { generation++; await load(); }      // also reloads which games came from PS Plus
-  if (ok && !sync.items.length && current() === 'review') { history.back(); return; }
+  if (ok && !itemsOf().length && current() === 'review') { history.back(); return; }
   if (current() === 'review') drawReview();
 }
 $('qAdd').onclick = () => decide('add');
 $('qSkip').onclick = () => decide('skip');
+
+// ---- Nintendo ----
+// nin: {ready, connected, again, who, last, minutes, games, matched, days, start, two, most, items}. matched holds the ids of games in the Library.
+// start, two and most are the first game, the first made for Switch 2 and the one with the most hours.
+let nin = null, leaving = false, syncing = false;
+const span = m => m < 60 ? m + ' min' : Math.round(m / 60) + ' h';
+function takeNintendo(data){
+  nin = {...data, items: data.items.map(i => ({...i, ...edits[i.id]}))};
+  if (current() !== 'form') render();
+}
+async function loadNintendo(){
+  try { takeNintendo(await api('nintendo')); } catch (e) { return; }
+  // Android may close the app while Nintendo's website is open. Then it opens where you were.
+  let begun = 0; try { begun = +localStorage.getItem('pairing'); localStorage.removeItem('pairing'); } catch (e) {}
+  if (!nin.connected && Date.now() - begun < 15 * 6e4 && current() !== 'nintendo' && !stack.length) openNintendo();
+}
+function openNintendo(){ open('nintendo'); begin(); }
+// Gets the address of Nintendo's sign-in page, made for this person.
+async function begin(){
+  if (!store || !nin?.ready || nin.connected || $('nOpen').href) return;
+  try { const {url} = await api('nintendo', 'POST', {start: true}); if (url.startsWith('https://accounts.nintendo.com/')) $('nOpen').href = url; }
+  catch (e) { note('Couldn’t get the Nintendo page ready. Please go back and try again.'); }
+  drawNintendo();
+}
+const said = (e, other) => !e.auth && / .*\.$/.test(e.message) && e.name === 'Error' ? e.message : other;      // the server's own words, when it has them
+// The address behind Nintendo's button. It opens only Nintendo's own app, which is why it's copied instead.
+const linkOk = v => /^npf5c38e31cd085304b:\/\/auth#.*session_token_code=[\w.-]+/.test(v.trim());
+function checkLink(){
+  const v = $('nLink').value.trim(), ok = linkOk(v);
+  $('nErr').className = !v ? '' : ok ? 'good' : 'bad';
+  $('nErr').textContent = !v ? '' : ok ? 'That’s the right link.' : 'That’s not the right link. It should start with “npf”. Press and hold the red button to copy it.';
+  $('nStep2').classList.toggle('ok', ok); if (ok) $('nStep1').classList.add('ok');
+  $('nGo').disabled = !ok;
+  return ok;
+}
+function drawNintendo(){
+  const on = !!nin?.connected, n = waiting('Nintendo').length;
+  $('dotNin').classList.toggle('on', on);
+  $('sumNin').textContent = !on ? nin?.again ? 'The sign-in ran out. Connect again' : 'Bring in your Switch games and hours' : n ? count(n).replace(' game', ' new game') + ' to review' : nin.last ? 'Last sync ' + ago(nin.last) : 'Waiting for the first sync';
+  $('nPair').hidden = on; $('nDone').hidden = !on; $('nWho').hidden = !on;
+  $('nAgain').textContent = !nin ? '' : !nin.ready ? 'Not set up yet. Add NINTENDO_KEY in Cloudflare first, as the README explains.' : nin.again ? 'Nintendo’s sign-in ran out, so please connect again. Your games and hours are still here.' : '';
+  $('nOpen').classList.toggle('wait', !$('nOpen').href);
+  if (!on) { checkLink(); return; }
+  $('nWho').textContent = nin.who ? 'Connected as ' + nin.who : 'Connected';
+  const inLibrary = [...new Set(nin.matched)].map(id => games.find(g => g.id === id && g.list === 'owned')).filter(Boolean), others = games.filter(g => g.list === 'owned' && g.platform === 'Switch' && !inLibrary.includes(g)).length;
+  const sum = el('div', 'sum'), pills = el('div'), pill = (k, t) => { const p = el('span', 'pill'); p.append(el('b', '', k), ' ' + t); return p; };
+  pills.append(pill(nin.games, 'games'), pill(inLibrary.length, 'in Library'), pill(n, 'new'));
+  sum.append(el('b', '', Math.round(nin.minutes / 60) + 'h'), el('p', '', nin.start ? 'on Nintendo since ' + new Date(nin.start.first * 1000).getFullYear() : 'on Nintendo'), pills);
+  const out = nin.last ? [sum] : [el('p', 'empty', 'Connected, but your games haven’t come in yet. Tap Sync now to try again.')];
+  if (n) out.push(press('main', 'Review ' + count(n).replace(' game', ' new game'), () => openReview(false, 'Nintendo')));
+  if (nin.last) out.push(el('h2', 'label', 'Already in your library'));
+  const d = el('details'); d.append(el('summary', '', count(inLibrary.length) + ' matched, nothing added twice'), el('p', '', 'These keep your status, notes, cover and Physical or Digital. Only the hours and last played date are updated.'));
+  for (const g of inLibrary.sort((a, b) => timeIn(b) - timeIn(a))) {
+    const row = el('div', 'line-item'), words = el('span', 'words'), side = el('span', 'side');
+    words.append(el('strong', '', g.name), el('small', '', meta(g))); side.append(el('b', '', span(timeIn(g))));
+    if (g.minutes && g.minutes < g.nin) side.append(el('small', '', 'Playnite: ' + span(g.minutes)));
+    row.append(words, side); d.append(row);
+  }
+  if (nin.last) out.push(d);
+  if (others && nin.last) out.push(el('p', 'hint', others + ' other Switch ' + (others === 1 ? 'game' : 'games') + ' in your Library ' + (others === 1 ? 'isn’t matched to your Nintendo history. It stays as it is.' : 'aren’t matched to your Nintendo history. They stay as they are.')));
+  if (nin.start) out.push(el('h2', 'label', 'Your Nintendo story'));
+  const story = el('ol', 'story'), tell = [], add = (t, title, text) => tell.push({game: t.name, image: t.image, date: t.first ? new Date(t.first * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '', title, text});
+  if (nin.start) add(nin.start, 'It started with ' + nin.start.name, 'Your first game on Nintendo.' + (nin.start.days > 1 ? ' You came back to it on ' + nin.start.days + ' different days.' : ''));
+  if (nin.two && nin.two.name !== nin.start?.name) add(nin.two, 'Your first Switch 2 game', nin.two.name + ', ' + span(nin.two.minutes) + ' played.');
+  if (nin.most?.minutes) add(nin.most, nin.most.name + ' took the most hours', span(nin.most.minutes) + ' in total.');
+  for (const s of tell) {
+    const li = el('li'), t = el('div'), a = art({name: s.game, image: s.image || ''});
+    t.append(el('small', '', s.date), el('strong', '', s.title), el('p', '', s.text)); li.append(a, t); story.append(li);
+  }
+  const li = el('li'), t = el('div'), week = el('div', 'week');
+  // The last seven days on this device's calendar.
+  const last7 = [6, 5, 4, 3, 2, 1, 0].map(n => { const d = new Date(); d.setDate(d.getDate() - n); return [d.toLocaleDateString('en-GB', {weekday: 'short'}).slice(0, 2), nin.days[d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')] || 0]; }), top = Math.max(...last7.map(w => w[1]), 1);
+  for (const [day, m] of last7) { const c = el('span'), bar = el('i', m ? '' : 'nil'); bar.style.height = Math.round(m / top * 110) + 'px'; c.setAttribute('aria-label', day + ': ' + (m ? span(m) : 'not played')); c.append(bar, day); week.append(c); }
+  t.append(el('small', '', 'Last 7 days'), el('strong', '', span(last7.reduce((a, w) => a + w[1], 0)) + ' played'), week); li.append(t); story.append(li); if (nin.start) out.push(story);
+  out.push(el('p', 'hint', 'Syncs by itself once a day.' + (nin.last ? ' Last sync ' + ago(nin.last) + '.' : '') + ' Your Switch can take a while to send new hours to Nintendo.'));
+  const again = press('', syncing ? 'Syncing…' : 'Sync now', async () => { syncing = true; drawNintendo(); try { takeNintendo(await api('nintendo', 'POST', {sync: true})); generation++; syncing = false; await load(); } catch (e) { note(said(e, 'Couldn’t reach Nintendo. Please try again later.')); scrollTo(0, 0); syncing = false; loadNintendo(); } drawNintendo(); });
+  again.disabled = syncing;
+  out.push(again, press('', leaving ? 'Tap again to disconnect. Your games stay' : 'Disconnect', async () => {
+    if (!leaving) { leaving = true; drawNintendo(); return; }
+    leaving = false; try { takeNintendo(await api('nintendo', 'DELETE')); $('nLink').value = ''; $('nOpen').removeAttribute('href'); for (const i of [1, 2]) $('nStep' + i).classList.remove('ok'); scrollTo(0, 0); begin(); } catch (e) { note('Couldn’t disconnect. Please try again.'); } drawNintendo();
+  }));
+  const wasOpen = $('nDone').querySelector('details')?.open; if (wasOpen) d.open = true;
+  $('nDone').replaceChildren(...out);
+}
+$('goNin').onclick = openNintendo;
+$('nBack').onclick = () => history.back();
+$('nOpen').addEventListener('click', () => { if (!$('nOpen').href) return; $('nStep1').classList.add('ok'); try { localStorage.setItem('pairing', Date.now()); } catch (e) {} });
+$('nLink').oninput = checkLink;
+$('nForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!checkLink()) return;
+  $('nGo').disabled = true; $('nGo').textContent = 'Getting your games…';
+  let wrong = '';
+  try { const data = await api('nintendo', 'POST', {link: $('nLink').value.trim()}); try { localStorage.removeItem('pairing'); } catch (x) {} $('nLink').value = ''; $('nOpen').removeAttribute('href'); takeNintendo(data); generation++; scrollTo(0, 0); load(); }
+  catch (x) { wrong = said(x, 'Couldn’t connect. Please start again from step 1.'); $('nOpen').removeAttribute('href'); await loadNintendo(); begin(); }
+  $('nGo').textContent = 'Connect'; drawNintendo();
+  if (wrong && !nin?.connected) { $('nErr').className = 'bad'; $('nErr').textContent = wrong; }
+};
 
 // ---- lists ----
 function options(id, name, values){
@@ -1987,7 +2173,7 @@ const current = () => stack[stack.length - 1] || tab;
 const place = () => stack[0] === 'library' ? 'library' : tab;      // the Library can be opened from Stats
 function render(){
   const screen = current();
-  for (const id of ['library','wishlist','discover','more','peek','stats','settings','detail','review']) $(id).hidden = screen !== id;
+  for (const id of ['library','wishlist','discover','more','peek','stats','settings','detail','review','nintendo']) $(id).hidden = screen !== id;
   $('form').hidden = screen !== 'form';
   if (screen === 'library') drawLibrary();
   if (screen === 'wishlist') drawWishlist();
@@ -1997,7 +2183,8 @@ function render(){
   if (screen === 'stats') drawStats();
   if (screen === 'detail') drawDetail();
   if (screen === 'review') drawReview();
-  if (screen === 'settings') { drawSettings(); drawPlaynite(); subs.forEach(drawSub); }
+  if (screen === 'nintendo') drawNintendo();
+  if (screen === 'settings') { drawSettings(); drawPlaynite(); drawNintendo(); subs.forEach(drawSub); }
   $('credit').hidden = !(['library','wishlist','detail'].includes(screen) && (games.some(g => g.image) || subsOn().length) || ['discover','more','peek'].includes(screen));
   $('priceCredit').hidden = !['wishlist','stats','detail','discover','more','peek'].includes(screen) || !pricesOn || !priceTime;
   const gg = el('a', '', 'GG.deals'); gg.href = 'https://gg.deals/'; gg.target = '_blank'; gg.rel = 'noopener';
@@ -2244,12 +2431,13 @@ function openTime(x){
   const rows = x.copies.map(c => {
     const row = el('div', 'time'), words = el('span', '', meta(c)), now = timeIn(c);
     if (c.minutes) words.append(el('small', '', 'Playnite: ' + playtime(c.minutes)));
+    if (c.nin) words.append(el('small', '', 'Nintendo: ' + playtime(c.nin)));
     const field = (unit, label, value, max) => { const l = el('label'), f = el('input'); f.type = 'text'; f.inputMode = 'numeric'; f.maxLength = 5; f.value = value || ''; f.placeholder = '0'; f.setAttribute('aria-label', label + ', ' + meta(c)); f.oninput = () => { f.value = f.value.replace(/\D/g, ''); if (max && +f.value > max) f.value = max; }; l.append(f, unit); return [l, f]; };
     const [h, hf] = field('h', 'Hours', Math.floor(now / 60)), [m, mf] = field('m', 'Minutes', now % 60, 59);
     row.append(words, h, m);
     return {c, row, value: () => +hf.value * 60 + +mf.value};
   });
-  fill('Playtime', [...rows.map(r => r.row), el('p', '', 'If Playnite has more time than you type, Playnite’s number is shown. The two are never added together.')], [press('main', 'Save', () => closeThen(async () => {
+  fill('Playtime', [...rows.map(r => r.row), el('p', '', 'The highest number is shown, whether it comes from Playnite, Nintendo or you. They are never added together.')], [press('main', 'Save', () => closeThen(async () => {
     for (const {c, value} of rows) { const now = gameOf(c.id), n = value(), typed = n === now?.minutes ? 0 : n; if (now && typed !== (now.typed || 0) && n !== timeIn(now) && !await write(c.id, {...now, typed})) return; }
   }))]);
   openSheet('panel');
@@ -2317,7 +2505,7 @@ const CACHE_KEY = 'games-cache';
 const valid = g => g && typeof g.id === 'string' && typeof g.name === 'string' && PLATS.includes(g.platform) && FORMS.includes(g.format) && ['owned','wish','pass','plus'].includes(g.list);
 const clean = g => ({id: g.id, name: g.name, list: g.list, platform: g.platform, format: g.format, image: isUrl(g.image) ? g.image : '', extra: extraOf(g),
   status: OWNED.includes(g.status) ? g.status : 'backlog', genre: str(g.genre, 60), about: str(g.about, 1200), info: cleanInfo(g.info), edition: str(g.edition, 40).trim(),
-  minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0, note: str(g.note, 1000).trim(), last: Number.isInteger(g.last) && g.last > 0 ? g.last : 0, typed: Number.isInteger(g.typed) && g.typed > 0 ? g.typed : 0});
+  minutes: Number.isInteger(g.minutes) && g.minutes > 0 ? g.minutes : 0, note: str(g.note, 1000).trim(), last: Number.isInteger(g.last) && g.last > 0 ? g.last : 0, typed: Number.isInteger(g.typed) && g.typed > 0 ? g.typed : 0, nin: Number.isInteger(g.nin) && g.nin > 0 ? g.nin : 0});
 const cache = email => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({email, games})); } catch (e) {} };
 const forget = () => { try { localStorage.removeItem(CACHE_KEY); for (const s of subs) localStorage.removeItem(s.cache); } catch (e) {} };
 function note(text, retry){
@@ -2339,7 +2527,7 @@ async function load(){
       $('who').textContent = 'Signed in as ' + email; note(''); if (current() !== 'form') render();
       loadPrices();
       loadDiscover();
-      loadSync();
+      loadSync(); loadNintendo();
       subs.forEach(loadSub);
       fillIn();
     }
